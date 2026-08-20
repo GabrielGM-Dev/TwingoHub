@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trocas - TwingoHub Admin</title>
+
+    <link rel="stylesheet" href="/public/css/style.css">
+    <link rel="stylesheet" href="/public/css/dashboard.css">
+    <link rel="stylesheet" href="/public/css/clientes.css">
+    <link rel="stylesheet" href="/public/css/pedidos.css">
+</head>
+<body class="admin-body">
+
+    <aside class="sidebar">
+        <div class="sidebar-topo">
+            <h2 class="sidebar-logo">TwingoHub</h2>
+            <span class="sidebar-subtitulo">Painel Administrador</span>
+        </div>
+
+        <nav class="sidebar-menu">
+            <a href="dashboard.html" class="sidebar-item">
+                <span class="sidebar-icone"></span> Dashboard
+            </a>
+            <a href="clientes.html" class="sidebar-item">
+                <span class="sidebar-icone"></span> Clientes
+            </a>
+            <a href="pedidos.html" class="sidebar-item">
+                <span class="sidebar-icone"></span> Pedidos
+            </a>
+            <a href="trocas.html" class="sidebar-item">
+                <span class="sidebar-icone"></span> Trocas
+            </a>
+            <a href="cupons.html" class="sidebar-item">
+                <span class="sidebar-icone"></span> Cupons
+            </a>
+        </nav>
+
+        <a href="/loginAdm" class="sidebar-sair">Sair</a>
+    </aside>
+
+    <main class="conteudo-admin">
+        <header class="conteudo-header">
+            <h1>Trocas</h1>
+            <p>Gerencie as solicitações de troca dos clientes</p>
+        </header>
+
+        <section class="tabela-container">
+            <table class="tabela-clientes">
+                <thead>
+                    <tr>
+                        <th>Troca</th>
+                        <th>Pedido origem</th>
+                        <th>Cliente</th>
+                        <th>Item</th>
+                        <th>Status</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>#T001</td>
+                        <td>#1004</td>
+                        <td>Maria Oliveira</td>
+                        <td>Filtro de Óleo</td>
+                        <td><span class="status-badge status-pendente">Em Troca</span></td>
+                        <td class="acoes">
+                            <button class="btn-icone" onclick="abrirDetalhes(this)">ver</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>#T002</td>
+                        <td>#1002</td>
+                        <td>João Pereira</td>
+                        <td>Pastilha de Freio Dianteira</td>
+                        <td><span class="status-badge status-enviado">Troca Autorizada</span></td>
+                        <td class="acoes">
+                            <button class="btn-icone" onclick="abrirDetalhes(this)">ver</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>#T003</td>
+                        <td>#1001</td>
+                        <td>Carla Souza</td>
+                        <td>Amortecedor Traseiro</td>
+                        <td><span class="status-badge status-entregue">Trocado</span></td>
+                        <td class="acoes">
+                            <button class="btn-icone" onclick="abrirDetalhes(this)">ver</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+    </main>
+
+    <div class="modal-overlay" id="modal-overlay">
+        <div class="modal-caixa">
+            <h2>Troca <span id="modal-numero-troca"></span></h2>
+
+            <div class="detalhe-pedido">
+                <p><strong>Pedido origem:</strong> <span id="modal-pedido-origem"></span></p>
+                <p><strong>Cliente:</strong> <span id="modal-cliente"></span></p>
+                <p><strong>Item:</strong> <span id="modal-item"></span></p>
+                <p><strong>Status atual:</strong> <span id="modal-status-atual"></span></p>
+            </div>
+
+            <!-- Passo 1: autorizar a troca -->
+            <div class="acao-troca" id="acao-autorizar">
+                <button type="button" class="btn-salvar btn-largura-total" onclick="autorizarTroca()">Autorizar troca</button>
+            </div>
+
+            <!-- Passo 2: confirmar que os itens chegaram de volta -->
+            <div class="acao-troca" id="acao-confirmar" style="display: none;">
+                <div class="campo campo-checkbox">
+                    <input type="checkbox" id="retorna-estoque">
+                    <label for="retorna-estoque">Item retorna ao estoque</label>
+                </div>
+                <button type="button" class="btn-salvar btn-largura-total" onclick="confirmarRecebimento()">Confirmar recebimento</button>
+                <p class="aviso-cupom">Ao confirmar, um cupom de troca será gerado automaticamente para o cliente.</p>
+            </div>
+
+            <!-- Passo 3: já finalizado, só informativo -->
+            <div class="acao-troca" id="acao-finalizado" style="display: none;">
+                <p class="aviso-cupom">✅ Troca concluída. Cupom de troca já disponível para o cliente.</p>
+            </div>
+
+            <div class="modal-botoes">
+                <button type="button" class="btn-cancelar" onclick="fecharModal()">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/public/js/trocas.js"></script>
+</body>
+</html>

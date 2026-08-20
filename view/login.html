@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login TwingoHub</title>
+
+    <link rel="stylesheet" href="/public/css/style.css">
+    <link rel="stylesheet" href="/public/css/login.css">
+</head>
+<body>
+
+    <div class="login-container">
+        <form id="form-login">
+
+            <h3>Login TwingoHub</h3>
+
+            <div class="campo">
+                <label for="Email">Email</label>
+                <input type="email" placeholder="seuemail@exemplo.com" id="Email" required>
+            </div>
+
+            <div class="campo">
+                <label for="Senha">Senha</label>
+                <input type="password" placeholder="Digite sua senha" id="Senha" required>
+            </div>
+
+            <p id="mensagem-erro" class="mensagem-erro"></p>
+            <button type="submit" id="btn-entrar">Entrar</button>
+
+        </form>
+
+        <a href="loginAdm.html" class="link-adm">Administrador</a>
+
+    </div>
+
+    
+
+    <script src="/public/js/login.js"></script>
+</body>
+</html>

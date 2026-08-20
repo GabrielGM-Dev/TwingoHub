@@ -1,0 +1,143 @@
+.admin-body {
+    display: flex;
+    min-height: 100vh;
+    align-items: stretch;
+}
+
+/* ---- Sidebar ---- */
+.sidebar {
+    width: 240px;
+    background-color: var(--cor-texto);
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    padding: 24px 0;
+    flex-shrink: 0; 
+}
+
+.sidebar-topo {
+    padding: 0 24px 24px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    margin-bottom: 16px;
+}
+
+.sidebar-logo {
+    color: #ffffff;
+    font-size: 22px;
+}
+
+.sidebar-subtitulo {
+    color: var(--cor-detalhe);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.sidebar-menu {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1; 
+}
+
+.sidebar-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 24px;
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    border-left: 4px solid transparent;
+}
+
+.sidebar-item:hover {
+    background-color: rgba(255, 255, 255, 0.06);
+}
+
+.sidebar-icone {
+    font-size: 16px;
+}
+
+.sidebar-sair {
+    margin: 16px 24px 0;
+    padding: 10px;
+    text-align: center;
+    background-color: var(--cor-atencao);
+    color: #ffffff;
+    text-decoration: none;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.sidebar-sair:hover {
+    opacity: 0.9;
+}
+
+/* ---- Conteúdo principal ---- */
+.conteudo-admin {
+    flex-grow: 1; 
+    padding: 32px 40px;
+    background-color: var(--cor-fundo);
+}
+
+.conteudo-header h1 {
+    color: var(--cor-texto);
+    font-size: 28px;
+    margin-bottom: 4px;
+}
+
+.conteudo-header p {
+    color: #666;
+    font-size: 14px;
+    margin-bottom: 32px;
+}
+
+.grafico-container {
+    background-color: #ffffff;
+    border-radius: 8px;
+    padding: 24px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    border-top: 4px solid var(--cor-principal);
+}
+
+.grafico-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.grafico-header h2 {
+    color: var(--cor-texto);
+    font-size: 20px;
+}
+
+.periodo-botoes {
+    display: flex;
+    gap: 8px;
+}
+
+.periodo-btn {
+    background-color: var(--cor-fundo);
+    border: 1px solid var(--cor-secundaria);
+    color: var(--cor-texto);
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.periodo-btn:hover {
+    background-color: var(--cor-secundaria);
+}
+
+.periodo-btn.ativo {
+    background-color: var(--cor-principal);
+    border-color: var(--cor-principal);
+    color: #ffffff;
+}

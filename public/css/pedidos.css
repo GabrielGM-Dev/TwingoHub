@@ -1,0 +1,55 @@
+/* ---- Badges de status ---- */
+.status-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.status-pendente {
+    background-color: #fff3cd;
+    color: #8a6d00;
+}
+
+.status-enviado {
+    background-color: #cfe2ff;
+    color: #0a3d91;
+}
+
+.status-entregue {
+    background-color: #d1e7dd;
+    color: #0f5132;
+}
+
+.status-cancelado {
+    background-color: #f8d7da;
+    color: #842029;
+}
+
+/* ---- Detalhes do pedido no modal ---- */
+.detalhe-pedido {
+    margin-bottom: 20px;
+    padding: 16px;
+    background-color: var(--cor-fundo);
+    border-radius: 6px;
+}
+
+.detalhe-pedido p {
+    margin-bottom: 6px;
+    font-size: 14px;
+}
+
+.detalhe-pedido p:last-child {
+    margin-bottom: 0;
+}
+
+#status-pedido {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid var(--cor-secundaria);
+    border-radius: 4px;
+    font-size: 14px;
+    font-family: var(--fonte-body);
+}

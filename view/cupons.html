@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cupons - TwingoHub Admin</title>
+
+    <link rel="stylesheet" href="/public/css/style.css">
+    <link rel="stylesheet" href="/public/css/dashboard.css">
+    <link rel="stylesheet" href="/public/css/clientes.css">
+    <link rel="stylesheet" href="/public/css/pedidos.css">
+    <link rel="stylesheet" href="/public/css/cupons.css">
+</head>
+<body class="admin-body">
+
+    <aside class="sidebar">
+        <div class="sidebar-topo">
+            <h2 class="sidebar-logo">TwingoHub</h2>
+            <span class="sidebar-subtitulo">Painel Administrador</span>
+        </div>
+
+        <nav class="sidebar-menu">
+            <a href="dashboard.html" class="sidebar-item">
+                <span class="sidebar-icone"></span> Dashboard
+            </a>
+            <a href="clientes.html" class="sidebar-item">
+                <span class="sidebar-icone"></span> Clientes
+            </a>
+            <a href="pedidos.html" class="sidebar-item">
+                <span class="sidebar-icone"></span> Pedidos
+            </a>
+            <a href="trocas.html" class="sidebar-item">
+                <span class="sidebar-icone"></span> Trocas
+            </a>
+            <a href="cupons.html" class="sidebar-item">
+                <span class="sidebar-icone"></span> Cupons
+            </a>
+        </nav>
+
+        <a href="loginAdm.html" class="sidebar-sair">Sair</a>
+    </aside>
+
+    <main class="conteudo-admin">
+        <header class="conteudo-header conteudo-header-flex">
+            <div>
+                <h1>Cupons</h1>
+                <p>Cupons promocionais e cupons de troca</p>
+            </div>
+            <button class="btn-novo" onclick="abrirModal()">+ Novo Cupom</button>
+        </header>
+
+        <section class="tabela-container">
+            <table class="tabela-clientes">
+                <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Tipo</th>
+                        <th>Valor</th>
+                        <th>Validade</th>
+                        <th>Status</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="codigo-cupom">TWINGO10</span></td>
+                        <td><span class="tipo-badge tipo-promocional">Promocional</span></td>
+                        <td>R$ 10,00</td>
+                        <td>31/12/2026</td>
+                        <td><span class="status-badge status-entregue">Ativo</span></td>
+                        <td class="acoes">
+                            <button class="btn-icone" onclick="excluirCupom(this)">excluir</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><span class="codigo-cupom">VERAO2026</span></td>
+                        <td><span class="tipo-badge tipo-promocional">Promocional</span></td>
+                        <td>15%</td>
+                        <td>15/09/2026</td>
+                        <td><span class="status-badge status-entregue">Ativo</span></td>
+                        <td class="acoes">
+                            <button class="btn-icone" onclick="excluirCupom(this)">excluir</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><span class="codigo-cupom">TROCA-8842</span></td>
+                        <td><span class="tipo-badge tipo-troca">Troca</span></td>
+                        <td>R$ 34,50</td>
+                        <td>16/02/2027</td>
+                        <td><span class="status-badge status-entregue">Ativo</span></td>
+                        <td class="acoes">
+                            <button class="btn-icone" onclick="excluirCupom(this)">excluir</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><span class="codigo-cupom">TROCA-7710</span></td>
+                        <td><span class="tipo-badge tipo-troca">Troca</span></td>
+                        <td>R$ 89,90</td>
+                        <td>10/01/2027</td>
+                        <td><span class="status-badge status-cancelado">Encerrado</span></td>
+                        <td class="acoes">
+                            <button class="btn-icone" onclick="excluirCupom(this)">excluir</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+    </main>
+
+    <div class="modal-overlay" id="modal-overlay">
+        <div class="modal-caixa">
+            <h2>Novo Cupom Promocional</h2>
+
+            <form id="form-cupom">
+                <div class="campo">
+                    <label for="codigo-cupom">Código do cupom</label>
+                    <input type="text" id="codigo-cupom" placeholder="Ex: TWINGO10" required>
+                </div>
+
+                <div class="campo">
+                    <label for="tipo-desconto">Tipo de desconto</label>
+                    <select id="tipo-desconto">
+                        <option value="valor">Valor fixo (R$)</option>
+                        <option value="percentual">Percentual (%)</option>
+                    </select>
+                </div>
+
+                <div class="campo">
+                    <label for="valor-desconto">Valor do desconto</label>
+                    <input type="number" id="valor-desconto" placeholder="Ex: 10" required>
+                </div>
+
+                <div class="campo">
+                    <label for="validade-cupom">Validade</label>
+                    <input type="date" id="validade-cupom" required>
+                </div>
+
+                <p class="aviso-cupom">Lembrete: apenas um cupom promocional pode ser usado por compra.</p>
+
+                <div class="modal-botoes">
+                    <button type="button" class="btn-cancelar" onclick="fecharModal()">Cancelar</button>
+                    <button type="submit" class="btn-salvar">Criar cupom</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="/public/js/cupons.js"></script>
+</body>
+</html>

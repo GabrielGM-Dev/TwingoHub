@@ -1,0 +1,90 @@
+body {
+    background-color: var(--cor-fundo);
+    color: var(--cor-texto);
+    font-family: var(--fonte-body);
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+button {
+    background-color: var(--cor-realce);
+    color: var(--cor-texto);
+    cursor: pointer;
+}
+
+.login-container {
+    background-color: #ffffff;
+    padding: 40px;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    width: 320px;
+    border-top: 4px solid var(--cor-principal);
+}
+
+.login-container h3 {
+    text-align: center;
+    margin-bottom: 24px;
+    color: var(--cor-principal);
+}
+
+.campo {
+    margin-bottom: 16px;
+    display: flex;
+    flex-direction: column;
+}
+
+.campo label {
+    font-size: 14px;
+    margin-bottom: 4px;
+    color: var(--cor-texto);
+}
+
+.campo input {
+    padding: 10px;
+    border: 1px solid var(--cor-secundaria);
+    border-radius: 4px;
+    font-size: 14px;
+    font-family: var(--fonte-body);
+}
+
+.campo input:focus {
+    outline: none;
+    border-color: var(--cor-principal);
+}
+
+.mensagem-erro {
+    color: var(--cor-atencao);
+    font-size: 13px;
+    min-height: 16px;
+    margin-bottom: 10px;
+}
+
+#btn-entrar {
+    width: 100%;
+    padding: 10px;
+    border: none;
+    border-radius: 4px;
+    font-size: 15px;
+    font-family: var(--fonte-body);
+    font-weight: 600;
+}
+
+#btn-entrar:hover {
+    background-color: var(--cor-principal);
+    color: #ffffff;
+}
+
+.link-adm {
+    display: block;
+    text-align: center;
+    margin-top: 16px;
+    font-size: 13px;
+    color: var(--cor-principal);
+    text-decoration: none;
+}
+
+.link-adm:hover {
+    text-decoration: underline;
+}

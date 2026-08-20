@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="/public/css/style.css">
+    <link rel="stylesheet" href="/public/css/dashboard.css">
+</head>
+<body class="admin-body">
+
+    <aside class="sidebar">
+        <div class="sidebar-topo">
+            <h2 class="sidebar-logo">TwingoHub</h2>
+            <span class="sidebar-subtitulo">Painel Administrador</span>
+        </div>
+
+         <nav class="sidebar-menu">
+        <a href="dashboard.html" class="sidebar-item">
+            <span class="sidebar-icone"></span> Dashboard
+        </a>
+        <a href="clientes.html" class="sidebar-item">
+            <span class="sidebar-icone"></span> Clientes
+        </a>
+        <a href="pedidos.html" class="sidebar-item">
+            <span class="sidebar-icone"></span> Pedidos
+        </a>
+        <a href="trocas.html" class="sidebar-item">
+            <span class="sidebar-icone"></span> Trocas
+        </a>
+        <a href="cupons.html" class="sidebar-item">
+            <span class="sidebar-icone"></span> Cupons
+        </a>
+    </nav>
+
+        <a href="loginAdm.html" class="sidebar-sair">Sair</a>
+    </aside>
+
+    <main class="conteudo-admin">
+        <header class="conteudo-header">
+            <h1>Dashboard</h1>
+        </header>
+
+        <section class="grafico-container">
+    <div class="grafico-header">
+    <!--Esse período é só de exemplo ele vai sair pra um que o usuário possa escolher-->
+        <h2>Pedidos por período</h2>
+        <div class="periodo-botoes">
+            <button class="periodo-btn ativo" data-periodo="semana">7 dias</button>
+            <button class="periodo-btn" data-periodo="mes">30 dias</button>
+            <button class="periodo-btn" data-periodo="ano">12 meses</button>
+        </div>
+    </div>
+    <canvas id="grafico-pedidos"></canvas>
+</section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="/public/js/dashboard.js"></script>
+
+</body>
+</html>

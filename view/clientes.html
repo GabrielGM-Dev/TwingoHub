@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clientes - TwingoHub Admin</title>
+
+    <link rel="stylesheet" href="/public/css/style.css">
+    <link rel="stylesheet" href="/public/css/dashboard.css">
+    <link rel="stylesheet" href="/public/css/clientes.css">
+</head>
+<body class="admin-body">
+
+    <aside class="sidebar">
+        <div class="sidebar-topo">
+            <h2 class="sidebar-logo">TwingoHub</h2>
+            <span class="sidebar-subtitulo">Painel Administrador</span>
+        </div>
+
+        <nav class="sidebar-menu">
+            <a href="dashboard.html" class="sidebar-item">
+                <span class="sidebar-icone"></span> Dashboard
+            </a>
+            <a href="clientes.html" class="sidebar-item">
+                <span class="sidebar-icone"></span> Clientes
+            </a>
+            <a href="pedidos.html" class="sidebar-item">
+                <span class="sidebar-icone"></span> Pedidos
+            </a>
+            <a href="trocas.html" class="sidebar-item">
+                <span class="sidebar-icone"></span> Trocas
+            </a>
+            <a href="cupons.html" class="sidebar-item">
+                <span class="sidebar-icone"></span> Cupons
+            </a>
+        </nav>
+
+        <a href="loginAdm.html" class="sidebar-sair">Sair</a>
+    </aside>
+
+    <main class="conteudo-admin">
+        <header class="conteudo-header conteudo-header-flex">
+            <div>
+                <h1>Clientes</h1>
+                <p>Gerencie os clientes cadastrados na loja</p>
+            </div>
+            <button class="btn-novo" onclick="abrirModal()">+ Novo Cliente</button>
+        </header>
+
+        <section class="tabela-container">
+            <table class="tabela-clientes">
+                <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>Email</th>
+                        <th>Telefone</th>
+                        <th>Cidade</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="corpo-tabela">
+                    <tr>
+                        <td>Maria Oliveira</td>
+                        <td>maria.oliveira@email.com</td>
+                        <td>(11) 98765-4321</td>
+                        <td>São Paulo - SP</td>
+                        <td class="acoes">
+                            <button class="btn-icone" onclick="editarCliente(this)">editar</button>
+                            <button class="btn-icone" onclick="excluirCliente(this)">excluir</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>João Pereira</td>
+                        <td>joao.pereira@email.com</td>
+                        <td>(21) 99876-5432</td>
+                        <td>Rio de Janeiro - RJ</td>
+                        <td class="acoes">
+                            <button class="btn-icone" onclick="editarCliente(this)">editar</button>
+                            <button class="btn-icone" onclick="excluirCliente(this)">excluir</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Carla Souza</td>
+                        <td>carla.souza@email.com</td>
+                        <td>(31) 91234-5678</td>
+                        <td>Belo Horizonte - MG</td>
+                        <td class="acoes">
+                            <button class="btn-icone" onclick="editarCliente(this)">editar</button>
+                            <button class="btn-icone" onclick="excluirCliente(this)">excluir</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+    </main>
+
+    <div class="modal-overlay" id="modal-overlay">
+        <div class="modal-caixa">
+            <h2 id="modal-titulo">Novo Cliente</h2>
+
+            <form id="form-cliente">
+                <div class="campo">
+                    <label for="nome-cliente">Nome completo</label>
+                    <input type="text" id="nome-cliente" placeholder="Ex: Maria Oliveira" required>
+                </div>
+
+                <div class="campo">
+                    <label for="email-cliente">Email</label>
+                    <input type="email" id="email-cliente" placeholder="cliente@email.com" required>
+                </div>
+
+                <div class="campo">
+                    <label for="telefone-cliente">Telefone</label>
+                    <input type="text" id="telefone-cliente" placeholder="(00) 00000-0000" required>
+                </div>
+
+                <div class="campo">
+                    <label for="cidade-cliente">Cidade</label>
+                    <input type="text" id="cidade-cliente" placeholder="Ex: São Paulo - SP" required>
+                </div>
+
+                <div class="modal-botoes">
+                    <button type="button" class="btn-cancelar" onclick="fecharModal()">Cancelar</button>
+                    <button type="submit" class="btn-salvar">Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="/public/js/clientes.js"></script>
+</body>
+</html>
