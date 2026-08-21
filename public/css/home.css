@@ -194,6 +194,51 @@
     font-size: 18px;
     font-weight: 700;
     color: var(--cor-principal);
+}/* ---- Barra de busca ---- */
+.busca {
+    display: flex;
+    align-items: center;
+    background-color: #ffffff;
+    border-radius: 20px;
+    overflow: hidden;
+    flex-grow: 1;
+    max-width: 320px;
+    margin: 0 20px;
+}
+
+.busca-input {
+    flex-grow: 1;
+    border: none;
+    padding: 8px 16px;
+    font-size: 14px;
+    font-family: var(--fonte-body);
+    outline: none;
+}
+
+.busca-btn {
+    background: none;
+    border: none;
+    padding: 8px 14px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+/* ---- Ícones de ação (carrinho, perfil) ---- */
+.topo-acoes {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.icone-acao {
+    font-size: 20px;
+    text-decoration: none;
+    color: #ffffff;
+    line-height: 1;
+}
+
+.icone-acao:hover {
+    color: var(--cor-detalhe);
 }
 
 .btn-comprar {

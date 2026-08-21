@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meus Pedidos - TwingoHub</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="/public/css/style.css">
+    <link rel="stylesheet" href="/public/css/home.css">
+    <link rel="stylesheet" href="/public/css/pagamento.css">
+    <link rel="stylesheet" href="/public/css/meusPedidos.css">
+</head>
+<body>
+
+    <header class="topo">
+        <div class="topo-container">
+            <h1 class="logo">TwingoHub</h1>
+            <nav class="menu">
+                <a href="home.html">Início</a>
+            </nav>
+            <div class="topo-acoes">
+                <a href="carrinho.html" class="icone-acao" title="Carrinho">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                </a>
+                <a href="perfil.html" class="icone-acao" title="Meu perfil">
+                    <i class="fa-solid fa-user"></i>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="pedidos-cliente-container">
+        <h2 class="pedidos-cliente-titulo">Meus Pedidos</h2>
+
+        <div class="lista-pedidos-cliente">
+
+            <!-- Pedido ENTREGUE: pode solicitar troca (RN0043) -->
+            <div class="pedido-card">
+                <div class="pedido-card-topo">
+                    <div>
+                        <span class="pedido-numero">Pedido #1001</span>
+                        <span class="pedido-data">Realizado em 12/08/2026</span>
+                    </div>
+                    <span class="status-badge status-entregue">Entregue</span>
+                </div>
+
+                <div class="pedido-itens-resumo">
+                    <span>1x Amortecedor Traseiro</span>
+                    <span class="pedido-total">R$ 249,90</span>
+                </div>
+
+                <div class="pedido-card-acoes">
+                    <a href="confirmacao.html" class="btn-detalhes-pedido">Ver detalhes</a>
+                    <button type="button" class="btn-solicitar-troca" onclick="abrirModalTroca(1001)">
+                        <i class="fa-solid fa-rotate-left"></i> Solicitar troca
+                    </button>
+                </div>
+            </div>
+
+            <!-- Pedido EM TRANSPORTE: ainda não pode trocar -->
+            <div class="pedido-card">
+                <div class="pedido-card-topo">
+                    <div>
+                        <span class="pedido-numero">Pedido #1002</span>
+                        <span class="pedido-data">Realizado em 14/08/2026</span>
+                    </div>
+                    <span class="status-badge status-enviado">Em Transporte</span>
+                </div>
+
+                <div class="pedido-itens-resumo">
+                    <span>1x Pastilha de Freio Dianteira</span>
+                    <span class="pedido-total">R$ 89,90</span>
+                </div>
+
+                <div class="pedido-card-acoes">
+                    <a href="confirmacao.html" class="btn-detalhes-pedido">Ver detalhes</a>
+                </div>
+            </div>
+
+            <!-- Pedido EM PROCESSAMENTO -->
+            <div class="pedido-card">
+                <div class="pedido-card-topo">
+                    <div>
+                        <span class="pedido-numero">Pedido #1003</span>
+                        <span class="pedido-data">Realizado em 16/08/2026</span>
+                    </div>
+                    <span class="status-badge status-pendente">Em Processamento</span>
+                </div>
+
+                <div class="pedido-itens-resumo">
+                    <span>3x Filtro de Óleo</span>
+                    <span class="pedido-total">R$ 103,50</span>
+                </div>
+
+                <div class="pedido-card-acoes">
+                    <a href="confirmacao.html" class="btn-detalhes-pedido">Ver detalhes</a>
+                </div>
+            </div>
+
+            <!-- Pedido REPROVADO -->
+            <div class="pedido-card">
+                <div class="pedido-card-topo">
+                    <div>
+                        <span class="pedido-numero">Pedido #1004</span>
+                        <span class="pedido-data">Realizado em 17/08/2026</span>
+                    </div>
+                    <span class="status-badge status-cancelado">Reprovada</span>
+                </div>
+
+                <div class="pedido-itens-resumo">
+                    <span>1x Correia Dentada</span>
+                    <span class="pedido-total">R$ 129,90</span>
+                </div>
+
+                <div class="pedido-card-acoes">
+                    <a href="confirmacao.html" class="btn-detalhes-pedido">Ver detalhes</a>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Modal de solicitação de troca (RF0041) -->
+    <div class="modal-overlay" id="modal-troca">
+        <div class="modal-caixa">
+            <h2>Solicitar troca<span id="modal-troca-numero"></span></h2>
+            <p class="modal-troca-aviso">Selecione o(s) item(ns) que deseja trocar:</p>
+
+            <div class="modal-troca-itens">
+                <label class="item-selecionavel">
+                    <input type="checkbox">
+                    <span>Amortecedor Traseiro R$ 249,90</span>
+                </label>
+            </div>
+
+            <div class="campo">
+                <label for="motivo-troca">Motivo da troca</label>
+                <select id="motivo-troca">
+                    <option>Produto com defeito</option>
+                    <option>Peça incompatível com o veículo</option>
+                    <option>Recebi item diferente do pedido</option>
+                    <option>Outro motivo</option>
+                </select>
+            </div>
+
+            <div class="campo">
+                <label for="obs-troca">Observações (opcional)</label>
+                <textarea id="obs-troca" rows="3"></textarea>
+            </div>
+
+            <div class="modal-botoes">
+                <button type="button" class="btn-cancelar" onclick="fecharModalTroca()">Cancelar</button>
+                <button type="button" class="btn-salvar" onclick="fecharModalTroca()">Confirmar solicitação</button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="rodape">
+        <p>2026 TwingoHub.</p>
+    </footer>
+
+    <script src="/public/js/meusPedidos.js"></script>
+</body>
+</html>

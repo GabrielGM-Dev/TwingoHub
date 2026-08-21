@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pedido Confirmado - TwingoHub</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="/public/css/style.css">
+    <link rel="stylesheet" href="/public/css/home.css">
+    <link rel="stylesheet" href="/public/css/carrinho.css">
+    <link rel="stylesheet" href="/public/css/pagamento.css">
+    <link rel="stylesheet" href="/public/css/confirmacao.css">
+</head>
+<body>
+
+    <header class="topo">
+        <div class="topo-container">
+            <h1 class="logo">TwingoHub</h1>
+            <nav class="menu">
+                <a href="home.html">Início</a>
+            </nav>
+            <div class="topo-acoes">
+                <a href="carrinho.html" class="icone-acao" title="Carrinho">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                </a>
+                <a href="perfil.html" class="icone-acao" title="Meu perfil">
+                    <i class="fa-solid fa-user"></i>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="confirmacao-container">
+
+        <div class="etapas-checkout">
+            <span class="etapa concluida"><i class="fa-solid fa-check"></i> Carrinho</span>
+            <span class="etapa-linha"></span>
+            <span class="etapa concluida"><i class="fa-solid fa-check"></i> Pagamento</span>
+            <span class="etapa-linha"></span>
+            <span class="etapa ativa">3. Confirmação</span>
+        </div>
+
+        <section class="confirmacao-topo">
+            <div class="confirmacao-icone">
+                <i class="fa-solid fa-check"></i>
+            </div>
+            <h2>Pedido realizado com sucesso!</h2>
+            <p>Seu pedido <strong>#1005</strong> foi recebido e está sendo processado.</p>
+        </section>
+
+        <section class="status-atual-bloco">
+            <div class="status-atual-info">
+                <span class="status-label">Status atual</span>
+                <span class="status-badge status-pendente status-grande">Em Processamento</span>
+            </div>
+            <p class="status-explicacao">
+                <i class="fa-solid fa-circle-info"></i>
+                Estamos validando a forma de pagamento e a disponibilidade dos itens. Você será notificado assim que o pedido for aprovado.
+            </p>
+        </section>
+
+        <section class="linha-do-tempo">
+            <h3>Acompanhe seu pedido</h3>
+
+            <div class="timeline">
+                <div class="timeline-item concluido">
+                    <div class="timeline-marcador"><i class="fa-solid fa-check"></i></div>
+                    <div class="timeline-texto">
+                        <span class="timeline-titulo">Em Processamento</span>
+                        <span class="timeline-data">21/08/2026 às 14:32</span>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-marcador"><i class="fa-solid fa-hourglass-half"></i></div>
+                    <div class="timeline-texto">
+                        <span class="timeline-titulo">Aprovada</span>
+                        <span class="timeline-data">Aguardando validação do pagamento</span>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-marcador"><i class="fa-solid fa-truck"></i></div>
+                    <div class="timeline-texto">
+                        <span class="timeline-titulo">Em Transporte</span>
+                        <span class="timeline-data">—</span>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-marcador"><i class="fa-solid fa-box-open"></i></div>
+                    <div class="timeline-texto">
+                        <span class="timeline-titulo">Entregue</span>
+                        <span class="timeline-data">—</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="resumo-pedido-final">
+            <h3>Resumo do pedido</h3>
+
+            <div class="item-resumo-final">
+                <span>2x Pastilha de Freio Dianteira</span>
+                <span>R$ 179,80</span>
+            </div>
+            <div class="item-resumo-final">
+                <span>1x Amortecedor Traseiro</span>
+                <span>R$ 249,90</span>
+            </div>
+            <div class="item-resumo-final">
+                <span>3x Filtro de Óleo</span>
+                <span>R$ 103,50</span>
+            </div>
+
+            <div class="resumo-linha">
+                <span>Frete</span>
+                <span>R$ 24,90</span>
+            </div>
+            <div class="resumo-linha">
+                <span>Cupons aplicados</span>
+                <span>— R$ 34,50</span>
+            </div>
+            <div class="resumo-linha resumo-total">
+                <span>Total pago</span>
+                <span>R$ 523,60</span>
+            </div>
+
+            <div class="entrega-info">
+                <p><i class="fa-solid fa-location-dot"></i> <strong>Entrega:</strong> Rua das Flores, 123 — Jardim Paulista, São Paulo/SP</p>
+                <p><i class="fa-regular fa-credit-card"></i> <strong>Pagamento:</strong> Cupom de troca (R$ 34,50) + Visa •••• 4321 (R$ 150,00) + Mastercard •••• 8890 (R$ 339,10)</p>
+            </div>
+        </section>
+
+        <div class="confirmacao-acoes">
+            <a href="meusPedidos.html" class="btn-ver-pedidos">Ver meus pedidos</a>
+            <a href="home.html" class="btn-continuar-comprando">Continuar comprando</a>
+        </div>
+
+    </main>
+
+    <footer class="rodape">
+        <p>2026 TwingoHub.</p>
+    </footer>
+
+</body>
+</html>

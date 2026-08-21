@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meu Perfil - TwingoHub</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="/public/css/style.css">
+    <link rel="stylesheet" href="/public/css/home.css">
+    <link rel="stylesheet" href="/public/css/meusPedidos.css">
+    <link rel="stylesheet" href="/public/css/perfil.css">
+</head>
+<body>
+
+    <header class="topo">
+        <div class="topo-container">
+            <h1 class="logo">TwingoHub</h1>
+            <nav class="menu">
+                <a href="home.html">Início</a>
+            </nav>
+            <div class="topo-acoes">
+                <a href="carrinho.html" class="icone-acao" title="Carrinho">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                </a>
+                <a href="perfil.html" class="icone-acao" title="Meu perfil">
+                    <i class="fa-solid fa-user"></i>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="perfil-container">
+        <h2 class="perfil-titulo">Meu Perfil</h2>
+
+        <div class="perfil-cabecalho">
+            <div class="perfil-info-topo">
+                <span class="perfil-codigo">Cliente Nº TH-004821</span>
+                <span class="perfil-ranking">
+                    <i class="fa-solid fa-star"></i> Ranking: 8.7
+                </span>
+            </div>
+            <a href="meusPedidos.html" class="btn-historico">
+                <i class="fa-solid fa-receipt"></i> Ver histórico de transações
+            </a>
+        </div>
+
+        <!-- RF0022: dados pessoais -->
+        <section class="perfil-secao">
+            <h3><i class="fa-solid fa-id-card"></i> Dados pessoais</h3>
+            <form class="form-grid-perfil">
+                <div class="campo">
+                    <label>Nome completo</label>
+                    <input type="text" value="Maria Oliveira">
+                </div>
+                <div class="campo">
+                    <label>Gênero</label>
+                    <select>
+                        <option selected>Feminino</option>
+                        <option>Masculino</option>
+                        <option>Outro</option>
+                        <option>Prefiro não informar</option>
+                    </select>
+                </div>
+                <div class="campo">
+                    <label>Data de nascimento</label>
+                    <input type="date" value="1990-05-14">
+                </div>
+                <div class="campo">
+                    <label>CPF</label>
+                    <input type="text" value="123.456.789-00" readonly>
+                </div>
+                <div class="campo">
+                    <label>Telefone</label>
+                    <input type="text" value="(11) 98765-4321">
+                </div>
+                <div class="campo">
+                    <label>Email</label>
+                    <input type="email" value="maria.oliveira@email.com">
+                </div>
+            </form>
+
+            <div class="perfil-acoes-secao">
+                <button type="button" class="btn-salvar-secao">Salvar alterações</button>
+                <button type="button" class="btn-link-senha" onclick="abrirModal('modal-senha')">
+                    <i class="fa-solid fa-lock"></i> Alterar senha
+                </button>
+            </div>
+        </section>
+
+        <!-- RF0026/RNF0034: endereços de entrega, múltiplos, com apelido -->
+        <section class="perfil-secao">
+            <div class="perfil-secao-topo">
+                <h3><i class="fa-solid fa-location-dot"></i> Endereços de entrega</h3>
+                <button type="button" class="btn-adicionar" onclick="abrirModal('modal-endereco')">+ Adicionar endereço</button>
+            </div>
+
+            <div class="lista-cartoes-enderecos">
+                <div class="item-endereco-cartao">
+                    <div>
+                        <span class="item-apelido">Casa</span>
+                        <span class="item-detalhe">Rua das Flores, 123 — Jardim Paulista, São Paulo/SP, 01415-000</span>
+                    </div>
+                    <button type="button" class="btn-remover-item" title="Remover"><i class="fa-solid fa-trash"></i></button>
+                </div>
+
+                <div class="item-endereco-cartao">
+                    <div>
+                        <span class="item-apelido">Trabalho</span>
+                        <span class="item-detalhe">Av. Paulista, 900 — Bela Vista, São Paulo/SP, 01310-100</span>
+                    </div>
+                    <button type="button" class="btn-remover-item" title="Remover"><i class="fa-solid fa-trash"></i></button>
+                </div>
+            </div>
+        </section>
+
+        <!-- RF0027: cartões, com um preferencial -->
+        <section class="perfil-secao">
+            <div class="perfil-secao-topo">
+                <h3><i class="fa-regular fa-credit-card"></i> Cartões de crédito</h3>
+                <button type="button" class="btn-adicionar" onclick="abrirModal('modal-cartao')">+ Adicionar cartão</button>
+            </div>
+
+            <div class="lista-cartoes-enderecos">
+                <div class="item-endereco-cartao">
+                    <div>
+                        <span class="item-apelido">Visa •••• 4321 <span class="tag-preferencial">Preferencial</span></span>
+                        <span class="item-detalhe">MARIA OLIVEIRA — Válido até 05/2029</span>
+                    </div>
+                    <button type="button" class="btn-remover-item" title="Remover"><i class="fa-solid fa-trash"></i></button>
+                </div>
+
+                <div class="item-endereco-cartao">
+                    <div>
+                        <span class="item-apelido">Mastercard •••• 8890</span>
+                        <span class="item-detalhe">MARIA OLIVEIRA — Válido até 11/2027</span>
+                    </div>
+                    <button type="button" class="btn-remover-item" title="Remover"><i class="fa-solid fa-trash"></i></button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Modal: alterar senha (RF0028 + RNF0031) -->
+    <div class="modal-overlay" id="modal-senha">
+        <div class="modal-caixa">
+            <h2>Alterar senha</h2>
+            <form>
+                <div class="campo">
+                    <label>Senha atual</label>
+                    <input type="password">
+                </div>
+                <div class="campo">
+                    <label>Nova senha</label>
+                    <input type="password">
+                </div>
+                <div class="campo">
+                    <label>Confirmar nova senha</label>
+                    <input type="password">
+                </div>
+                <p class="aviso-regra"><i class="fa-solid fa-circle-info"></i> A senha deve ter no mínimo 8 caracteres, incluindo maiúsculas, minúsculas e caracteres especiais.</p>
+
+                <div class="modal-botoes">
+                    <button type="button" class="btn-cancelar" onclick="fecharModal('modal-senha')">Cancelar</button>
+                    <button type="button" class="btn-salvar" onclick="fecharModal('modal-senha')">Salvar senha</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: novo endereço -->
+    <div class="modal-overlay" id="modal-endereco">
+        <div class="modal-caixa">
+            <h2>Novo endereço de entrega</h2>
+            <form>
+                <div class="campo">
+                    <label>Apelido do endereço</label>
+                    <input type="text" placeholder="Ex: Casa, Trabalho, Casa dos pais">
+                </div>
+                <div class="campo">
+                    <label>Tipo de residência</label>
+                    <select>
+                        <option>Casa</option>
+                        <option>Apartamento</option>
+                        <option>Outro</option>
+                    </select>
+                </div>
+                <div class="campo">
+                    <label>Tipo de logradouro</label>
+                    <select>
+                        <option>Rua</option>
+                        <option>Avenida</option>
+                        <option>Alameda</option>
+                        <option>Travessa</option>
+                    </select>
+                </div>
+                <div class="campo">
+                    <label>Logradouro</label>
+                    <input type="text">
+                </div>
+                <div class="campo">
+                    <label>Número</label>
+                    <input type="text">
+                </div>
+                <div class="campo">
+                    <label>Bairro</label>
+                    <input type="text">
+                </div>
+                <div class="campo">
+                    <label>CEP</label>
+                    <input type="text">
+                </div>
+                <div class="campo">
+                    <label>Cidade</label>
+                    <input type="text">
+                </div>
+                <div class="campo">
+                    <label>Estado</label>
+                    <input type="text">
+                </div>
+                <div class="campo">
+                    <label>País</label>
+                    <input type="text" value="Brasil">
+                </div>
+                <div class="campo">
+                    <label>Observações (opcional)</label>
+                    <textarea rows="2"></textarea>
+                </div>
+
+                <div class="modal-botoes">
+                    <button type="button" class="btn-cancelar" onclick="fecharModal('modal-endereco')">Cancelar</button>
+                    <button type="button" class="btn-salvar" onclick="fecharModal('modal-endereco')">Salvar endereço</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: novo cartão -->
+    <div class="modal-overlay" id="modal-cartao">
+        <div class="modal-caixa">
+            <h2>Novo cartão de crédito</h2>
+            <form>
+                <div class="campo">
+                    <label>Número do cartão</label>
+                    <input type="text" placeholder="0000 0000 0000 0000">
+                </div>
+                <div class="campo">
+                    <label>Nome impresso no cartão</label>
+                    <input type="text">
+                </div>
+                <div class="campo">
+                    <label>Bandeira</label>
+                    <select>
+                        <option value="">Selecione</option>
+                        <option>Visa</option>
+                        <option>Mastercard</option>
+                        <option>Elo</option>
+                        <option>American Express</option>
+                    </select>
+                </div>
+                <div class="campo">
+                    <label>Código de segurança</label>
+                    <input type="text" maxlength="4" placeholder="000">
+                </div>
+                <label class="checkbox-preferencial">
+                    <input type="checkbox">
+                    Definir como cartão preferencial
+                </label>
+
+                <div class="modal-botoes">
+                    <button type="button" class="btn-cancelar" onclick="fecharModal('modal-cartao')">Cancelar</button>
+                    <button type="button" class="btn-salvar" onclick="fecharModal('modal-cartao')">Salvar cartão</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <footer class="rodape">
+        <p>2026 TwingoHub.</p>
+    </footer>
+
+    <script src="/public/js/perfil.js"></script>
+</body>
+</html>

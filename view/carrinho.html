@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carrinho - TwingoHub</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="/public/css/style.css">
+    <link rel="stylesheet" href="/public/css/home.css">
+    <link rel="stylesheet" href="/public/css/carrinho.css">
+</head>
+<body>
+
+    <header class="topo">
+        <div class="topo-container">
+            <h1 class="logo">TwingoHub</h1>
+
+            <nav class="menu">
+                <a href="home.html">Início</a>
+
+                <div class="dropdown">
+                    <a href="#" class="dropdown-titulo">Produtos ▾</a>
+                    <div class="dropdown-conteudo">
+                        <a href="#">Todos os produtos</a>
+                        <a href="#">Mais vendidos</a>
+                        <a href="#">Promoções</a>
+                    </div>
+                </div>
+
+                <div class="dropdown">
+                    <a href="#" class="dropdown-titulo">Categorias ▾</a>
+                    <div class="dropdown-conteudo">
+                        <a href="#">Motor</a>
+                        <a href="#">Freios</a>
+                        <a href="#">Suspensão</a>
+                        <a href="#">Elétrica</a>
+                        <a href="#">Carroceria</a>
+                        <a href="#">Interior</a>
+                    </div>
+                </div>
+            </nav>
+
+            <div class="busca">
+                <input type="text" placeholder="Buscar peças..." class="busca-input">
+                <button type="button" class="busca-btn">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                </button>
+            </div>
+
+            <div class="topo-acoes">
+                <a href="carrinho.html" class="icone-acao" title="Carrinho">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                </a>
+                <a href="perfil.html" class="icone-acao" title="Meu perfil">
+                    <i class="fa-solid fa-user"></i>
+                </a>
+                <a href="login.html" class="btn-login">Entrar</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="carrinho-container">
+        <h2 class="carrinho-titulo">Meu Carrinho</h2>
+
+        <div class="carrinho-layout">
+
+            <section class="carrinho-itens">
+
+                <div class="item-carrinho">
+                    <img src="https://placehold.co/100x100/a6d4c2/1f1e1e?text=Pastilha" alt="Pastilha de Freio">
+
+                    <div class="item-info">
+                        <h3>Pastilha de Freio Dianteira</h3>
+                        <p class="item-categoria">Freios</p>
+                        <p class="item-aviso">
+                            <i class="fa-regular fa-clock"></i>
+                            Reservado por mais 14:32 — finalize a compra antes que o item volte ao estoque geral
+                        </p>
+                    </div>
+
+                    <div class="item-quantidade">
+                        <label>Qtd.</label>
+                        <input type="number" value="2" min="1" max="8">
+                    </div>
+
+                    <div class="item-preco">R$ 89,90</div>
+
+                    <button type="button" class="item-remover" title="Remover item">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                </div>
+
+                <div class="item-carrinho">
+                    <img src="https://placehold.co/100x100/a6d4c2/1f1e1e?text=Amortecedor" alt="Amortecedor Traseiro">
+
+                    <div class="item-info">
+                        <h3>Amortecedor Traseiro</h3>
+                        <p class="item-categoria">Suspensão</p>
+                    </div>
+
+                    <div class="item-quantidade">
+                        <label>Qtd.</label>
+                        <input type="number" value="1" min="1" max="4">
+                    </div>
+
+                    <div class="item-preco">R$ 249,90</div>
+
+                    <button type="button" class="item-remover" title="Remover item">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                </div>
+
+                <div class="item-carrinho">
+                    <img src="https://placehold.co/100x100/a6d4c2/1f1e1e?text=Filtro" alt="Filtro de Óleo">
+
+                    <div class="item-info">
+                        <h3>Filtro de Óleo</h3>
+                        <p class="item-categoria">Motor</p>
+                    </div>
+
+                    <div class="item-quantidade">
+                        <label>Qtd.</label>
+                        <input type="number" value="3" min="1" max="10">
+                    </div>
+
+                    <div class="item-preco">R$ 34,50</div>
+
+                    <button type="button" class="item-remover" title="Remover item">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                </div>
+
+            </section>
+
+            <aside class="carrinho-resumo">
+                <h3>Resumo do pedido</h3>
+
+                <div class="campo-cupom">
+                    <input type="text" placeholder="Código do cupom">
+                    <button type="button" class="btn-aplicar-cupom">Aplicar</button>
+                </div>
+
+                <div class="campo-frete">
+                    <label for="endereco-frete">Calcular frete para</label>
+                    <select id="endereco-frete">
+                        <option>Rua das Flores, 123 — São Paulo/SP</option>
+                        <option>Av. Central, 456 — Rio de Janeiro/RJ</option>
+                    </select>
+                    <button type="button" class="btn-calcular-frete">Calcular</button>
+                </div>
+
+                <div class="resumo-linha">
+                    <span>Subtotal</span>
+                    <span>R$ 483,10</span>
+                </div>
+                <div class="resumo-linha">
+                    <span>Frete</span>
+                    <span>R$ 24,90</span>
+                </div>
+                <div class="resumo-linha">
+                    <span>Desconto (cupom)</span>
+                    <span>— R$ 0,00</span>
+                </div>
+                <div class="resumo-linha resumo-total">
+                    <span>Total</span>
+                    <span>R$ 508,00</span>
+                </div>
+
+                <a href="pagamento.html" class="btn-finalizar">Finalizar compra</a>
+            </aside>
+
+        </div>
+    </main>
+
+    <footer class="rodape">
+        <p>2026 TwingoHub.</p>
+    </footer>
+
+</body>
+</html>
