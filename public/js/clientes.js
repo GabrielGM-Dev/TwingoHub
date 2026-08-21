@@ -7,3 +7,11 @@ function abrirModal() {
 function fecharModal() {
     document.getElementById('modal-overlay').classList.remove('aberto');
 }
+
+function inativarCliente(botao) {
+    const confirmar = confirm('Deseja realmente inativar este cliente?');
+    if (confirmar) {
+        const linha = botao.closest('tr');
+        linha.classList.add('cliente-inativo');
+    }
+}

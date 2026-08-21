@@ -73,7 +73,7 @@
                         <td>João Pereira</td>
                         <td>14/08/2026</td>
                         <td>R$ 89,90</td>
-                        <td><span class="status-badge status-enviado">Enviado</span></td>
+                        <td><span class="status-badge status-enviado">Em transito</span></td>
                         <td class="acoes">
                             <button class="btn-icone" onclick="abrirDetalhes(this)">ver</button>
                         </td>
@@ -83,7 +83,7 @@
                         <td>Carla Souza</td>
                         <td>16/08/2026</td>
                         <td>R$ 164,40</td>
-                        <td><span class="status-badge status-pendente">Pendente</span></td>
+                        <td><span class="status-badge status-pendente">Em processamento</span></td>
                         <td class="acoes">
                             <button class="btn-icone" onclick="abrirDetalhes(this)">ver</button>
                         </td>
@@ -93,7 +93,7 @@
                         <td>Maria Oliveira</td>
                         <td>17/08/2026</td>
                         <td>R$ 34,50</td>
-                        <td><span class="status-badge status-cancelado">Cancelado</span></td>
+                        <td><span class="status-badge status-cancelado">Troca negada</span></td>
                         <td class="acoes">
                             <button class="btn-icone" onclick="abrirDetalhes(this)">ver</button>
                         </td>
@@ -114,18 +114,15 @@
             </div>
 
             <div class="campo">
-                <label for="status-pedido">Status do pedido</label>
-                <select id="status-pedido">
-                    <option value="pendente">Pendente</option>
-                    <option value="enviado">Enviado</option>
-                    <option value="entregue">Entregue</option>
-                    <option value="cancelado">Cancelado</option>
-                </select>
+                <div class="campo">
+                <button type="button" class="btn-salvar" onclick="fecharModal()">Em transporte</button>
+                <button type="button" class="btn-salvar" onclick="fecharModal()">Confirmar entrega</button>
+                </div>
             </div>
 
             <div class="modal-botoes">
                 <button type="button" class="btn-cancelar" onclick="fecharModal()">Fechar</button>
-                <button type="button" class="btn-salvar" onclick="salvarStatus()">Salvar status</button>
+                
             </div>
         </div>
     </div>

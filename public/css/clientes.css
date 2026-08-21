@@ -15,6 +15,8 @@
     font-size: 14px;
     font-weight: 600;
     cursor: pointer;
+     text-decoration: none;  
+    display: inline-block;   
 }
 
 .btn-novo:hover {
@@ -70,6 +72,9 @@
     font-size: 16px;
     cursor: pointer;
     padding: 4px;
+    text-decoration: none;   
+    color: inherit;          
+    display: inline-block; 
 }
 
 .btn-icone:hover {
@@ -87,7 +92,7 @@
     background-color: rgba(0, 0, 0, 0.5);
     align-items: center;
     justify-content: center;
-    z-index: 100;
+    
 }
 
 .modal-overlay.aberto {
@@ -133,4 +138,7 @@
     border-radius: 6px;
     font-weight: 600;
     cursor: pointer;
+}
+.cliente-inativo {
+    opacity: 0.4;
 }

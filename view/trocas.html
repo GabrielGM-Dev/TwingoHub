@@ -110,18 +110,13 @@
             </div>
 
             <!-- Passo 2: confirmar que os itens chegaram de volta -->
-            <div class="acao-troca" id="acao-confirmar" style="display: none;">
-                <div class="campo campo-checkbox">
-                    <input type="checkbox" id="retorna-estoque">
-                    <label for="retorna-estoque">Item retorna ao estoque</label>
-                </div>
+            <div class="acao-troca" id="acao-confirmar">
                 <button type="button" class="btn-salvar btn-largura-total" onclick="confirmarRecebimento()">Confirmar recebimento</button>
-                <p class="aviso-cupom">Ao confirmar, um cupom de troca será gerado automaticamente para o cliente.</p>
             </div>
 
             <!-- Passo 3: já finalizado, só informativo -->
-            <div class="acao-troca" id="acao-finalizado" style="display: none;">
-                <p class="aviso-cupom">✅ Troca concluída. Cupom de troca já disponível para o cliente.</p>
+            <div class="acao-troca" id="acao-finalizado">
+                <p class="aviso-cupom">Troca concluída. Cupom de troca disponível</p>
             </div>
 
             <div class="modal-botoes">

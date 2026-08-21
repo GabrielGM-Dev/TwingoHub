@@ -116,9 +116,51 @@
     font-size: 20px;
 }
 
-.periodo-botoes {
+.periodo-filtro {
     display: flex;
-    gap: 8px;
+    align-items: flex-end;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.campo-data {
+    display: flex;
+    flex-direction: column;
+}
+
+.campo-data label {
+    font-size: 12px;
+    color: var(--cor-texto);
+    margin-bottom: 4px;
+}
+
+.campo-data input {
+    padding: 6px 10px;
+    border: 1px solid var(--cor-secundaria);
+    border-radius: 6px;
+    font-size: 13px;
+    font-family: var(--fonte-body);
+}
+
+.btn-filtrar {
+    background-color: var(--cor-principal);
+    color: #ffffff;
+    border: none;
+    padding: 8px 20px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.btn-filtrar:hover {
+    opacity: 0.9;
+}
+
+.erro-periodo {
+    color: var(--cor-atencao);
+    font-size: 13px;
+    margin-bottom: 12px;
+    min-height: 16px;
 }
 
 .periodo-btn {
