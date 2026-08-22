@@ -47,19 +47,29 @@
 }
 
 .banner {
-    background-color: var(--cor-secundaria);
-    padding: 60px 20px;
+    background-image:
+        linear-gradient(
+            rgba(166, 212, 194, 0.6),
+            rgba(166, 212, 194, 0.6)
+        ),
+        url("/public/images/twingoHome.jpg");
+
+    background-size: cover;
+    background-position: center bottom;
+    background-repeat: no-repeat;
+
+    padding: 300px 300px;
     text-align: center;
 }
 
 .banner-texto h2 {
-    font-size: 36px;
+    font-size: 60px;
     color: var(--cor-texto);
     margin-bottom: 12px;
 }
 
 .banner-texto p {
-    font-size: 16px;
+    font-size: 30px;
     margin-bottom: 20px;
 }
 
