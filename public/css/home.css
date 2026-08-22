@@ -264,3 +264,9 @@
     font-size: 13px;
     margin-top: 40px;
 }
+
+.produto-link {
+    text-decoration: none;
+    color: inherit;
+    display: block;
+}

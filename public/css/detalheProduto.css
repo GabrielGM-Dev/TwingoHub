@@ -1,0 +1,233 @@
+.produto-container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 24px 20px 60px;
+}
+
+.trilha-navegacao {
+    font-size: 13px;
+    color: #777;
+    margin-bottom: 20px;
+}
+
+.trilha-navegacao a {
+    color: #777;
+    text-decoration: none;
+}
+
+.trilha-navegacao a:hover {
+    color: var(--cor-principal);
+}
+
+/* ---- Layout principal: galeria + info ---- */
+.produto-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    margin-bottom: 48px;
+}
+
+/* ---- Galeria ---- */
+.galeria-principal {
+    width: 100%;
+    border-radius: 8px;
+    margin-bottom: 12px;
+}
+
+.galeria-miniaturas {
+    display: flex;
+    gap: 10px;
+}
+
+.miniatura {
+    width: 70px;
+    height: 60px;
+    object-fit: cover;
+    border-radius: 6px;
+    cursor: pointer;
+    border: 2px solid transparent;
+}
+
+.miniatura.ativa {
+    border-color: var(--cor-principal);
+}
+
+/* ---- Informações ---- */
+.produto-categoria-tag {
+    display: inline-block;
+    background-color: var(--cor-secundaria);
+    color: var(--cor-texto);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-right: 6px;
+    margin-bottom: 12px;
+}
+
+.produto-info h1 {
+    font-size: 26px;
+    margin-bottom: 6px;
+}
+
+.produto-codigo {
+    font-size: 12px;
+    color: #999;
+    font-family: monospace;
+    margin-bottom: 12px;
+}
+
+.produto-avaliacao {
+    color: var(--cor-realce);
+    font-size: 14px;
+    margin-bottom: 16px;
+}
+
+.produto-avaliacao span {
+    color: #777;
+    font-size: 13px;
+    margin-left: 6px;
+}
+
+.produto-preco-detalhe {
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--cor-principal);
+    margin-bottom: 12px;
+}
+
+.produto-estoque-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+}
+
+.produto-estoque-badge.disponivel {
+    background-color: #d1e7dd;
+    color: #0f5132;
+}
+
+.produto-descricao {
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--cor-texto);
+    margin-bottom: 24px;
+}
+
+.produto-compra {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+    justify-content: space-between;
+}
+
+.produto-quantidade {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.produto-quantidade label {
+    font-size: 12px;
+    color: #777;
+}
+
+.produto-quantidade input {
+    width: 70px;
+    padding: 10px;
+    border: 1px solid var(--cor-secundaria);
+    border-radius: 4px;
+    text-align: center;
+}
+
+.btn-comprar-detalhe {
+    flex-grow: 1;
+    padding: 12px;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.produto-garantias {
+    display: flex;
+    gap: 20px;
+    font-size: 12px;
+    color: #666;
+    padding-top: 16px;
+    border-top: 1px solid #eee;
+}
+
+.produto-garantias span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* ---- Seções inferiores ---- */
+.produto-secao {
+    margin-bottom: 40px;
+}
+
+.produto-secao h2 {
+    color: var(--cor-principal);
+    font-size: 20px;
+    margin-bottom: 16px;
+}
+
+.compat-texto {
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 12px;
+}
+
+.compat-lista {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.compat-item {
+    background-color: #ffffff;
+    border: 1px solid var(--cor-secundaria);
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.tabela-especificacoes {
+    width: 100%;
+    background-color: #ffffff;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.tabela-especificacoes tr:nth-child(even) {
+    background-color: var(--cor-fundo);
+}
+
+.tabela-especificacoes td {
+    padding: 12px 20px;
+    font-size: 14px;
+}
+
+.tabela-especificacoes td:first-child {
+    font-weight: 600;
+    width: 200px;
+    color: var(--cor-texto);
+}
+
+@media (max-width: 800px) {
+    .produto-layout {
+        grid-template-columns: 1fr;
+    }
+}

@@ -1,0 +1,80 @@
+.pagina-produtos {
+    display: flex;
+    align-items: flex-start;
+    gap: 24px;
+    max-width: 1300px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+
+.barra-lateral {
+    background-color: #ffffff;
+    border: 2px solid var(--cor-principal);
+    border-radius: 8px;
+    width: 220px;
+    padding: 20px;
+}
+
+.barra-lateral .categoria {
+    color: var(--cor-principal);
+    font-size: 20px;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--cor-secundaria);
+}
+
+.filtro-grupo {
+    margin-bottom: 20px;
+}
+
+.filtro-grupo h3 {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--cor-texto);
+    margin-bottom: 10px;
+}
+
+.lista-filtro {
+    list-style: none;
+}
+
+.lista-filtro li {
+    margin-bottom: 8px;
+}
+
+.lista-filtro label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--cor-texto);
+    cursor: pointer;
+}
+
+.lista-filtro input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+    accent-color: var(--cor-principal);
+}
+
+.btn-aplicar-filtro {
+    width: 100%;
+    background-color: var(--cor-principal);
+    color: #ffffff;
+    border: none;
+    padding: 10px;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.btn-aplicar-filtro:hover {
+    opacity: 0.9;
+}
+
+/* A grade de produtos ocupa o espaço restante ao lado da barra lateral */
+.destaques {
+    flex-grow: 1;
+}
