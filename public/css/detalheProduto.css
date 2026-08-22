@@ -156,6 +156,12 @@
     gap: 8px;
 }
 
+.btn-comprar.btn-comprar-detalhe {
+    margin: 0;
+    width: 50%;
+    box-sizing: border-box;
+}
+
 .produto-garantias {
     display: flex;
     gap: 20px;
