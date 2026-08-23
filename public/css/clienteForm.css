@@ -103,3 +103,94 @@
     margin-top: -12px;
     margin-bottom: 20px;
 }
+
+.aviso-secao {
+    font-size: 13px;
+    color: #777;
+    margin-top: -8px;
+    margin-bottom: 16px;
+}
+
+.mensagem-erro {
+    color: var(--cor-atencao);
+    font-size: 13px;
+    min-height: 16px;
+    margin-top: 8px;
+}
+
+/* ---- Blocos repetíveis: endereços e cartões (RF0026 / RF0027) ---- */
+.bloco-repetivel {
+    border: 1px solid var(--cor-secundaria);
+    border-radius: 6px;
+    padding: 20px;
+    margin-bottom: 16px;
+    background-color: var(--cor-fundo);
+}
+
+.bloco-repetivel:last-child {
+    margin-bottom: 0;
+}
+
+.bloco-repetivel-topo {
+    display: flex;
+    align-items: flex-end;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.bloco-repetivel-topo .campo {
+    flex: 1;
+    margin-bottom: 0;
+}
+
+.opcao-preferencial {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--cor-principal);
+    white-space: nowrap;
+}
+
+.opcao-preferencial input[type="radio"] {
+    width: auto;
+    cursor: pointer;
+}
+
+.btn-remover-bloco {
+    background-color: transparent;
+    color: var(--cor-atencao);
+    border: 1px solid var(--cor-atencao);
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.btn-remover-bloco:hover {
+    opacity: 0.8;
+}
+
+.btn-remover-bloco:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.btn-adicionar-bloco {
+    background-color: transparent;
+    color: var(--cor-principal);
+    border: 1px dashed var(--cor-principal);
+    padding: 10px 16px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    width: 100%;
+}
+
+.btn-adicionar-bloco:hover {
+    background-color: var(--cor-secundaria);
+}

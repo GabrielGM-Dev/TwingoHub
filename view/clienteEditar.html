@@ -46,7 +46,7 @@
         </header>
 
         <div class="form-container">
-            <form>
+            <form id="form-cliente-completo" data-modo="editar">
 
                 <div class="form-secao">
                     <h3>Ranking do cliente</h3>
@@ -114,7 +114,13 @@
                             <label for="senha">Nova senha (deixe em branco para manter a atual)</label>
                             <input type="password" id="senha">
                         </div>
+
+                        <div class="campo">
+                            <label for="confirmar-senha">Confirmar nova senha</label>
+                            <input type="password" id="confirmar-senha">
+                        </div>
                     </div>
+                    <p id="erro-senha" class="mensagem-erro"></p>
                 </div>
 
                 <div class="form-secao">
@@ -182,107 +188,246 @@
                 </div>
 
                 <div class="form-secao">
-                    <h3>Endereço de entrega</h3>
-                    <div class="form-grid">
-                        <div class="campo">
-                            <label for="ent-tipo-residencia">Tipo de residência</label>
-                            <select id="ent-tipo-residencia" required>
-                                <option value="apartamento" selected>Apartamento</option>
-                                <option value="casa">Casa</option>
-                                <option value="outro">Outro</option>
-                            </select>
+                    <h3>Endereços de entrega</h3>
+                    <p class="aviso-secao">Cadastre um ou mais endereços de entrega. Cada um deve ter um nome curto para identificá-lo (ex: Casa, Trabalho).</p>
+
+                    <div id="lista-enderecos">
+                        <div class="bloco-repetivel" data-bloco="endereco">
+                            <div class="bloco-repetivel-topo">
+                                <div class="campo campo-largo">
+                                    <label>Nome do endereço</label>
+                                    <input type="text" class="ent-apelido" value="Casa" required>
+                                </div>
+                                <button type="button" class="btn-remover-bloco" onclick="removerEndereco(this)">Remover</button>
+                            </div>
+
+                            <div class="form-grid">
+                                <div class="campo">
+                                    <label>Tipo de residência</label>
+                                    <select class="ent-tipo-residencia" required>
+                                        <option value="apartamento" selected>Apartamento</option>
+                                        <option value="casa">Casa</option>
+                                        <option value="outro">Outro</option>
+                                    </select>
+                                </div>
+
+                                <div class="campo">
+                                    <label>Tipo de logradouro</label>
+                                    <select class="ent-tipo-logradouro" required>
+                                        <option value="rua" selected>Rua</option>
+                                        <option value="avenida">Avenida</option>
+                                        <option value="alameda">Alameda</option>
+                                        <option value="travessa">Travessa</option>
+                                    </select>
+                                </div>
+
+                                <div class="campo campo-largo">
+                                    <label>Logradouro</label>
+                                    <input type="text" class="ent-logradouro" value="das Flores" required>
+                                </div>
+
+                                <div class="campo">
+                                    <label>Número</label>
+                                    <input type="text" class="ent-numero" value="123" required>
+                                </div>
+
+                                <div class="campo">
+                                    <label>Bairro</label>
+                                    <input type="text" class="ent-bairro" value="Jardim Paulista" required>
+                                </div>
+
+                                <div class="campo">
+                                    <label>CEP</label>
+                                    <input type="text" class="ent-cep" value="01415-000" required>
+                                </div>
+
+                                <div class="campo">
+                                    <label>Cidade</label>
+                                    <input type="text" class="ent-cidade" value="São Paulo" required>
+                                </div>
+
+                                <div class="campo">
+                                    <label>Estado</label>
+                                    <input type="text" class="ent-estado" value="SP" required>
+                                </div>
+
+                                <div class="campo">
+                                    <label>País</label>
+                                    <input type="text" class="ent-pais" value="Brasil" required>
+                                </div>
+
+                                <div class="campo campo-largo">
+                                    <label>Observações (opcional)</label>
+                                    <textarea class="ent-observacoes" rows="2"></textarea>
+                                </div>
+                            </div>
                         </div>
 
-                        <div class="campo">
-                            <label for="ent-tipo-logradouro">Tipo de logradouro</label>
-                            <select id="ent-tipo-logradouro" required>
-                                <option value="rua" selected>Rua</option>
-                                <option value="avenida">Avenida</option>
-                                <option value="alameda">Alameda</option>
-                                <option value="travessa">Travessa</option>
-                            </select>
-                        </div>
+                        <div class="bloco-repetivel" data-bloco="endereco">
+                            <div class="bloco-repetivel-topo">
+                                <div class="campo campo-largo">
+                                    <label>Nome do endereço</label>
+                                    <input type="text" class="ent-apelido" value="Trabalho" required>
+                                </div>
+                                <button type="button" class="btn-remover-bloco" onclick="removerEndereco(this)">Remover</button>
+                            </div>
 
-                        <div class="campo campo-largo">
-                            <label for="ent-logradouro">Logradouro</label>
-                            <input type="text" id="ent-logradouro" value="das Flores" required>
-                        </div>
+                            <div class="form-grid">
+                                <div class="campo">
+                                    <label>Tipo de residência</label>
+                                    <select class="ent-tipo-residencia" required>
+                                        <option value="apartamento">Apartamento</option>
+                                        <option value="casa">Casa</option>
+                                        <option value="outro" selected>Outro</option>
+                                    </select>
+                                </div>
 
-                        <div class="campo">
-                            <label for="ent-numero">Número</label>
-                            <input type="text" id="ent-numero" value="123" required>
-                        </div>
+                                <div class="campo">
+                                    <label>Tipo de logradouro</label>
+                                    <select class="ent-tipo-logradouro" required>
+                                        <option value="rua">Rua</option>
+                                        <option value="avenida" selected>Avenida</option>
+                                        <option value="alameda">Alameda</option>
+                                        <option value="travessa">Travessa</option>
+                                    </select>
+                                </div>
 
-                        <div class="campo">
-                            <label for="ent-bairro">Bairro</label>
-                            <input type="text" id="ent-bairro" value="Jardim Paulista" required>
-                        </div>
+                                <div class="campo campo-largo">
+                                    <label>Logradouro</label>
+                                    <input type="text" class="ent-logradouro" value="Paulista" required>
+                                </div>
 
-                        <div class="campo">
-                            <label for="ent-cep">CEP</label>
-                            <input type="text" id="ent-cep" value="01415-000" required>
-                        </div>
+                                <div class="campo">
+                                    <label>Número</label>
+                                    <input type="text" class="ent-numero" value="1500" required>
+                                </div>
 
-                        <div class="campo">
-                            <label for="ent-cidade">Cidade</label>
-                            <input type="text" id="ent-cidade" value="São Paulo" required>
-                        </div>
+                                <div class="campo">
+                                    <label>Bairro</label>
+                                    <input type="text" class="ent-bairro" value="Bela Vista" required>
+                                </div>
 
-                        <div class="campo">
-                            <label for="ent-estado">Estado</label>
-                            <input type="text" id="ent-estado" value="SP" required>
-                        </div>
+                                <div class="campo">
+                                    <label>CEP</label>
+                                    <input type="text" class="ent-cep" value="01310-000" required>
+                                </div>
 
-                        <div class="campo">
-                            <label for="ent-pais">País</label>
-                            <input type="text" id="ent-pais" value="Brasil" required>
-                        </div>
+                                <div class="campo">
+                                    <label>Cidade</label>
+                                    <input type="text" class="ent-cidade" value="São Paulo" required>
+                                </div>
 
-                        <div class="campo campo-largo">
-                            <label for="ent-observacoes">Observações (opcional)</label>
-                            <textarea id="ent-observacoes" rows="2"></textarea>
+                                <div class="campo">
+                                    <label>Estado</label>
+                                    <input type="text" class="ent-estado" value="SP" required>
+                                </div>
+
+                                <div class="campo">
+                                    <label>País</label>
+                                    <input type="text" class="ent-pais" value="Brasil" required>
+                                </div>
+
+                                <div class="campo campo-largo">
+                                    <label>Observações (opcional)</label>
+                                    <textarea class="ent-observacoes" rows="2">Entregar na portaria</textarea>
+                                </div>
+                            </div>
                         </div>
                     </div>
+
+                    <button type="button" class="btn-adicionar-bloco" onclick="adicionarEndereco()">+ Adicionar endereço de entrega</button>
                 </div>
 
                 <div class="form-secao">
-                    <h3>Cartão de crédito (opcional)</h3>
-                    <div class="form-grid">
-                        <div class="campo campo-largo">
-                            <label for="cartao-numero">Número do cartão</label>
-                            <input type="text" id="cartao-numero" value="•••• •••• •••• 4321">
+                    <h3>Cartões de crédito (opcional)</h3>
+                    <p class="aviso-secao">Cadastre um ou mais cartões. Marque qual deles deve ser o preferencial no pagamento.</p>
+
+                    <div id="lista-cartoes">
+                        <div class="bloco-repetivel" data-bloco="cartao">
+                            <div class="bloco-repetivel-topo">
+                                <label class="opcao-preferencial">
+                                    <input type="radio" name="cartao-preferencial" checked> Preferencial
+                                </label>
+                                <button type="button" class="btn-remover-bloco" onclick="removerCartao(this)">Remover</button>
+                            </div>
+
+                            <div class="form-grid">
+                                <div class="campo campo-largo">
+                                    <label>Número do cartão</label>
+                                    <input type="text" class="cartao-numero" value="•••• •••• •••• 4321">
+                                </div>
+
+                                <div class="campo">
+                                    <label>Nome impresso no cartão</label>
+                                    <input type="text" class="cartao-nome" value="MARIA OLIVEIRA">
+                                </div>
+
+                                <div class="campo">
+                                    <label>Bandeira</label>
+                                    <select class="cartao-bandeira">
+                                        <option value="visa" selected>Visa</option>
+                                        <option value="mastercard">Mastercard</option>
+                                        <option value="elo">Elo</option>
+                                        <option value="amex">American Express</option>
+                                    </select>
+                                </div>
+
+                                <div class="campo">
+                                    <label>Código de segurança</label>
+                                    <input type="text" class="cartao-cvv" maxlength="4" placeholder="•••">
+                                </div>
+                            </div>
                         </div>
 
-                        <div class="campo">
-                            <label for="cartao-nome">Nome impresso no cartão</label>
-                            <input type="text" id="cartao-nome" value="MARIA OLIVEIRA">
-                        </div>
+                        <div class="bloco-repetivel" data-bloco="cartao">
+                            <div class="bloco-repetivel-topo">
+                                <label class="opcao-preferencial">
+                                    <input type="radio" name="cartao-preferencial"> Preferencial
+                                </label>
+                                <button type="button" class="btn-remover-bloco" onclick="removerCartao(this)">Remover</button>
+                            </div>
 
-                        <div class="campo">
-                            <label for="cartao-bandeira">Bandeira</label>
-                            <select id="cartao-bandeira">
-                                <option value="visa" selected>Visa</option>
-                                <option value="mastercard">Mastercard</option>
-                                <option value="elo">Elo</option>
-                                <option value="amex">American Express</option>
-                            </select>
-                        </div>
+                            <div class="form-grid">
+                                <div class="campo campo-largo">
+                                    <label>Número do cartão</label>
+                                    <input type="text" class="cartao-numero" value="•••• •••• •••• 7788">
+                                </div>
 
-                        <div class="campo">
-                            <label for="cartao-cvv">Código de segurança</label>
-                            <input type="text" id="cartao-cvv" maxlength="4" placeholder="•••">
+                                <div class="campo">
+                                    <label>Nome impresso no cartão</label>
+                                    <input type="text" class="cartao-nome" value="MARIA OLIVEIRA">
+                                </div>
+
+                                <div class="campo">
+                                    <label>Bandeira</label>
+                                    <select class="cartao-bandeira">
+                                        <option value="visa">Visa</option>
+                                        <option value="mastercard" selected>Mastercard</option>
+                                        <option value="elo">Elo</option>
+                                        <option value="amex">American Express</option>
+                                    </select>
+                                </div>
+
+                                <div class="campo">
+                                    <label>Código de segurança</label>
+                                    <input type="text" class="cartao-cvv" maxlength="4" placeholder="•••">
+                                </div>
+                            </div>
                         </div>
                     </div>
+
+                    <button type="button" class="btn-adicionar-bloco" onclick="adicionarCartao()">+ Adicionar cartão</button>
                 </div>
 
                 <div class="form-botoes">
                     <a href="clientes.html" class="btn-cancelar-link">Cancelar</a>
-                    <a href="clientes.html" class="btn-salvar-link">Salvar alterações</a>
+                    <button type="submit" class="btn-salvar-link">Salvar alterações</button>
                 </div>
 
             </form>
         </div>
     </main>
 
+    <script src="/public/js/clienteForm.js"></script>
 </body>
 </html>
