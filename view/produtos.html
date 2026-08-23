@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Produtos - TwingoHub Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="/public/css/style.css">
+    <link rel="stylesheet" href="/public/css/dashboard.css">
+    <link rel="stylesheet" href="/public/css/clientes.css">
+    <link rel="stylesheet" href="/public/css/pedidos.css">
+    <link rel="stylesheet" href="/public/css/produtos.css">
+</head>
+<body class="admin-body">
+
+    <aside class="sidebar">
+        <div class="sidebar-topo">
+            <h2 class="sidebar-logo">TwingoHub</h2>
+            <span class="sidebar-subtitulo">Painel Administrador</span>
+        </div>
+
+       <nav class="sidebar-menu">
+            <a href="dashboard.html" class="sidebar-item">
+                <span class="sidebar-icone"></span> Dashboard
+            </a>
+            <a href="clientes.html" class="sidebar-item">
+                <span class="sidebar-icone"></span> Clientes
+            </a>
+            <a href="produtos.html" class="sidebar-item">
+                <span class="sidebar-icone"></span> Produtos
+            </a>
+            <a href="pedidos.html" class="sidebar-item">
+                <span class="sidebar-icone"></span> Pedidos
+            </a>
+            <a href="trocas.html" class="sidebar-item">
+                <span class="sidebar-icone"></span> Trocas
+            </a>
+            <a href="cupons.html" class="sidebar-item">
+                <span class="sidebar-icone"></span> Cupons
+            </a>
+        </nav>
+
+        <a href="loginAdm.html" class="sidebar-sair">Sair</a>
+    </aside>
+
+    <main class="conteudo-admin">
+        <header class="conteudo-header conteudo-header-flex">
+            <div>
+                <h1>Produtos</h1>
+                <p>Gerencie o catálogo e o estoque de peças</p>
+            </div>
+            <a href="cadastroProduto.html" class="btn-novo">+ Novo Produto</a>
+        </header>
+
+        <section class="filtros-produtos">
+            <div class="campo-filtro">
+                <label>Categoria</label>
+                <select id="filtro-categoria">
+                    <option value="todas">Todas</option>
+                    <option value="motor">Motor</option>
+                    <option value="freios">Freios</option>
+                    <option value="suspensao">Suspensão</option>
+                    <option value="eletrica">Elétrica</option>
+                    <option value="carroceria">Carroceria</option>
+                    <option value="interior">Interior</option>
+                </select>
+            </div>
+
+            <div class="campo-filtro">
+                <label>Status</label>
+                <select id="filtro-status">
+                    <option value="todos">Todos</option>
+                    <option value="ativo">Ativo</option>
+                    <option value="inativo">Inativo</option>
+                </select>
+            </div>
+
+            <div class="campo-filtro">
+                <label>Estoque</label>
+                <select id="filtro-estoque">
+                    <option value="todos">Todos</option>
+                    <option value="ok">Normal</option>
+                    <option value="baixo">Baixo</option>
+                    <option value="zerado">Zerado</option>
+                </select>
+            </div>
+
+            <div class="campo-filtro campo-filtro-busca">
+                <label>Buscar por nome</label>
+                <input type="text" id="filtro-nome" placeholder="Ex: pastilha">
+            </div>
+
+            <div class="campo-filtro-botoes">
+                <div class="campo-filtro-botoes">
+                    <button type="button" class="btn-filtrar-produtos">Filtrar</button>
+                    <button type="button" class="btn-limpar-filtros">Limpar</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="tabela-container">
+            <table class="tabela-clientes">
+                <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Produto</th>
+                        <th>Categoria(s)</th>
+                        <th>Preço</th>
+                        <th>Estoque</th>
+                        <th>Status</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="codigo-produto">TH-FR-1029</span></td>
+                        <td>Pastilha de Freio Dianteira</td>
+                        <td>
+                            <span class="mini-tag">Freios</span>
+                            <span class="mini-tag">Reposição</span>
+                        </td>
+                        <td>R$ 89,90</td>
+                        <td><span class="estoque-badge estoque-ok">23 un.</span></td>
+                        <td><span class="status-badge status-entregue">Ativo</span></td>
+                        <td class="acoes">
+                            <a href="editarProduto.html" class="btn-icone">editar</a>
+                            <button class="btn-icone" onclick="abrirModalEstoque('Pastilha de Freio Dianteira')">estoque</button>
+                            <button class="btn-icone" onclick="abrirModalInativar('Pastilha de Freio Dianteira')">inativar</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Amortecedor Traseiro</td>
+                        <td>
+                            <span class="mini-tag">Suspensão</span>
+                        </td>
+                        <td>R$ 249,90</td>
+                        <td><span class="estoque-badge estoque-baixo">3 un.</span></td>
+                        <td><span class="status-badge status-entregue">Ativo</span></td>
+                        <td class="acoes">
+                            <a href="editarProduto.html" class="btn-icone">editar</a>
+                            <button class="btn-icone" onclick="abrirModalEstoque('Amortecedor Traseiro')">estoque</button>
+                            <button class="btn-icone" onclick="abrirModalInativar('Amortecedor Traseiro')">inativar</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Filtro de Óleo</td>
+                        <td>
+                            <span class="mini-tag">Motor</span>
+                        </td>
+                        <td>R$ 34,50</td>
+                        <td><span class="estoque-badge estoque-zerado">0 un.</span></td>
+                        <td>
+                            <span class="status-badge status-cancelado">Inativo</span>
+                            <span class="mini-tag tag-automatica" title="Inativado automaticamente por falta de estoque">Fora de mercado</span>
+                        </td>
+                        <td class="acoes">
+                            <a href="editarProduto.html" class="btn-icone">editar</a>
+                            <button class="btn-icone" onclick="abrirModalEstoque('Filtro de Óleo')">estoque</button>
+                            <button class="btn-icone" onclick="abrirModalAtivar('Filtro de Óleo')">ativar</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Correia Dentada</td>
+                        <td>
+                            <span class="mini-tag">Motor</span>
+                        </td>
+                        <td>R$ 129,90</td>
+                        <td><span class="estoque-badge estoque-ok">15 un.</span></td>
+                        <td><span class="status-badge status-entregue">Ativo</span></td>
+                        <td class="acoes">
+                            <a href="editarProduto.html" class="btn-icone">editar</a>
+                            <button class="btn-icone" onclick="abrirModalEstoque('Correia Dentada')">estoque</button>
+                            <button class="btn-icone" onclick="abrirModalInativar('Correia Dentada')">inativar</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+    </main>
+
+    <!-- Modal: entrada em estoque (RF0051 + RN0050) -->
+    <div class="modal-overlay" id="modal-estoque">
+        <div class="modal-caixa">
+            <h2>Entrada em estoque</h2>
+            <p class="modal-subtitulo">Produto: <strong id="estoque-produto-nome"></strong></p>
+
+            <form>
+                <div class="campo">
+                    <label>Quantidade</label>
+                    <input type="number" min="1" placeholder="Ex: 50">
+                </div>
+
+                <div class="campo">
+                    <label>Valor de custo (unitário)</label>
+                    <input type="number" min="0" step="0.01" placeholder="Ex: 22.00">
+                </div>
+
+                <div class="campo">
+                    <label>Fornecedor</label>
+                    <select>
+                        <option value="">Selecione</option>
+                        <option>AutoPeças Brasil Ltda</option>
+                        <option>Renault Distribuidora SP</option>
+                        <option>Import Peças Twingo</option>
+                    </select>
+                </div>
+
+                <div class="campo">
+                    <label>Data de entrada</label>
+                    <input type="date" required>
+                </div>
+
+                <p class="aviso-regra">
+                    <i class="fa-solid fa-circle-info"></i>
+                    O valor de venda é recalculado automaticamente com base no grupo de precificação do produto.
+                </p>
+
+                <div class="modal-botoes">
+                    <button type="button" class="btn-cancelar" onclick="fecharModal('modal-estoque')">Cancelar</button>
+                    <button type="button" class="btn-salvar" onclick="fecharModal('modal-estoque')">Registrar entrada</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: inativar (RN0015 - exige motivo e categoria) -->
+    <div class="modal-overlay" id="modal-inativar">
+        <div class="modal-caixa">
+            <h2>Inativar produto</h2>
+            <p class="modal-subtitulo">Produto: <strong id="inativar-produto-nome"></strong></p>
+
+            <form>
+                <div class="campo">
+                    <label>Categoria de inativação</label>
+                    <select>
+                        <option>Descontinuado pelo fabricante</option>
+                        <option>Baixa qualidade / muitas devoluções</option>
+                        <option>Erro de cadastro</option>
+                        <option>Fora de mercado</option>
+                    </select>
+                </div>
+
+                <div class="campo">
+                    <label>Justificativa</label>
+                    <textarea rows="3" placeholder="Descreva o motivo da inativação"></textarea>
+                </div>
+
+                <div class="modal-botoes">
+                    <button type="button" class="btn-cancelar" onclick="fecharModal('modal-inativar')">Cancelar</button>
+                    <button type="button" class="btn-salvar" onclick="fecharModal('modal-inativar')">Confirmar inativação</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: ativar (RN0017 - exige motivo e categoria) -->
+    <div class="modal-overlay" id="modal-ativar">
+        <div class="modal-caixa">
+            <h2>Ativar produto</h2>
+            <p class="modal-subtitulo">Produto: <strong id="ativar-produto-nome"></strong></p>
+
+            <form>
+                <div class="campo">
+                    <label>Categoria de ativação</label>
+                    <select>
+                        <option>Reposição de estoque confirmada</option>
+                        <option>Erro de inativação corrigido</option>
+                        <option>Produto voltou ao mercado</option>
+                    </select>
+                </div>
+
+                <div class="campo">
+                    <label>Justificativa</label>
+                    <textarea rows="3" placeholder="Descreva o motivo da ativação"></textarea>
+                </div>
+
+                <div class="modal-botoes">
+                    <button type="button" class="btn-cancelar" onclick="fecharModal('modal-ativar')">Cancelar</button>
+                    <button type="button" class="btn-salvar" onclick="fecharModal('modal-ativar')">Confirmar ativação</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="/public/js/produtos.js"></script>
+</body>
+</html>

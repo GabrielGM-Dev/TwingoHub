@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Novo Produto</title>
+    <link rel="stylesheet" href="/public/css/style.css">
+    <link rel="stylesheet" href="/public/css/dashboard.css">
+    <link rel="stylesheet" href="/public/css/clientes.css">
+    <link rel="stylesheet" href="/public/css/clienteForm.css">
+</head>
+<body class="admin-body">
+
+    <aside class="sidebar">
+        <div class="sidebar-topo">
+            <h2 class="sidebar-logo">TwingoHub</h2>
+            <span class="sidebar-subtitulo">Painel Administrador</span>
+        </div>
+        <nav class="sidebar-menu">
+            <a href="dashboard.html" class="sidebar-item">Dashboard</a>
+            <a href="clientes.html" class="sidebar-item">Clientes</a>
+            <a href="produtos.html" class="sidebar-item">Produtos</a>
+            <a href="pedidos.html" class="sidebar-item">Pedidos</a>
+            <a href="trocas.html" class="sidebar-item">Trocas</a>
+            <a href="cupons.html" class="sidebar-item">Cupons</a>
+        </nav>
+        <a href="loginAdm.html" class="sidebar-sair">Sair</a>
+    </aside>
+
+    <main class="conteudo-admin">
+        <header class="conteudo-header">
+            <h1>Novo Produto</h1>
+            <p>Cadastre uma nova peça no catálogo</p>
+        </header>
+
+        <div class="form-container">
+            <form>
+
+                <div class="form-secao">
+                    <h3>Dados gerais</h3>
+                    <div class="form-grid">
+                        <div class="campo campo-largo">
+                            <label>Nome do produto</label>
+                            <input type="text" placeholder="Ex: Pastilha de Freio Dianteira" required>
+                        </div>
+
+                        <div class="campo">
+                            <label>Categorias (Ctrl+clique para selecionar várias)</label>
+                            <select multiple size="4" required>
+                                <option>Motor</option>
+                                <option selected>Freios</option>
+                                <option>Suspensão</option>
+                                <option>Elétrica</option>
+                                <option>Carroceria</option>
+                                <option>Interior</option>
+                                <option selected>Reposição</option>
+                            </select>
+                        </div>
+
+                        <div class="campo">
+                            <label>Marca / Fabricante</label>
+                            <input type="text" required>
+                        </div>
+
+                        <div class="campo">
+                            <label>Código de barras</label>
+                            <input type="text" placeholder="0000000000000" required>
+                        </div>
+
+                        <div class="campo campo-largo">
+                            <label>Descrição</label>
+                            <textarea rows="3" required></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-secao">
+                    <h3>Dimensões</h3>
+                    <div class="form-grid">
+                        <div class="campo">
+                            <label>Altura (cm)</label>
+                            <input type="number" step="0.1" required>
+                        </div>
+                        <div class="campo">
+                            <label>Largura (cm)</label>
+                            <input type="number" step="0.1" required>
+                        </div>
+                        <div class="campo">
+                            <label>Peso (kg)</label>
+                            <input type="number" step="0.01" required>
+                        </div>
+                        <div class="campo">
+                            <label>Profundidade (cm)</label>
+                            <input type="number" step="0.1" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-secao">
+                    <h3>Precificação</h3>
+                    <div class="form-grid">
+                        <div class="campo">
+                            <label>Grupo de precificação</label>
+                            <select required>
+                                <option value="">Selecione</option>
+                                <option>Padrão (margem 40%)</option>
+                                <option>Premium (margem 60%)</option>
+                                <option>Promocional (margem 20%)</option>
+                            </select>
+                        </div>
+
+                        <div class="campo">
+                            <label>Valor de custo estimado</label>
+                            <input type="number" step="0.01" placeholder="Ex: 55.00">
+                        </div>
+
+                        <div class="campo">
+                            <label>Valor de venda (calculado)</label>
+                            <input type="text" value="Calculado automaticamente" readonly>
+                        </div>
+                    </div>
+                    <p class="aviso-obrigatorio">O valor de venda é calculado com base no custo + a margem do grupo de precificação escolhido.</p>
+                </div>
+
+                <div class="form-secao">
+                    <h3>Compatibilidade com veículos</h3>
+                    <div class="form-grid">
+                        <div class="campo campo-largo">
+                            <label>Versões compatíveis</label>
+                            <input type="text" placeholder="Ex: Twingo Zen, Twingo Intens (2014-2023)">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-botoes">
+                    <a href="produtos.html" class="btn-cancelar-link">Cancelar</a>
+                    <a href="produtos.html" class="btn-salvar-link">Salvar produto</a>
+                </div>
+
+            </form>
+        </div>
+    </main>
+
+</body>
+</html>
