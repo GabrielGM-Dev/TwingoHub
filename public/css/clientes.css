@@ -23,6 +23,62 @@
     opacity: 0.9;
 }
 
+/* ---- Filtro / busca (RF0024) ---- */
+.filtro-clientes {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.filtro-clientes input[type="text"] {
+    flex: 1;
+    padding: 10px 14px;
+    border: 1px solid var(--cor-secundaria);
+    border-radius: 6px;
+    font-size: 14px;
+    font-family: var(--fonte-body);
+}
+
+.filtro-clientes select {
+    padding: 10px 36px 10px 14px;
+    border: 1px solid var(--cor-secundaria);
+    border-radius: 6px;
+    font-size: 14px;
+    font-family: var(--fonte-body);
+    color: var(--cor-texto);
+    background-color: #ffffff;
+    cursor: pointer;
+
+    /* remove a seta nativa do navegador (geralmente cinza e sem estilo) */
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+
+    /* seta customizada, na cor da marca */
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='%23007442' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    background-size: 11px 7px;
+}
+
+.filtro-clientes select:hover {
+    background-color: #ffffff;
+    border-color: var(--cor-principal);
+}
+
+.filtro-clientes input:focus,
+.filtro-clientes select:focus {
+    outline: none;
+    border-color: var(--cor-principal);
+}
+
+.sem-resultados {
+    padding: 24px;
+    text-align: center;
+    color: #777;
+    font-size: 14px;
+}
+
 /* ---- Tabela ---- */
 .tabela-container {
     background-color: #ffffff;
@@ -58,7 +114,7 @@
 }
 
 .tabela-clientes tbody tr:hover {
-    background-color: var(--cor-fundo);
+    background-color: rgba(0, 116, 66, 0.06);
 }
 
 .acoes {

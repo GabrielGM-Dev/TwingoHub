@@ -47,6 +47,15 @@
            <a href="clienteNovo.html" class="btn-novo">+ Novo Cliente</a>
         </header>
 
+        <div class="filtro-clientes">
+            <input type="text" id="busca-cliente" placeholder="Buscar por nome, email, telefone ou cidade...">
+            <select id="filtro-status">
+                <option value="todos">Todos os status</option>
+                <option value="ativo">Ativos</option>
+                <option value="inativo">Inativos</option>
+            </select>
+        </div>
+
         <section class="tabela-container">
             <table class="tabela-clientes">
                 <thead>
@@ -59,7 +68,7 @@
                     </tr>
                 </thead>
                 <tbody id="corpo-tabela">
-                    <tr>
+                    <tr data-status="ativo">
                         <td>Maria Oliveira</td>
                         <td>maria.oliveira@email.com</td>
                         <td>(11) 98765-4321</td>
@@ -69,17 +78,17 @@
                             <button class="btn-icone" onclick="inativarCliente(this)">Inativar</button>
                         </td>
                     </tr>
-                    <tr>
+                    <tr data-status="ativo">
                         <td>João Pereira</td>
                         <td>joao.pereira@email.com</td>
                         <td>(21) 99876-5432</td>
                         <td>Rio de Janeiro - RJ</td>
                         <td class="acoes">
-                           <a href="clienteEditar.html" class="btn-icone">Editar</a>
+                            <a href="clienteEditar.html" class="btn-icone">Editar</a>
                             <button class="btn-icone" onclick="inativarCliente(this)">Inativar</button>
                         </td>
                     </tr>
-                    <tr>
+                    <tr data-status="inativo" class="cliente-inativo">
                         <td>Carla Souza</td>
                         <td>carla.souza@email.com</td>
                         <td>(31) 91234-5678</td>
@@ -91,6 +100,8 @@
                     </tr>
                 </tbody>
             </table>
+
+            <p id="sem-resultados" class="sem-resultados" style="display: none;">Nenhum cliente encontrado com esse filtro.</p>
         </section>
     </main>
 
