@@ -80,7 +80,7 @@ function gerarGrafico() {
         return;
     }
 
-    // RN0072: intervalo mínimo de 1 mês e máximo de 24 meses
+    // RN0072 intervalo mínimo de 1 mês e máximo de 24 meses
     const diferencaMeses = diferencaEmMeses(inicio, fim);
     if (diferencaMeses < 1) {
         erroEl.textContent = 'O período deve ter no mínimo 1 mês de intervalo.';
@@ -91,7 +91,7 @@ function gerarGrafico() {
         return;
     }
 
-    // RF0057: pega só as categorias marcadas
+    // RF0057 pega só as categorias marcadas
     const categoriasMarcadas = Array.from(document.querySelectorAll('.cat-checkbox:checked'))
         .map(checkbox => checkbox.value);
 
@@ -108,12 +108,12 @@ function gerarGrafico() {
     grafico.update();
 }
 
-// RN0071: agrupa por mês. RN0073: categoria sem venda no mês vira R$ 0
+// RN0071 agrupa por mês RN0073 categoria sem venda no mes vira 0
 function gerarDadosMockPorMes(dataInicio, dataFim, categorias) {
     const labels = [];
     const dataAtual = new Date(dataInicio);
 
-    // Monta os rótulos de cada mês dentro do intervalo (ex: "Jun/26", "Jul/26")
+    // Monta os rótulos de cada mes dentro do intervalo (ex: "Jun/26", "Jul/26")
     while (dataAtual <= dataFim) {
         labels.push(formatarMesAno(dataAtual));
         dataAtual.setMonth(dataAtual.getMonth() + 1);
@@ -122,7 +122,7 @@ function gerarDadosMockPorMes(dataInicio, dataFim, categorias) {
     // Para cada categoria selecionada, gera uma linha de valores mockados (um por mês)
     const datasets = categorias.map(function (categoria) {
         const valores = labels.map(function () {
-            // Simula "às vezes uma categoria não vende naquele mês" (RN0073), gerando R$ 0 ocasionalmente
+            // Simula "as vezes uma categoria não vende naquele mes" (RN0073), gerando 0 (as vezes)
             const semVenda = Math.random() < 0.15;
             return semVenda ? 0 : Math.floor(Math.random() * 15000) + 2000;
         });
@@ -140,36 +140,6 @@ function gerarDadosMockPorMes(dataInicio, dataFim, categorias) {
     });
 
     return { labels, datasets };
-}
-
-// RF0058: exporta os dados atualmente exibidos no gráfico como um arquivo CSV
-function exportarDados() {
-    if (!ultimosDadosGerados) {
-        alert('Gere o gráfico antes de exportar.');
-        return;
-    }
-
-    // Nota (RN0074): em um cenário real, apenas vendas com status APROVADA, EM TRANSPORTE
-    // ou ENTREGUE entrariam nesse cálculo aqui os valores são mockados.
-
-    let conteudoCSV = 'Período,Categoria,Valor (R$)\n';
-
-    ultimosDadosGerados.datasets.forEach(function (dataset) {
-        dataset.data.forEach(function (valor, indice) {
-            const periodo = ultimosDadosGerados.labels[indice];
-            conteudoCSV += `${periodo},${dataset.label},${valor.toFixed(2)}\n`;
-        });
-    });
-
-    const blob = new Blob([conteudoCSV], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'vendas-por-categoria.csv';
-    link.click();
-
-    URL.revokeObjectURL(url);
 }
 
 // ---- Funções auxiliares de formatação ----
