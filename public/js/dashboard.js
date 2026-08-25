@@ -1,4 +1,4 @@
-// Paleta de cores fixas, uma por categoria (RNF0043: cor distinta por categoria)
+// Paleta de cores (uma por categoria) 
 const CORES_CATEGORIA = {
     'Motor': '#007442',
     'Freios': '#ed2b00',
@@ -9,11 +9,11 @@ const CORES_CATEGORIA = {
 };
 
 let grafico = null;
-let ultimosDadosGerados = null; // guarda os dados do gráfico atual, para o botão de exportar
+let ultimosDadosGerados = null; 
 
 document.addEventListener('DOMContentLoaded', function () {
 
-    // Define um período padrão inicial: últimos 3 meses
+    // padrão inicial: últimos 3 meses
     const hoje = new Date();
     const tresMesesAtras = new Date();
     tresMesesAtras.setMonth(hoje.getMonth() - 2);
@@ -31,11 +31,11 @@ document.addEventListener('DOMContentLoaded', function () {
             plugins: {
                 legend: {
                     display: true,
-                    position: 'bottom' // RNF0045
+                    position: 'bottom' // RNF0045 legendas
                 },
                 tooltip: {
                     callbacks: {
-                        // RNF0046: tooltip com valor exato, já formatado em R$
+                        // RNF0046 formatado em R$
                         label: function (contexto) {
                             const valor = contexto.parsed.y;
                             return contexto.dataset.label + ': ' + formatarMoeda(valor);
@@ -47,7 +47,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 y: {
                     beginAtZero: true,
                     ticks: {
-                        // RNF0044: eixo Y em formato monetário brasileiro
+                        // RNF0044 formato monetário brasileiro
                         callback: function (valor) {
                             return formatarMoeda(valor);
                         }
@@ -72,7 +72,7 @@ function gerarGrafico() {
         return;
     }
 
-    const inicio = new Date(inicioTexto + '-01'); // força considerar o mês inteiro
+    const inicio = new Date(inicioTexto + '-01'); // considera o mes todo
     const fim = new Date(fimTexto + '-01');
 
     if (fim < inicio) {
@@ -108,12 +108,12 @@ function gerarGrafico() {
     grafico.update();
 }
 
-// RN0071: agrupa por mês. RN0073: categoria sem venda no mês vira R$ 0 (linha contínua)
+// RN0071: agrupa por mês. RN0073: categoria sem venda no mês vira R$ 0
 function gerarDadosMockPorMes(dataInicio, dataFim, categorias) {
     const labels = [];
     const dataAtual = new Date(dataInicio);
 
-    // Monta os rótulos de cada mês dentro do intervalo (ex: "Jun/26", "Jul/26"...)
+    // Monta os rótulos de cada mês dentro do intervalo (ex: "Jun/26", "Jul/26")
     while (dataAtual <= dataFim) {
         labels.push(formatarMesAno(dataAtual));
         dataAtual.setMonth(dataAtual.getMonth() + 1);
@@ -150,7 +150,7 @@ function exportarDados() {
     }
 
     // Nota (RN0074): em um cenário real, apenas vendas com status APROVADA, EM TRANSPORTE
-    // ou ENTREGUE entrariam nesse cálculo — aqui os valores são mockados para fins de protótipo.
+    // ou ENTREGUE entrariam nesse cálculo aqui os valores são mockados.
 
     let conteudoCSV = 'Período,Categoria,Valor (R$)\n';
 

@@ -61,7 +61,7 @@
     background-color: var(--cor-cupom);
 }
 
-/* ---- Caixa do modal, ajustada pra parecer um chat ---- */
+/* ---- Caixa do modal pra parecer um chat ---- */
 .modal-chatbot-caixa {
     width: 380px;
     height: 600px;

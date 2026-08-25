@@ -74,7 +74,6 @@
     opacity: 0.9;
 }
 
-/* A grade de produtos ocupa o espaço restante ao lado da barra lateral */
 .destaques {
     flex-grow: 1;
 }

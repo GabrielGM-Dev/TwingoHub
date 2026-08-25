@@ -19,7 +19,7 @@
     color: var(--cor-principal);
 }
 
-/* ---- Layout principal: galeria + info ---- */
+/* ---- Layout principal (galeria) ---- */
 .produto-layout {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -27,7 +27,7 @@
     margin-bottom: 48px;
 }
 
-/* ---- Galeria ---- */
+/* ---- galeria ---- */
 .galeria-principal {
     width: 100%;
     border-radius: 8px;

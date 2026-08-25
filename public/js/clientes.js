@@ -18,8 +18,6 @@ function inativarCliente(botao) {
 }
 
 // RF0024 - Consulta de clientes com filtro.
-// Combina busca textual (nome, email, telefone, cidade - de forma isolada ou combinada)
-// com o filtro de status (ativo/inativo), aplicados juntos sobre as linhas da tabela.
 function filtrarClientes() {
     const campoBusca = document.getElementById('busca-cliente');
     const campoStatus = document.getElementById('filtro-status');
@@ -56,8 +54,6 @@ document.addEventListener('DOMContentLoaded', function () {
     if (campoStatus) campoStatus.addEventListener('change', filtrarClientes);
 });
 
-// Deixa a busca insensível a maiúsculas/minúsculas e acentos
-// (ex: "sao paulo" deve encontrar "São Paulo")
 function normalizarTexto(texto) {
     return texto
         .toLowerCase()

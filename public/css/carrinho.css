@@ -209,7 +209,6 @@
     opacity: 0.9;
 }
 
-/* Responsivo simples: empilha em telas menores */
 @media (max-width: 800px) {
     .carrinho-layout {
         grid-template-columns: 1fr;

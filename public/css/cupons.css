@@ -1,4 +1,4 @@
-/* ---- Código do cupom, estilo "etiqueta" monoespaçada ---- */
+/* Codigo do cupom */
 .codigo-cupom {
     font-family: monospace;
     background-color: var(--cor-fundo);
@@ -9,7 +9,7 @@
     font-size: 13px;
 }
 
-/* ---- Badge de tipo (Promocional x Troca) ---- */
+/* (Promocional x Troca) */
 .tipo-badge {
     display: inline-block;
     padding: 4px 12px;

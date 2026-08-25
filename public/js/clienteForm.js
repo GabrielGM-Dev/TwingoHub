@@ -1,8 +1,3 @@
-// clienteForm.js
-// Lógica compartilhada entre clienteNovo.html e clienteEditar.html:
-// - RF0026: múltiplos endereços de entrega, cada um com um nome curto (apelido)
-// - RF0027: múltiplos cartões de crédito, com um marcado como preferencial
-// - RNF0032: confirmação de senha obrigatória ao definir/trocar a senha
 
 document.addEventListener('DOMContentLoaded', function () {
     const form = document.getElementById('form-cliente-completo');
@@ -16,7 +11,6 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!validarSenhaConfirmacao()) return;
         if (!validarPeloMenosUmEndereco()) return;
 
-        // Protótipo front-end: ainda não há backend, então só simulamos o salvamento.
         window.location.href = 'clientes.html';
     });
 });
@@ -82,7 +76,6 @@ function adicionarCartao() {
     if (blocoExistente) {
         novoBloco = blocoExistente.cloneNode(true);
         limparCamposDoBloco(novoBloco);
-        // Cartão novo nunca começa marcado como preferencial automaticamente
         novoBloco.querySelector('input[type="radio"]').checked = false;
     } else {
         novoBloco = criarBlocoCartaoVazio();
@@ -97,7 +90,6 @@ function removerCartao(botao) {
 
     bloco.remove();
 
-    // Se o cartão removido era o preferencial, marca o primeiro que sobrou (se houver)
     if (eraPreferencial) {
         const lista = document.getElementById('lista-cartoes');
         const primeiroRestante = lista.querySelector('[data-bloco="cartao"] input[type="radio"]');
@@ -150,7 +142,6 @@ function criarBlocoCartaoVazio() {
 
 // ---------- Utilitário comum ----------
 
-// Limpa os valores de um bloco clonado (endereço ou cartão) antes de inserir na lista
 function limparCamposDoBloco(bloco) {
     bloco.querySelectorAll('input[type="text"], input[type="password"]').forEach(function (input) {
         input.value = '';
@@ -182,8 +173,6 @@ function validarSenhaConfirmacao() {
     const senha = senhaInput.value;
     const confirmar = confirmarInput.value;
 
-    // No cadastro (novo), senha é obrigatória.
-    // Na edição, senha é opcional - só valida se o usuário decidiu trocá-la.
     if (modo === 'novo' && !senha) {
         erroEl.textContent = 'Informe uma senha.';
         return false;

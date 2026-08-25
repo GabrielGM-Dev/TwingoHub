@@ -1,0 +1,16 @@
+.bloco-alteracao-manual {
+    background-color: var(--cor-fundo);
+    border: 1px dashed var(--cor-atencao);
+    border-radius: 6px;
+    padding: 16px;
+    margin-top: 16px;
+}
+
+.aviso-atencao {
+    color: var(--cor-atencao);
+    font-weight: 600;
+    background-color: #fff3cd;
+    padding: 10px 14px;
+    border-radius: 6px;
+    margin: 12px 0;
+}

@@ -1,4 +1,4 @@
-/* Deixa o header em linha, com título de um lado e botão do outro */
+/* header em linha com título de um lado e botão do outro */
 .conteudo-header-flex {
     display: flex;
     align-items: center;
@@ -23,7 +23,7 @@
     opacity: 0.9;
 }
 
-/* ---- Filtro / busca (RF0024) ---- */
+/*  filtro / busca (RF0024) */
 .filtro-clientes {
     display: flex;
     gap: 12px;
@@ -48,13 +48,9 @@
     color: var(--cor-texto);
     background-color: #ffffff;
     cursor: pointer;
-
-    /* remove a seta nativa do navegador (geralmente cinza e sem estilo) */
     appearance: none;
     -webkit-appearance: none;
     -moz-appearance: none;
-
-    /* seta customizada, na cor da marca */
     background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='%23007442' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/></svg>");
     background-repeat: no-repeat;
     background-position: right 14px center;
@@ -79,7 +75,7 @@
     font-size: 14px;
 }
 
-/* ---- Tabela ---- */
+/* ------------------ Tabela -----------*/
 .tabela-container {
     background-color: #ffffff;
     border-radius: 8px;
@@ -137,7 +133,7 @@
     opacity: 0.6;
 }
 
-/* ---- Modal ---- */
+/* ----Modal--- */
 .modal-overlay {
     display: none;
     position: fixed;

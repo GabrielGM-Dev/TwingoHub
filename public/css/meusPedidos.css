@@ -116,7 +116,7 @@
     margin-bottom: 16px;
 }
 
-/* ---- Modal genérico (copiado do padrão usado no admin) ---- */
+/* ---- Modal generico (copiado do admin) ---- */
 .modal-overlay {
     display: none;
     position: fixed;

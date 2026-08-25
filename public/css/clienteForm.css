@@ -118,7 +118,7 @@
     margin-top: 8px;
 }
 
-/* ---- Blocos repetíveis: endereços e cartões (RF0026 / RF0027) ---- */
+/* --- Blocos repetíveis (RF0026 / RF0027) ---- */
 .bloco-repetivel {
     border: 1px solid var(--cor-secundaria);
     border-radius: 6px;

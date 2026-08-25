@@ -4,7 +4,6 @@
     padding: 40px 20px;
 }
 
-/* ---- Topo com ícone de sucesso ---- */
 .confirmacao-topo {
     text-align: center;
     margin-bottom: 32px;
@@ -33,7 +32,7 @@
     font-size: 14px;
 }
 
-/* ---- Bloco de status atual ---- */
+/* Bloco de status atual */
 .status-atual-bloco {
     background-color: #ffffff;
     border-radius: 8px;
@@ -68,7 +67,7 @@
     gap: 8px;
 }
 
-/* ---- Linha do tempo ---- */
+/* Linha do tempo */
 .linha-do-tempo {
     background-color: #ffffff;
     border-radius: 8px;
@@ -101,7 +100,6 @@
     padding-bottom: 0;
 }
 
-/* Linha vertical conectando os marcadores */
 .timeline-item:not(:last-child)::before {
     content: '';
     position: absolute;
@@ -150,7 +148,7 @@
     color: #999;
 }
 
-/* ---- Resumo final do pedido ---- */
+/* Resumo final do pedido */
 .resumo-pedido-final {
     background-color: #ffffff;
     border-radius: 8px;
@@ -192,7 +190,6 @@
     margin-bottom: 0;
 }
 
-/* ---- Ações finais ---- */
 .confirmacao-acoes {
     display: flex;
     gap: 12px;

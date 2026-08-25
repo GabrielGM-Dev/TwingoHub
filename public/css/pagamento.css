@@ -4,7 +4,7 @@
     padding: 40px 20px;
 }
 
-/* ---- Indicador de etapas do checkout ---- */
+/* ---- indicador de etapas do checkout ---- */
 .etapas-checkout {
     display: flex;
     align-items: center;
@@ -50,7 +50,7 @@
     align-items: start;
 }
 
-/* ---- Blocos do formulário ---- */
+/* ---- Blocos do formulario ---- */
 .bloco-pagamento {
     background-color: #ffffff;
     border-radius: 8px;
@@ -78,7 +78,7 @@
     font-family: var(--fonte-body);
 }
 
-/* ---- Cartões salvos, selecionáveis ---- */
+/* ---- Cartoes salvos ---- */
 .cartao-opcao {
     display: flex;
     align-items: center;
@@ -144,7 +144,7 @@
     margin-top: 10px;
 }
 
-/* ---- Formulário de novo cartão ---- */
+/* ---- formulario de novo cartao ---- */
 .form-grid-pagamento {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -224,7 +224,7 @@
     line-height: 1;
 }
 
-/* ---- Resumo lateral ---- */
+/* ---- resumo lateral ---- */
 .pagamento-resumo {
     background-color: #ffffff;
     border-radius: 8px;

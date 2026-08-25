@@ -35,7 +35,7 @@ function fecharModal() {
     linhaAberta = null;
 }
 
-// RF0042: administrador autoriza a troca -> status vira TROCA AUTORIZADA
+// RF0042 administrador autoriza a troca 
 function autorizarTroca() {
     if (!linhaAberta) return;
 
@@ -45,7 +45,7 @@ function autorizarTroca() {
     fecharModal();
 }
 
-// RF0044/RF0045: confirma recebimento -> status vira TROCADO, cupom gerado, estoque atualizado se marcado
+// RF0044/RF0045 confirma recebimento 
 function confirmarRecebimento() {
     if (!linhaAberta) return;
 
@@ -54,7 +54,7 @@ function confirmarRecebimento() {
     const celulaStatus = linhaAberta.querySelectorAll('td')[4];
     celulaStatus.innerHTML = '<span class="status-badge status-entregue">Trocado</span>';
 
-    // Como é protótipo estático, só simulamos o aviso — sem persistir em lugar nenhum
+    // só simulamos o aviso aqui
     if (retornaEstoque) {
         alert('Troca confirmada. Item retornado ao estoque. Cupom de troca gerado para o cliente.');
     } else {
