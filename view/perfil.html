@@ -34,9 +34,9 @@
 
         <div class="perfil-cabecalho">
             <div class="perfil-info-topo">
-                <span class="perfil-codigo">Cliente Nº TH-004821</span>
+                <span class="perfil-codigo" id="perfil-codigo">Cliente Nº —</span>
                 <span class="perfil-ranking">
-                    <i class="fa-solid fa-star"></i> Ranking: 8.7
+                    <i class="fa-solid fa-star"></i> Ranking: <span id="perfil-ranking">—</span>
                 </span>
             </div>
             <a href="meusPedidos.html" class="btn-historico">
@@ -47,15 +47,15 @@
         <!-- RF0022 dados pessoais -->
         <section class="perfil-secao">
             <h3><i class="fa-solid fa-id-card"></i> Dados pessoais</h3>
-            <form class="form-grid-perfil">
+            <form class="form-grid-perfil" id="form-dados-pessoais">
                 <div class="campo">
                     <label>Nome completo</label>
-                    <input type="text" value="Maria Oliveira">
+                    <input type="text" id="campo-nome">
                 </div>
                 <div class="campo">
                     <label>Gênero</label>
-                    <select>
-                        <option selected>Feminino</option>
+                    <select id="campo-genero">
+                        <option>Feminino</option>
                         <option>Masculino</option>
                         <option>Outro</option>
                         <option>Prefiro não informar</option>
@@ -63,24 +63,24 @@
                 </div>
                 <div class="campo">
                     <label>Data de nascimento</label>
-                    <input type="date" value="1990-05-14">
+                    <input type="date" id="campo-nascimento">
                 </div>
                 <div class="campo">
                     <label>CPF</label>
-                    <input type="text" value="123.456.789-00" readonly>
+                    <input type="text" id="campo-cpf" readonly>
                 </div>
                 <div class="campo">
                     <label>Telefone</label>
-                    <input type="text" value="(11) 98765-4321">
+                    <input type="text" id="campo-telefone">
                 </div>
                 <div class="campo">
                     <label>Email</label>
-                    <input type="email" value="maria.oliveira@email.com">
+                    <input type="email" id="campo-email">
                 </div>
             </form>
 
             <div class="perfil-acoes-secao">
-                <button type="button" class="btn-salvar-secao">Salvar alterações</button>
+                <button type="button" class="btn-salvar-secao" onclick="salvarDadosPessoais()">Salvar alterações</button>
                 <button type="button" class="btn-link-senha" onclick="abrirModal('modal-senha')">
                     <i class="fa-solid fa-lock"></i> Alterar senha
                 </button>
@@ -94,22 +94,8 @@
                 <button type="button" class="btn-adicionar" onclick="abrirModal('modal-endereco')">+ Adicionar endereço</button>
             </div>
 
-            <div class="lista-cartoes-enderecos">
-                <div class="item-endereco-cartao">
-                    <div>
-                        <span class="item-apelido">Casa</span>
-                        <span class="item-detalhe">Rua das Flores, 123 — Jardim Paulista, São Paulo/SP, 01415-000</span>
-                    </div>
-                    <button type="button" class="btn-remover-item" title="Remover"><i class="fa-solid fa-trash"></i></button>
-                </div>
-
-                <div class="item-endereco-cartao">
-                    <div>
-                        <span class="item-apelido">Trabalho</span>
-                        <span class="item-detalhe">Av. Paulista, 900 — Bela Vista, São Paulo/SP, 01310-100</span>
-                    </div>
-                    <button type="button" class="btn-remover-item" title="Remover"><i class="fa-solid fa-trash"></i></button>
-                </div>
+            <div class="lista-cartoes-enderecos" id="lista-enderecos">
+                <!-- Preenchido dinamicamente por perfil.js -->
             </div>
         </section>
 
@@ -120,22 +106,8 @@
                 <button type="button" class="btn-adicionar" onclick="abrirModal('modal-cartao')">+ Adicionar cartão</button>
             </div>
 
-            <div class="lista-cartoes-enderecos">
-                <div class="item-endereco-cartao">
-                    <div>
-                        <span class="item-apelido">Visa •••• 4321 <span class="tag-preferencial">Preferencial</span></span>
-                        <span class="item-detalhe">MARIA OLIVEIRA — Válido até 05/2029</span>
-                    </div>
-                    <button type="button" class="btn-remover-item" title="Remover"><i class="fa-solid fa-trash"></i></button>
-                </div>
-
-                <div class="item-endereco-cartao">
-                    <div>
-                        <span class="item-apelido">Mastercard •••• 8890</span>
-                        <span class="item-detalhe">MARIA OLIVEIRA — Válido até 11/2027</span>
-                    </div>
-                    <button type="button" class="btn-remover-item" title="Remover"><i class="fa-solid fa-trash"></i></button>
-                </div>
+            <div class="lista-cartoes-enderecos" id="lista-cartoes">
+                <!-- Preenchido dinamicamente por perfil.js -->
             </div>
         </section>
 
@@ -148,21 +120,21 @@
             <form>
                 <div class="campo">
                     <label>Senha atual</label>
-                    <input type="password">
+                    <input type="password" id="senha-atual">
                 </div>
                 <div class="campo">
                     <label>Nova senha</label>
-                    <input type="password">
+                    <input type="password" id="nova-senha">
                 </div>
                 <div class="campo">
                     <label>Confirmar nova senha</label>
-                    <input type="password">
+                    <input type="password" id="confirmar-senha">
                 </div>
                 <p class="aviso-regra"><i class="fa-solid fa-circle-info"></i> A senha deve ter no mínimo 8 caracteres, incluindo maiúsculas, minúsculas e caracteres especiais.</p>
 
                 <div class="modal-botoes">
                     <button type="button" class="btn-cancelar" onclick="fecharModal('modal-senha')">Cancelar</button>
-                    <button type="button" class="btn-salvar" onclick="fecharModal('modal-senha')">Salvar senha</button>
+                    <button type="button" class="btn-salvar" onclick="salvarSenha()">Salvar senha</button>
                 </div>
             </form>
         </div>
@@ -175,11 +147,11 @@
             <form>
                 <div class="campo">
                     <label>Apelido do endereço</label>
-                    <input type="text" placeholder="Ex: Casa, Trabalho, Casa dos pais">
+                    <input type="text" id="novo-apelido" placeholder="Ex: Casa, Trabalho, Casa dos pais">
                 </div>
                 <div class="campo">
                     <label>Tipo de residência</label>
-                    <select>
+                    <select id="novo-tipo-residencia">
                         <option>Casa</option>
                         <option>Apartamento</option>
                         <option>Outro</option>
@@ -187,7 +159,7 @@
                 </div>
                 <div class="campo">
                     <label>Tipo de logradouro</label>
-                    <select>
+                    <select id="novo-tipo-logradouro">
                         <option>Rua</option>
                         <option>Avenida</option>
                         <option>Alameda</option>
@@ -196,40 +168,40 @@
                 </div>
                 <div class="campo">
                     <label>Logradouro</label>
-                    <input type="text">
+                    <input type="text" id="novo-logradouro">
                 </div>
                 <div class="campo">
                     <label>Número</label>
-                    <input type="text">
+                    <input type="text" id="novo-numero">
                 </div>
                 <div class="campo">
                     <label>Bairro</label>
-                    <input type="text">
+                    <input type="text" id="novo-bairro">
                 </div>
                 <div class="campo">
                     <label>CEP</label>
-                    <input type="text">
+                    <input type="text" id="novo-cep">
                 </div>
                 <div class="campo">
                     <label>Cidade</label>
-                    <input type="text">
+                    <input type="text" id="novo-cidade">
                 </div>
                 <div class="campo">
                     <label>Estado</label>
-                    <input type="text">
+                    <input type="text" id="novo-estado">
                 </div>
                 <div class="campo">
                     <label>País</label>
-                    <input type="text" value="Brasil">
+                    <input type="text" id="novo-pais" value="Brasil">
                 </div>
                 <div class="campo">
                     <label>Observações (opcional)</label>
-                    <textarea rows="2"></textarea>
+                    <textarea id="novo-observacoes" rows="2"></textarea>
                 </div>
 
                 <div class="modal-botoes">
                     <button type="button" class="btn-cancelar" onclick="fecharModal('modal-endereco')">Cancelar</button>
-                    <button type="button" class="btn-salvar" onclick="fecharModal('modal-endereco')">Salvar endereço</button>
+                    <button type="button" class="btn-salvar" onclick="salvarEndereco()">Salvar endereço</button>
                 </div>
             </form>
         </div>
@@ -242,15 +214,15 @@
             <form>
                 <div class="campo">
                     <label>Número do cartão</label>
-                    <input type="text" placeholder="0000 0000 0000 0000">
+                    <input type="text" id="novo-numero-cartao" placeholder="0000 0000 0000 0000">
                 </div>
                 <div class="campo">
                     <label>Nome impresso no cartão</label>
-                    <input type="text">
+                    <input type="text" id="novo-nome-cartao">
                 </div>
                 <div class="campo">
                     <label>Bandeira</label>
-                    <select>
+                    <select id="novo-bandeira">
                         <option value="">Selecione</option>
                         <option>Visa</option>
                         <option>Mastercard</option>
@@ -260,16 +232,16 @@
                 </div>
                 <div class="campo">
                     <label>Código de segurança</label>
-                    <input type="text" maxlength="4" placeholder="000">
+                    <input type="text" id="novo-cvv" maxlength="4" placeholder="000">
                 </div>
                 <label class="checkbox-preferencial">
-                    <input type="checkbox">
+                    <input type="checkbox" id="novo-cartao-preferencial">
                     Definir como cartão preferencial
                 </label>
 
                 <div class="modal-botoes">
                     <button type="button" class="btn-cancelar" onclick="fecharModal('modal-cartao')">Cancelar</button>
-                    <button type="button" class="btn-salvar" onclick="fecharModal('modal-cartao')">Salvar cartão</button>
+                    <button type="button" class="btn-salvar" onclick="salvarCartao()">Salvar cartão</button>
                 </div>
             </form>
         </div>
