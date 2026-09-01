@@ -1,135 +1,157 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Pedidos TwingoHub Admin</title>
 
-    <link rel="stylesheet" href="/public/css/style.css">
-    <link rel="stylesheet" href="/public/css/dashboard.css">
-    <link rel="stylesheet" href="/public/css/clientes.css">
-    <link rel="stylesheet" href="/public/css/pedidos.css">
-</head>
-<body class="admin-body">
-
+    <link rel="stylesheet" href="/public/css/style.css" />
+    <link rel="stylesheet" href="/public/css/dashboard.css" />
+    <link rel="stylesheet" href="/public/css/clientes.css" />
+    <link rel="stylesheet" href="/public/css/pedidos.css" />
+  </head>
+  <body class="admin-body">
     <aside class="sidebar">
-        <div class="sidebar-topo">
-            <h2 class="sidebar-logo">TwingoHub</h2>
-            <span class="sidebar-subtitulo">Painel Administrador</span>
-        </div>
+      <div class="sidebar-topo">
+        <h2 class="sidebar-logo">TwingoHub</h2>
+        <span class="sidebar-subtitulo">Painel Administrador</span>
+      </div>
 
-       <nav class="sidebar-menu">
-            <a href="dashboard.html" class="sidebar-item">
-                <span class="sidebar-icone"></span> Dashboard
-            </a>
-            <a href="clientes.html" class="sidebar-item">
-                <span class="sidebar-icone"></span> Clientes
-            </a>
-            <a href="produtos.html" class="sidebar-item">
-                <span class="sidebar-icone"></span> Produtos
-            </a>
-            <a href="pedidos.html" class="sidebar-item">
-                <span class="sidebar-icone"></span> Pedidos
-            </a>
-            <a href="trocas.html" class="sidebar-item">
-                <span class="sidebar-icone"></span> Trocas
-            </a>
-            <a href="cupons.html" class="sidebar-item">
-                <span class="sidebar-icone"></span> Cupons
-            </a>
-        </nav>
+      <nav class="sidebar-menu">
+        <a href="dashboard.html" class="sidebar-item">
+          <span class="sidebar-icone"></span> Dashboard
+        </a>
+        <a href="clientes.html" class="sidebar-item">
+          <span class="sidebar-icone"></span> Clientes
+        </a>
+        <a href="produtos.html" class="sidebar-item">
+          <span class="sidebar-icone"></span> Produtos
+        </a>
+        <a href="pedidos.html" class="sidebar-item">
+          <span class="sidebar-icone"></span> Pedidos
+        </a>
+        <a href="trocas.html" class="sidebar-item">
+          <span class="sidebar-icone"></span> Trocas
+        </a>
+        <a href="cupons.html" class="sidebar-item">
+          <span class="sidebar-icone"></span> Cupons
+        </a>
+      </nav>
 
-        <a href="loginAdm.html" class="sidebar-sair">Sair</a>
+      <a href="login.html" class="sidebar-sair">Sair</a>
     </aside>
 
     <main class="conteudo-admin">
-        <header class="conteudo-header">
-            <h1>Pedidos</h1>
-            <p>Acompanhe e gerencie os pedidos da loja</p>
-        </header>
+      <header class="conteudo-header">
+        <h1>Pedidos</h1>
+        <p>Acompanhe e gerencie os pedidos da loja</p>
+      </header>
 
-        <section class="tabela-container">
-            <table class="tabela-clientes">
-                <thead>
-                    <tr>
-                        <th>Pedido</th>
-                        <th>Cliente</th>
-                        <th>Data</th>
-                        <th>Total</th>
-                        <th>Status</th>
-                        <th>Ações</th>
-                    </tr>
-                </thead>
-                <tbody id="corpo-tabela-pedidos">
-                    <tr>
-                        <td>#1001</td>
-                        <td>Maria Oliveira</td>
-                        <td>12/08/2026</td>
-                        <td>R$ 249,90</td>
-                        <td><span class="status-badge status-entregue">Entregue</span></td>
-                        <td class="acoes">
-                            <button class="btn-icone" onclick="abrirDetalhes(this)">ver</button>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>#1002</td>
-                        <td>João Pereira</td>
-                        <td>14/08/2026</td>
-                        <td>R$ 89,90</td>
-                        <td><span class="status-badge status-enviado">Em transito</span></td>
-                        <td class="acoes">
-                            <button class="btn-icone" onclick="abrirDetalhes(this)">ver</button>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>#1003</td>
-                        <td>Carla Souza</td>
-                        <td>16/08/2026</td>
-                        <td>R$ 164,40</td>
-                        <td><span class="status-badge status-pendente">Em processamento</span></td>
-                        <td class="acoes">
-                            <button class="btn-icone" onclick="abrirDetalhes(this)">ver</button>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>#1004</td>
-                        <td>Maria Oliveira</td>
-                        <td>17/08/2026</td>
-                        <td>R$ 34,50</td>
-                        <td><span class="status-badge status-cancelado">Troca negada</span></td>
-                        <td class="acoes">
-                            <button class="btn-icone" onclick="abrirDetalhes(this)">ver</button>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-        </section>
+      <section class="tabela-container">
+        <table class="tabela-clientes">
+          <thead>
+            <tr>
+              <th>Pedido</th>
+              <th>Cliente</th>
+              <th>Data</th>
+              <th>Total</th>
+              <th>Status</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="corpo-tabela-pedidos">
+            <tr>
+              <td>#1001</td>
+              <td>Maria Oliveira</td>
+              <td>12/08/2026</td>
+              <td>R$ 249,90</td>
+              <td>
+                <span class="status-badge status-entregue">Entregue</span>
+              </td>
+              <td class="acoes">
+                <button class="btn-icone" onclick="abrirDetalhes(this)">
+                  ver
+                </button>
+              </td>
+            </tr>
+            <tr>
+              <td>#1002</td>
+              <td>João Pereira</td>
+              <td>14/08/2026</td>
+              <td>R$ 89,90</td>
+              <td>
+                <span class="status-badge status-enviado">Em transito</span>
+              </td>
+              <td class="acoes">
+                <button class="btn-icone" onclick="abrirDetalhes(this)">
+                  ver
+                </button>
+              </td>
+            </tr>
+            <tr>
+              <td>#1003</td>
+              <td>Carla Souza</td>
+              <td>16/08/2026</td>
+              <td>R$ 164,40</td>
+              <td>
+                <span class="status-badge status-pendente"
+                  >Em processamento</span
+                >
+              </td>
+              <td class="acoes">
+                <button class="btn-icone" onclick="abrirDetalhes(this)">
+                  ver
+                </button>
+              </td>
+            </tr>
+            <tr>
+              <td>#1004</td>
+              <td>Maria Oliveira</td>
+              <td>17/08/2026</td>
+              <td>R$ 34,50</td>
+              <td>
+                <span class="status-badge status-cancelado">Troca negada</span>
+              </td>
+              <td class="acoes">
+                <button class="btn-icone" onclick="abrirDetalhes(this)">
+                  ver
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
     </main>
 
     <div class="modal-overlay" id="modal-overlay">
-        <div class="modal-caixa">
-            <h2>Pedido <span id="modal-numero-pedido"></span></h2>
+      <div class="modal-caixa">
+        <h2>Pedido <span id="modal-numero-pedido"></span></h2>
 
-            <div class="detalhe-pedido">
-                <p><strong>Cliente:</strong> <span id="modal-cliente"></span></p>
-                <p><strong>Data:</strong> <span id="modal-data"></span></p>
-                <p><strong>Total:</strong> <span id="modal-total"></span></p>
-            </div>
-
-            <div class="campo">
-                <div class="campo">
-                <button type="button" class="btn-salvar" onclick="fecharModal()">Em transporte</button>
-                <button type="button" class="btn-salvar" onclick="fecharModal()">Confirmar entrega</button>
-                </div>
-            </div>
-
-            <div class="modal-botoes">
-                <button type="button" class="btn-cancelar" onclick="fecharModal()">Fechar</button>
-                
-            </div>
+        <div class="detalhe-pedido">
+          <p><strong>Cliente:</strong> <span id="modal-cliente"></span></p>
+          <p><strong>Data:</strong> <span id="modal-data"></span></p>
+          <p><strong>Total:</strong> <span id="modal-total"></span></p>
         </div>
+
+        <div class="campo">
+          <div class="campo">
+            <button type="button" class="btn-salvar" onclick="fecharModal()">
+              Em transporte
+            </button>
+            <button type="button" class="btn-salvar" onclick="fecharModal()">
+              Confirmar entrega
+            </button>
+          </div>
+        </div>
+
+        <div class="modal-botoes">
+          <button type="button" class="btn-cancelar" onclick="fecharModal()">
+            Fechar
+          </button>
+        </div>
+      </div>
     </div>
 
     <script src="/public/js/pedidos.js"></script>
-</body>
+  </body>
 </html>
