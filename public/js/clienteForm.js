@@ -1,107 +1,108 @@
+document.addEventListener("DOMContentLoaded", function () {
+  const form = document.getElementById("form-cliente-completo");
+  if (!form) return;
 
-document.addEventListener('DOMContentLoaded', function () {
-    const form = document.getElementById('form-cliente-completo');
-    if (!form) return;
+  atualizarBotoesRemoverEndereco();
 
-    atualizarBotoesRemoverEndereco();
+  form.addEventListener("submit", function (evento) {
+    evento.preventDefault();
 
-    form.addEventListener('submit', function (evento) {
-        evento.preventDefault();
+    if (!validarSenhaConfirmacao()) return;
+    if (!validarPeloMenosUmEndereco()) return;
 
-        if (!validarSenhaConfirmacao()) return;
-        if (!validarPeloMenosUmEndereco()) return;
-
-        window.location.href = 'clientes.html';
-    });
+    window.location.href = "login.html";
+  });
 });
 
 // ---------- Endereços de entrega (RF0026) ----------
 
 function adicionarEndereco() {
-    const lista = document.getElementById('lista-enderecos');
-    const primeiroBloco = lista.querySelector('[data-bloco="endereco"]');
+  const lista = document.getElementById("lista-enderecos");
+  const primeiroBloco = lista.querySelector('[data-bloco="endereco"]');
 
-    const novoBloco = primeiroBloco.cloneNode(true);
-    limparCamposDoBloco(novoBloco);
+  const novoBloco = primeiroBloco.cloneNode(true);
+  limparCamposDoBloco(novoBloco);
 
-    lista.appendChild(novoBloco);
-    atualizarBotoesRemoverEndereco();
+  lista.appendChild(novoBloco);
+  atualizarBotoesRemoverEndereco();
 }
 
 function removerEndereco(botao) {
-    const lista = document.getElementById('lista-enderecos');
-    const blocos = lista.querySelectorAll('[data-bloco="endereco"]');
+  const lista = document.getElementById("lista-enderecos");
+  const blocos = lista.querySelectorAll('[data-bloco="endereco"]');
 
-    if (blocos.length <= 1) {
-        alert('É necessário manter pelo menos um endereço de entrega.');
-        return;
-    }
+  if (blocos.length <= 1) {
+    alert("É necessário manter pelo menos um endereço de entrega.");
+    return;
+  }
 
-    botao.closest('[data-bloco="endereco"]').remove();
-    atualizarBotoesRemoverEndereco();
+  botao.closest('[data-bloco="endereco"]').remove();
+  atualizarBotoesRemoverEndereco();
 }
 
 function atualizarBotoesRemoverEndereco() {
-    const lista = document.getElementById('lista-enderecos');
-    if (!lista) return;
+  const lista = document.getElementById("lista-enderecos");
+  if (!lista) return;
 
-    const blocos = lista.querySelectorAll('[data-bloco="endereco"]');
-    blocos.forEach(function (bloco) {
-        const btnRemover = bloco.querySelector('.btn-remover-bloco');
-        if (btnRemover) {
-            btnRemover.disabled = blocos.length <= 1;
-        }
-    });
+  const blocos = lista.querySelectorAll('[data-bloco="endereco"]');
+  blocos.forEach(function (bloco) {
+    const btnRemover = bloco.querySelector(".btn-remover-bloco");
+    if (btnRemover) {
+      btnRemover.disabled = blocos.length <= 1;
+    }
+  });
 }
 
 function validarPeloMenosUmEndereco() {
-    const lista = document.getElementById('lista-enderecos');
-    if (!lista) return true;
+  const lista = document.getElementById("lista-enderecos");
+  if (!lista) return true;
 
-    const blocos = lista.querySelectorAll('[data-bloco="endereco"]');
-    if (blocos.length === 0) {
-        alert('Cadastre pelo menos um endereço de entrega.');
-        return false;
-    }
-    return true;
+  const blocos = lista.querySelectorAll('[data-bloco="endereco"]');
+  if (blocos.length === 0) {
+    alert("Cadastre pelo menos um endereço de entrega.");
+    return false;
+  }
+  return true;
 }
 
 // ---------- Cartões de crédito (RF0027) ----------
 
 function adicionarCartao() {
-    const lista = document.getElementById('lista-cartoes');
-    const blocoExistente = lista.querySelector('[data-bloco="cartao"]');
+  const lista = document.getElementById("lista-cartoes");
+  const blocoExistente = lista.querySelector('[data-bloco="cartao"]');
 
-    let novoBloco;
-    if (blocoExistente) {
-        novoBloco = blocoExistente.cloneNode(true);
-        limparCamposDoBloco(novoBloco);
-        novoBloco.querySelector('input[type="radio"]').checked = false;
-    } else {
-        novoBloco = criarBlocoCartaoVazio();
-    }
+  let novoBloco;
+  if (blocoExistente) {
+    novoBloco = blocoExistente.cloneNode(true);
+    limparCamposDoBloco(novoBloco);
+    novoBloco.querySelector('input[type="radio"]').checked = false;
+  } else {
+    novoBloco = criarBlocoCartaoVazio();
+  }
 
-    lista.appendChild(novoBloco);
+  lista.appendChild(novoBloco);
 }
 
 function removerCartao(botao) {
-    const bloco = botao.closest('[data-bloco="cartao"]');
-    const eraPreferencial = bloco.querySelector('input[type="radio"]').checked;
+  const bloco = botao.closest('[data-bloco="cartao"]');
+  const eraPreferencial = bloco.querySelector('input[type="radio"]').checked;
 
-    bloco.remove();
+  bloco.remove();
 
-    if (eraPreferencial) {
-        const lista = document.getElementById('lista-cartoes');
-        const primeiroRestante = lista.querySelector('[data-bloco="cartao"] input[type="radio"]');
-        if (primeiroRestante) primeiroRestante.checked = true;
-    }
+  if (eraPreferencial) {
+    const lista = document.getElementById("lista-cartoes");
+    const primeiroRestante = lista.querySelector(
+      '[data-bloco="cartao"] input[type="radio"]',
+    );
+    if (primeiroRestante) primeiroRestante.checked = true;
+  }
 }
 
 function criarBlocoCartaoVazio() {
-    const div = document.createElement('div');
-    div.className = 'bloco-repetivel';
-    div.dataset.bloco = 'cartao';
-    div.innerHTML = `
+  const div = document.createElement("div");
+  div.className = "bloco-repetivel";
+  div.dataset.bloco = "cartao";
+  div.innerHTML = `
         <div class="bloco-repetivel-topo">
             <label class="opcao-preferencial">
                 <input type="radio" name="cartao-preferencial"> Preferencial
@@ -137,55 +138,57 @@ function criarBlocoCartaoVazio() {
             </div>
         </div>
     `;
-    return div;
+  return div;
 }
 
 // ---------- Utilitário comum ----------
 
 function limparCamposDoBloco(bloco) {
-    bloco.querySelectorAll('input[type="text"], input[type="password"]').forEach(function (input) {
-        input.value = '';
+  bloco
+    .querySelectorAll('input[type="text"], input[type="password"]')
+    .forEach(function (input) {
+      input.value = "";
     });
-    bloco.querySelectorAll('textarea').forEach(function (textarea) {
-        textarea.value = '';
-    });
-    bloco.querySelectorAll('select').forEach(function (select) {
-        select.selectedIndex = 0;
-    });
-    bloco.querySelectorAll('input[type="radio"]').forEach(function (radio) {
-        radio.checked = false;
-    });
+  bloco.querySelectorAll("textarea").forEach(function (textarea) {
+    textarea.value = "";
+  });
+  bloco.querySelectorAll("select").forEach(function (select) {
+    select.selectedIndex = 0;
+  });
+  bloco.querySelectorAll('input[type="radio"]').forEach(function (radio) {
+    radio.checked = false;
+  });
 }
 
 // ---------- Confirmação de senha (RNF0032) ----------
 
 function validarSenhaConfirmacao() {
-    const form = document.getElementById('form-cliente-completo');
-    const senhaInput = document.getElementById('senha');
-    const confirmarInput = document.getElementById('confirmar-senha');
-    const erroEl = document.getElementById('erro-senha');
+  const form = document.getElementById("form-cliente-completo");
+  const senhaInput = document.getElementById("senha");
+  const confirmarInput = document.getElementById("confirmar-senha");
+  const erroEl = document.getElementById("erro-senha");
 
-    if (!senhaInput || !confirmarInput) return true;
+  if (!senhaInput || !confirmarInput) return true;
 
-    erroEl.textContent = '';
+  erroEl.textContent = "";
 
-    const modo = form.dataset.modo; // 'novo' ou 'editar'
-    const senha = senhaInput.value;
-    const confirmar = confirmarInput.value;
+  const modo = form.dataset.modo; // 'novo' ou 'editar'
+  const senha = senhaInput.value;
+  const confirmar = confirmarInput.value;
 
-    if (modo === 'novo' && !senha) {
-        erroEl.textContent = 'Informe uma senha.';
-        return false;
-    }
+  if (modo === "novo" && !senha) {
+    erroEl.textContent = "Informe uma senha.";
+    return false;
+  }
 
-    if (!senha && !confirmar) {
-        return true; // edição sem troca de senha
-    }
+  if (!senha && !confirmar) {
+    return true; // edição sem troca de senha
+  }
 
-    if (senha !== confirmar) {
-        erroEl.textContent = 'As senhas digitadas não coincidem.';
-        return false;
-    }
+  if (senha !== confirmar) {
+    erroEl.textContent = "As senhas digitadas não coincidem.";
+    return false;
+  }
 
-    return true;
+  return true;
 }
