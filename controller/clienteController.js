@@ -1,6 +1,61 @@
 const bcrypt = require('bcrypt');
 const clienteModel = require('../model/clienteModel');
 
+async function criarCliente(req, res) {
+    try {
+        const { nome, genero, dataNascimento, cpf, telefone, email, senha, confirmarSenha, cobranca, entregas, cartoes } = req.body;
+
+        // RNF0032: confirmação de senha (validação também no servidor, nunca só no front-end)
+        if (senha !== confirmarSenha) {
+            return res.status(400).json({ erro: 'As senhas não coincidem' });
+        }
+
+        // RNF0031: senha forte
+        const regraSenhaForte = /^(?=.*[a-z])(?=.*[A-Z])(?=.*[!@#$%^&*(),.?":{}|<>]).{8,}$/;
+        if (!regraSenhaForte.test(senha)) {
+            return res.status(400).json({ erro: 'A senha deve ter no mínimo 8 caracteres, com maiúsculas, minúsculas e caracteres especiais' });
+        }
+
+        // RN0021/RN0022: pelo menos 1 endereço de cobrança e 1 de entrega
+        if (!cobranca) {
+            return res.status(400).json({ erro: 'O endereço de cobrança é obrigatório' });
+        }
+        if (!entregas || entregas.length === 0) {
+            return res.status(400).json({ erro: 'É necessário cadastrar ao menos um endereço de entrega' });
+        }
+
+        // RNF0033: senha criptografada
+        const senhaHash = await bcrypt.hash(senha, 10);
+
+        const resultado = await clienteModel.criarClienteCompleto({
+            nome, genero, dataNascimento, cpf, telefone, email,
+            senhaHash, cobranca, entregas, cartoes: cartoes || []
+        });
+
+        res.status(201).json({ sucesso: true, clienteId: resultado.clienteId, codigo: resultado.codigo });
+
+    } catch (erro) {
+        // Erro específico do MySQL quando um campo UNIQUE já existe (CPF ou email duplicado)
+        if (erro.code === 'ER_DUP_ENTRY') {
+            if (erro.message.includes('cpf')) {
+                return res.status(409).json({ erro: 'Este CPF já está cadastrado' });
+            }
+            if (erro.message.includes('email')) {
+                return res.status(409).json({ erro: 'Este email já está cadastrado' });
+            }
+            return res.status(409).json({ erro: 'Dado duplicado no cadastro' });
+        }
+
+        console.error(erro);
+        res.status(500).json({ erro: 'Erro ao cadastrar cliente' });
+    }
+}
+
+module.exports = {
+    // ...funções que já existem
+    criarCliente
+}
+
 // ATENÇÃO: sem login/sessão implementada ainda, usamos um ID fixo de teste.
 // Quando o login estiver pronto, troque isso por algo como: req.session.clienteId
 const CLIENTE_TESTE_ID = 1;

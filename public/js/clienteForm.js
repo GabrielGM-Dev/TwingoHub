@@ -1,194 +1,181 @@
-document.addEventListener("DOMContentLoaded", function () {
-  const form = document.getElementById("form-cliente-completo");
-  if (!form) return;
-
-  atualizarBotoesRemoverEndereco();
-
-  form.addEventListener("submit", function (evento) {
-    evento.preventDefault();
-
-    if (!validarSenhaConfirmacao()) return;
-    if (!validarPeloMenosUmEndereco()) return;
-
-    window.location.href = "login.html";
-  });
+document.addEventListener('DOMContentLoaded', function () {
+    const form = document.getElementById('form-cliente-completo');
+    form.addEventListener('submit', enviarCadastro);
 });
 
-// ---------- Endereços de entrega (RF0026) ----------
-
+// Clona o bloco de endereço de entrega já existente na tela, limpa os valores, e adiciona no final
 function adicionarEndereco() {
-  const lista = document.getElementById("lista-enderecos");
-  const primeiroBloco = lista.querySelector('[data-bloco="endereco"]');
+    const blocoOriginal = document.querySelector('[data-bloco="endereco"]');
+    const clone = blocoOriginal.cloneNode(true);
 
-  const novoBloco = primeiroBloco.cloneNode(true);
-  limparCamposDoBloco(novoBloco);
+    // Limpa todos os inputs/selects/textarea do clone, pra não repetir os valores do primeiro
+    clone.querySelectorAll('input[type="text"], textarea').forEach(campo => campo.value = '');
+    clone.querySelector('.ent-pais').value = 'Brasil'; // exceção: país já vem preenchido
 
-  lista.appendChild(novoBloco);
-  atualizarBotoesRemoverEndereco();
+    document.getElementById('lista-enderecos').appendChild(clone);
 }
 
+// Remove um bloco de endereço, mas nunca deixa remover o último (RN0022 exige pelo menos 1)
 function removerEndereco(botao) {
-  const lista = document.getElementById("lista-enderecos");
-  const blocos = lista.querySelectorAll('[data-bloco="endereco"]');
+    const bloco = botao.closest('[data-bloco="endereco"]');
+    const totalBlocos = document.querySelectorAll('[data-bloco="endereco"]').length;
 
-  if (blocos.length <= 1) {
-    alert("É necessário manter pelo menos um endereço de entrega.");
-    return;
-  }
-
-  botao.closest('[data-bloco="endereco"]').remove();
-  atualizarBotoesRemoverEndereco();
-}
-
-function atualizarBotoesRemoverEndereco() {
-  const lista = document.getElementById("lista-enderecos");
-  if (!lista) return;
-
-  const blocos = lista.querySelectorAll('[data-bloco="endereco"]');
-  blocos.forEach(function (bloco) {
-    const btnRemover = bloco.querySelector(".btn-remover-bloco");
-    if (btnRemover) {
-      btnRemover.disabled = blocos.length <= 1;
+    if (totalBlocos <= 1) {
+        alert('É necessário manter ao menos um endereço de entrega.');
+        return;
     }
-  });
+
+    bloco.remove();
 }
 
-function validarPeloMenosUmEndereco() {
-  const lista = document.getElementById("lista-enderecos");
-  if (!lista) return true;
-
-  const blocos = lista.querySelectorAll('[data-bloco="endereco"]');
-  if (blocos.length === 0) {
-    alert("Cadastre pelo menos um endereço de entrega.");
-    return false;
-  }
-  return true;
-}
-
-// ---------- Cartões de crédito (RF0027) ----------
-
+// Cartões são opcionais, então o bloco é montado via JavaScript (não existe um fixo no HTML)
 function adicionarCartao() {
-  const lista = document.getElementById("lista-cartoes");
-  const blocoExistente = lista.querySelector('[data-bloco="cartao"]');
+    const container = document.getElementById('lista-cartoes');
 
-  let novoBloco;
-  if (blocoExistente) {
-    novoBloco = blocoExistente.cloneNode(true);
-    limparCamposDoBloco(novoBloco);
-    novoBloco.querySelector('input[type="radio"]').checked = false;
-  } else {
-    novoBloco = criarBlocoCartaoVazio();
-  }
+    const bloco = document.createElement('div');
+    bloco.className = 'bloco-repetivel';
+    bloco.dataset.bloco = 'cartao';
 
-  lista.appendChild(novoBloco);
-}
-
-function removerCartao(botao) {
-  const bloco = botao.closest('[data-bloco="cartao"]');
-  const eraPreferencial = bloco.querySelector('input[type="radio"]').checked;
-
-  bloco.remove();
-
-  if (eraPreferencial) {
-    const lista = document.getElementById("lista-cartoes");
-    const primeiroRestante = lista.querySelector(
-      '[data-bloco="cartao"] input[type="radio"]',
-    );
-    if (primeiroRestante) primeiroRestante.checked = true;
-  }
-}
-
-function criarBlocoCartaoVazio() {
-  const div = document.createElement("div");
-  div.className = "bloco-repetivel";
-  div.dataset.bloco = "cartao";
-  div.innerHTML = `
+    bloco.innerHTML = `
         <div class="bloco-repetivel-topo">
-            <label class="opcao-preferencial">
-                <input type="radio" name="cartao-preferencial"> Preferencial
-            </label>
+            <div class="campo campo-largo">
+                <label>Número do cartão</label>
+                <input type="text" class="cart-numero" placeholder="0000 0000 0000 0000">
+            </div>
             <button type="button" class="btn-remover-bloco" onclick="removerCartao(this)">Remover</button>
         </div>
 
         <div class="form-grid">
-            <div class="campo campo-largo">
-                <label>Número do cartão</label>
-                <input type="text" class="cartao-numero" placeholder="0000 0000 0000 0000">
-            </div>
-
             <div class="campo">
-                <label>Nome impresso no cartão</label>
-                <input type="text" class="cartao-nome">
+                <label>Nome impresso</label>
+                <input type="text" class="cart-nome">
             </div>
-
             <div class="campo">
                 <label>Bandeira</label>
-                <select class="cartao-bandeira">
+                <select class="cart-bandeira">
                     <option value="">Selecione</option>
-                    <option value="visa">Visa</option>
-                    <option value="mastercard">Mastercard</option>
-                    <option value="elo">Elo</option>
-                    <option value="amex">American Express</option>
+                    <option>Visa</option>
+                    <option>Mastercard</option>
+                    <option>Elo</option>
+                    <option>American Express</option>
                 </select>
             </div>
-
             <div class="campo">
                 <label>Código de segurança</label>
-                <input type="text" class="cartao-cvv" maxlength="4" placeholder="000">
+                <input type="text" class="cart-cvv" maxlength="4">
             </div>
+            <label class="checkbox-preferencial">
+                <input type="checkbox" class="cart-preferencial">
+                Cartão preferencial
+            </label>
         </div>
     `;
-  return div;
+
+    container.appendChild(bloco);
 }
 
-// ---------- Utilitário comum ----------
+function removerCartao(botao) {
+    botao.closest('[data-bloco="cartao"]').remove();
+}
 
-function limparCamposDoBloco(bloco) {
-  bloco
-    .querySelectorAll('input[type="text"], input[type="password"]')
-    .forEach(function (input) {
-      input.value = "";
+async function enviarCadastro(evento) {
+    evento.preventDefault();
+
+    const erroEl = document.getElementById('erro-senha');
+    erroEl.textContent = '';
+
+    const senha = document.getElementById('senha').value;
+    const confirmarSenha = document.getElementById('confirmar-senha').value;
+
+    // Validação no front-end primeiro, pra feedback rápido (o back-end valida de novo por segurança)
+    if (senha !== confirmarSenha) {
+        erroEl.textContent = 'As senhas não coincidem.';
+        return;
+    }
+
+    const regraSenhaForte = /^(?=.*[a-z])(?=.*[A-Z])(?=.*[!@#$%^&*(),.?":{}|<>]).{8,}$/;
+    if (!regraSenhaForte.test(senha)) {
+        erroEl.textContent = 'A senha deve ter 8+ caracteres, maiúsculas, minúsculas e caractere especial.';
+        return;
+    }
+
+    const dados = {
+        nome: document.getElementById('nome').value,
+        genero: document.getElementById('genero').value,
+        dataNascimento: document.getElementById('nascimento').value,
+        cpf: document.getElementById('cpf').value,
+        telefone: `(${document.getElementById('ddd-telefone').value}) ${document.getElementById('numero-telefone').value}`,
+        email: document.getElementById('email').value,
+        senha,
+        confirmarSenha,
+
+        cobranca: {
+            tipoResidencia: document.getElementById('cob-tipo-residencia').value,
+            tipoLogradouro: document.getElementById('cob-tipo-logradouro').value,
+            logradouro: document.getElementById('cob-logradouro').value,
+            numero: document.getElementById('cob-numero').value,
+            bairro: document.getElementById('cob-bairro').value,
+            cep: document.getElementById('cob-cep').value,
+            cidade: document.getElementById('cob-cidade').value,
+            estado: document.getElementById('cob-estado').value,
+            pais: document.getElementById('cob-pais').value,
+            observacoes: document.getElementById('cob-observacoes').value
+        },
+
+        entregas: coletarEnderecos(),
+        cartoes: coletarCartoes()
+    };
+
+    const resposta = await fetch('/api/clientes', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(dados)
     });
-  bloco.querySelectorAll("textarea").forEach(function (textarea) {
-    textarea.value = "";
-  });
-  bloco.querySelectorAll("select").forEach(function (select) {
-    select.selectedIndex = 0;
-  });
-  bloco.querySelectorAll('input[type="radio"]').forEach(function (radio) {
-    radio.checked = false;
-  });
+
+    const resultado = await resposta.json();
+
+    if (resposta.ok) {
+        alert('Cadastro realizado com sucesso! Seu código de cliente é ' + resultado.codigo);
+        window.location.href = '/login';
+    } else {
+        erroEl.textContent = resultado.erro;
+    }
 }
 
-// ---------- Confirmação de senha (RNF0032) ----------
+// Percorre todos os blocos de endereço de entrega na tela e monta um array de objetos
+function coletarEnderecos() {
+    const blocos = document.querySelectorAll('[data-bloco="endereco"]');
 
-function validarSenhaConfirmacao() {
-  const form = document.getElementById("form-cliente-completo");
-  const senhaInput = document.getElementById("senha");
-  const confirmarInput = document.getElementById("confirmar-senha");
-  const erroEl = document.getElementById("erro-senha");
+    return Array.from(blocos).map(function (bloco) {
+        return {
+            apelido: bloco.querySelector('.ent-apelido').value,
+            tipoResidencia: bloco.querySelector('.ent-tipo-residencia').value,
+            tipoLogradouro: bloco.querySelector('.ent-tipo-logradouro').value,
+            logradouro: bloco.querySelector('.ent-logradouro').value,
+            numero: bloco.querySelector('.ent-numero').value,
+            bairro: bloco.querySelector('.ent-bairro').value,
+            cep: bloco.querySelector('.ent-cep').value,
+            cidade: bloco.querySelector('.ent-cidade').value,
+            estado: bloco.querySelector('.ent-estado').value,
+            pais: bloco.querySelector('.ent-pais').value,
+            observacoes: bloco.querySelector('.ent-observacoes').value
+        };
+    });
+}
 
-  if (!senhaInput || !confirmarInput) return true;
+// Mesma lógica, mas para os cartões (que podem não existir nenhum)
+function coletarCartoes() {
+    const blocos = document.querySelectorAll('[data-bloco="cartao"]');
 
-  erroEl.textContent = "";
-
-  const modo = form.dataset.modo; // 'novo' ou 'editar'
-  const senha = senhaInput.value;
-  const confirmar = confirmarInput.value;
-
-  if (modo === "novo" && !senha) {
-    erroEl.textContent = "Informe uma senha.";
-    return false;
-  }
-
-  if (!senha && !confirmar) {
-    return true; // edição sem troca de senha
-  }
-
-  if (senha !== confirmar) {
-    erroEl.textContent = "As senhas digitadas não coincidem.";
-    return false;
-  }
-
-  return true;
+    return Array.from(blocos).map(function (bloco) {
+        const numeroCompleto = bloco.querySelector('.cart-numero').value;
+        return {
+            numeroFinal4: numeroCompleto.replace(/\s/g, '').slice(-4),
+            nomeImpresso: bloco.querySelector('.cart-nome').value,
+            bandeira: bloco.querySelector('.cart-bandeira').value,
+            validadeMes: '01',
+            validadeAno: '2030',
+            preferencial: bloco.querySelector('.cart-preferencial').checked
+        };
+    });
 }
