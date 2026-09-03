@@ -1,5 +1,69 @@
 const db = require('../config/db');
 
+// Cria um cliente completo: dados pessoais + cobrança + entregas + cartões, tudo ou nada
+async function criarClienteCompleto(dados) {
+    const conexao = await db.getConnection();
+
+    try {
+        await conexao.beginTransaction();
+
+        // Código único simples, baseado em timestamp (suficiente para um protótipo)
+        const codigo = 'TH-' + Date.now().toString().slice(-6);
+
+        const [resultadoCliente] = await conexao.query(
+            `INSERT INTO clientes (codigo, nome, genero, data_nascimento, cpf, telefone, email, senha_hash, ranking)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0)`,
+            [codigo, dados.nome, dados.genero, dados.dataNascimento, dados.cpf, dados.telefone, dados.email, dados.senhaHash]
+        );
+
+        const clienteId = resultadoCliente.insertId;
+
+        // Endereço de cobrança (RN0021 - exatamente um)
+        await conexao.query(
+            `INSERT INTO endereco_cobranca
+            (cliente_id, tipo_residencia, tipo_logradouro, logradouro, numero, bairro, cep, cidade, estado, pais, observacoes)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            [clienteId, dados.cobranca.tipoResidencia, dados.cobranca.tipoLogradouro, dados.cobranca.logradouro,
+             dados.cobranca.numero, dados.cobranca.bairro, dados.cobranca.cep, dados.cobranca.cidade,
+             dados.cobranca.estado, dados.cobranca.pais, dados.cobranca.observacoes]
+        );
+
+        // Endereços de entrega (RN0022 - ao menos um, RF0026 - pode ter vários com apelido)
+        for (const endereco of dados.entregas) {
+            await conexao.query(
+                `INSERT INTO enderecos_entrega
+                (cliente_id, apelido, tipo_residencia, tipo_logradouro, logradouro, numero, bairro, cep, cidade, estado, pais, observacoes)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+                [clienteId, endereco.apelido, endereco.tipoResidencia, endereco.tipoLogradouro, endereco.logradouro,
+                 endereco.numero, endereco.bairro, endereco.cep, endereco.cidade, endereco.estado, endereco.pais, endereco.observacoes]
+            );
+        }
+
+        // Cartões (RF0027 - opcional, pode ter zero ou vários)
+        for (const cartao of dados.cartoes) {
+            await conexao.query(
+                `INSERT INTO cartoes (cliente_id, numero_final4, nome_impresso, bandeira, validade_mes, validade_ano, preferencial)
+                VALUES (?, ?, ?, ?, ?, ?, ?)`,
+                [clienteId, cartao.numeroFinal4, cartao.nomeImpresso, cartao.bandeira, cartao.validadeMes, cartao.validadeAno, cartao.preferencial]
+            );
+        }
+
+        await conexao.commit();
+        return { clienteId, codigo };
+
+    } catch (erro) {
+        await conexao.rollback();
+        throw erro;
+    } finally {
+        conexao.release();
+    }
+}
+
+module.exports = {
+    // ...suas funções que já existem (buscarPerfilCompleto, atualizarDadosPessoais, etc.)
+    criarClienteCompleto
+}
+
 // Busca todos os dados de um cliente pelo ID, incluindo endereços e cartões
 async function buscarPerfilCompleto(clienteId) {
     const [clientes] = await db.query('SELECT * FROM clientes WHERE id = ?', [clienteId]);
