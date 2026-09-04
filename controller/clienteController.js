@@ -1,5 +1,5 @@
 const bcrypt = require('bcrypt');
-const clienteModel = require('../model/clienteModel');
+const clienteModel = require('../model/clienteModel.js');
 
 async function criarCliente(req, res) {
     try {
