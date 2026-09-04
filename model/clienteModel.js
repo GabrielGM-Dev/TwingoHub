@@ -13,7 +13,7 @@ async function criarClienteCompleto(dados) {
         const [resultadoCliente] = await conexao.query(
             `INSERT INTO clientes (codigo, nome, genero, data_nascimento, cpf, telefone, email, senha_hash, ranking)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0)`,
-            [codigo, dados.nome, dados.genero, dados.dataNascimento, dados.cpf, dados.telefone, dados.email, dados.senhaHash]
+            [codigo, dados.nome, dados.genero, dados.dataNascimento, dados.cpf, dados.telefone, dados.email, dados.senha]
         );
 
         const clienteId = resultadoCliente.insertId;
@@ -145,6 +145,7 @@ async function removerCartao(cartaoId, clienteId) {
 }
 
 module.exports = {
+    criarClienteCompleto,
     buscarPerfilCompleto,
     atualizarDadosPessoais,
     atualizarSenha,
