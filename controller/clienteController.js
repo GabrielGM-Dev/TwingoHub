@@ -3,14 +3,12 @@ const clienteModel = require('../model/clienteModel.js');
 
 async function criarCliente(req, res) {
     try {
-        const { nome, genero, dataNascimento, cpf, telefone, email, senha, confirmarSenha, cobranca, entregas, cartoes } = req.body;
+        const { nome, genero, dataNascimento, cpf, telefone, email, senha, cobranca, entregas, cartoes } = req.body;
 
-        // RNF0032: confirmação de senha (validação também no servidor, nunca só no front-end)
-        if (senha !== confirmarSenha) {
-            return res.status(400).json({ erro: 'As senhas não coincidem' });
+        if(!nome){
+            return res.status(400).json({ erro: 'O nome é obrigatorio' });
         }
 
-        // RNF0031: senha forte
         const regraSenhaForte = /^(?=.*[a-z])(?=.*[A-Z])(?=.*[!@#$%^&*(),.?":{}|<>]).{8,}$/;
         if (!regraSenhaForte.test(senha)) {
             return res.status(400).json({ erro: 'A senha deve ter no mínimo 8 caracteres, com maiúsculas, minúsculas e caracteres especiais' });
@@ -27,12 +25,10 @@ async function criarCliente(req, res) {
         // RNF0033: senha criptografada
         const senhaHash = await bcrypt.hash(senha, 10);
 
-        const resultado = await clienteModel.criarClienteCompleto({
-            nome, genero, dataNascimento, cpf, telefone, email,
-            senhaHash, cobranca, entregas, cartoes: cartoes || []
-        });
-
-        res.status(201).json({ sucesso: true, clienteId: resultado.clienteId, codigo: resultado.codigo });
+        const resultado = await clienteModel.criarClienteCompleto(
+            req.body
+        );
+        res.status(201).json({ mensagem: "Cliente cadastrado" });
 
     } catch (erro) {
         // Erro específico do MySQL quando um campo UNIQUE já existe (CPF ou email duplicado)
@@ -56,13 +52,10 @@ module.exports = {
     criarCliente
 }
 
-// ATENÇÃO: sem login/sessão implementada ainda, usamos um ID fixo de teste.
-// Quando o login estiver pronto, troque isso por algo como: req.session.clienteId
-const CLIENTE_TESTE_ID = 1;
 
 async function getPerfil(req, res) {
     try {
-        const perfil = await clienteModel.buscarPerfilCompleto(CLIENTE_TESTE_ID);
+        const perfil = await clienteModel.buscarPerfilCompleto(req.params.id);
 
         if (!perfil) {
             return res.status(404).json({ erro: 'Cliente não encontrado' });
@@ -77,7 +70,7 @@ async function getPerfil(req, res) {
 
 async function atualizarDadosPessoais(req, res) {
     try {
-        await clienteModel.atualizarDadosPessoais(CLIENTE_TESTE_ID, req.body);
+        await clienteModel.atualizarDadosPessoais(req.params.id, req.body);
         res.json({ sucesso: true });
     } catch (erro) {
         console.error(erro);
@@ -101,7 +94,7 @@ async function atualizarSenha(req, res) {
         }
 
         // Confere se a senha atual está correta antes de trocar
-        const hashAtual = await clienteModel.buscarSenhaHash(CLIENTE_TESTE_ID);
+        const hashAtual = await clienteModel.buscarSenhaHash(req.params.id);
         const senhaCorreta = await bcrypt.compare(senhaAtual, hashAtual);
 
         if (!senhaCorreta) {
@@ -110,7 +103,7 @@ async function atualizarSenha(req, res) {
 
         // RNF0033: senha criptografada
         const novoHash = await bcrypt.hash(novaSenha, 10);
-        await clienteModel.atualizarSenha(CLIENTE_TESTE_ID, novoHash);
+        await clienteModel.atualizarSenha(req.params.id, novoHash);
 
         res.json({ sucesso: true });
     } catch (erro) {
@@ -121,7 +114,7 @@ async function atualizarSenha(req, res) {
 
 async function adicionarEndereco(req, res) {
     try {
-        const id = await clienteModel.adicionarEndereco(CLIENTE_TESTE_ID, req.body);
+        const id = await clienteModel.adicionarEndereco(req.params.id, req.body);
         res.json({ sucesso: true, id });
     } catch (erro) {
         console.error(erro);
@@ -131,7 +124,7 @@ async function adicionarEndereco(req, res) {
 
 async function removerEndereco(req, res) {
     try {
-        await clienteModel.removerEndereco(req.params.id, CLIENTE_TESTE_ID);
+        await clienteModel.removerEndereco(req.params.id, req.params.id);
         res.json({ sucesso: true });
     } catch (erro) {
         console.error(erro);
@@ -146,7 +139,7 @@ async function adicionarCartao(req, res) {
         // Guardamos só os últimos 4 dígitos, nunca o número completo
         const numeroFinal4 = numeroCartao.replace(/\s/g, '').slice(-4);
 
-        const id = await clienteModel.adicionarCartao(CLIENTE_TESTE_ID, {
+        const id = await clienteModel.adicionarCartao(req.params.id, {
             numeroFinal4, nomeImpresso, bandeira, validadeMes, validadeAno, preferencial: !!preferencial
         });
 
@@ -159,7 +152,7 @@ async function adicionarCartao(req, res) {
 
 async function removerCartao(req, res) {
     try {
-        await clienteModel.removerCartao(req.params.id, CLIENTE_TESTE_ID);
+        await clienteModel.removerCartao(req.params.id, req.params.id);
         res.json({ sucesso: true });
     } catch (erro) {
         console.error(erro);
@@ -168,6 +161,7 @@ async function removerCartao(req, res) {
 }
 
 module.exports = {
+    criarCliente,
     getPerfil,
     atualizarDadosPessoais,
     atualizarSenha,
