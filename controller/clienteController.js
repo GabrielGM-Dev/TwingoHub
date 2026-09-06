@@ -47,12 +47,6 @@ async function criarCliente(req, res) {
     }
 }
 
-module.exports = {
-    // ...funções que já existem
-    criarCliente
-}
-
-
 async function getPerfil(req, res) {
     try {
         const perfil = await clienteModel.buscarPerfilCompleto(req.params.id);
@@ -160,6 +154,16 @@ async function removerCartao(req, res) {
     }
 }
 
+async function listarClientes(req, res) {
+    try {
+        const clientes = await clienteModel.listarClientes();
+        res.json(clientes);
+    } catch (erro) {
+        console.error(erro);
+        res.status(500).json({ erro: 'Erro ao listar clientes' });
+    }
+}
+
 module.exports = {
     criarCliente,
     getPerfil,
@@ -168,5 +172,6 @@ module.exports = {
     adicionarEndereco,
     removerEndereco,
     adicionarCartao,
-    removerCartao
+    removerCartao,
+    listarClientes
 };
