@@ -46,7 +46,49 @@ function filtrarClientes() {
     }
 }
 
+// Busca os clientes reais na API e desenha a tabela
+async function carregarClientes() {
+    try {
+        const resposta = await fetch('/api/clientes');
+
+        if (!resposta.ok) {
+            throw new Error('Falha ao buscar clientes: ' + resposta.status);
+        }
+
+        const clientes = await resposta.json();
+        renderizarTabela(clientes);
+    } catch (erro) {
+        console.error('Erro ao carregar clientes:', erro);
+    }
+}
+
+function renderizarTabela(clientes) {
+    const corpo = document.getElementById('corpo-tabela');
+    corpo.innerHTML = '';
+
+    clientes.forEach(function (cliente) {
+        const linha = document.createElement('tr');
+        // TODO: quando existir a coluna "ativo" no banco, usar o valor real aqui
+        linha.dataset.status = 'ativo';
+
+        linha.innerHTML = `
+            <td>${cliente.nome}</td>
+            <td>${cliente.email}</td>
+            <td>${cliente.telefone}</td>
+            <td>${cliente.cidade ? cliente.cidade + ' - ' + cliente.estado : '-'}</td>
+            <td class="acoes">
+                <button class="btn-icone" onclick="inativarCliente(this)">Inativar</button>
+            </td>
+        `;
+        corpo.appendChild(linha);
+    });
+
+    filtrarClientes();
+}
+
 document.addEventListener('DOMContentLoaded', function () {
+    carregarClientes();
+
     const campoBusca = document.getElementById('busca-cliente');
     const campoStatus = document.getElementById('filtro-status');
 

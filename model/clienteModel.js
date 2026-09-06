@@ -59,11 +59,6 @@ async function criarClienteCompleto(dados) {
     }
 }
 
-module.exports = {
-    // ...suas funções que já existem (buscarPerfilCompleto, atualizarDadosPessoais, etc.)
-    criarClienteCompleto
-}
-
 // Busca todos os dados de um cliente pelo ID, incluindo endereços e cartões
 async function buscarPerfilCompleto(clienteId) {
     const [clientes] = await db.query('SELECT * FROM clientes WHERE id = ?', [clienteId]);
@@ -144,6 +139,21 @@ async function removerCartao(cartaoId, clienteId) {
     await db.query('DELETE FROM cartoes WHERE id = ? AND cliente_id = ?', [cartaoId, clienteId]);
 }
 
+// ---- Listagem (RF0024) ----
+
+// Lista todos os clientes para a tela de admin, já trazendo a cidade
+// (usa o endereço de cobrança, que é obrigatório e único por cliente - RN0021)
+async function listarClientes() {
+    const [linhas] = await db.query(`
+        SELECT c.id, c.nome, c.email, c.telefone,
+               ec.cidade, ec.estado
+        FROM clientes c
+        LEFT JOIN endereco_cobranca ec ON ec.cliente_id = c.id
+        ORDER BY c.nome
+    `);
+    return linhas;
+}
+
 module.exports = {
     criarClienteCompleto,
     buscarPerfilCompleto,
@@ -153,5 +163,6 @@ module.exports = {
     adicionarEndereco,
     removerEndereco,
     adicionarCartao,
-    removerCartao
+    removerCartao,
+    listarClientes
 };

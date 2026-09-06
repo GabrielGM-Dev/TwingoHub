@@ -12,7 +12,12 @@ router.get('/cadastro', (req, res) => {
     res.sendFile(path.join(__dirname, '..', 'view', 'clienteNovo.html'));
 });
 
+router.get('/clientes', (req, res) => {
+    res.sendFile(path.join(__dirname, '..', 'view', 'clientes.html'));
+});
+
 // ---- Rotas da API ----
+router.get('/api/clientes', clienteController.listarClientes);
 router.get('/api/perfil', clienteController.getPerfil);
 router.put('/api/perfil', clienteController.atualizarDadosPessoais);
 router.put('/api/perfil/senha', clienteController.atualizarSenha);
