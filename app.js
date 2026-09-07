@@ -5,13 +5,14 @@ const path = require('path');
 const app = express();
 const PORT = process.env.PORT || 3500;
 
-const clienteRoutes = require('./routes/clienteRoutes.js');
+const clienteRoutes = require('./routes/clienteRoutes');
+const adminRoutes = require('./routes/adminRoutes');
 
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
-// "Pluga" todas as rotas do arquivo de clientes de uma vez só
 app.use('/', clienteRoutes);
+app.use('/', adminRoutes);
 
 app.get('/', (req, res) => {
     res.send('Hello World!');

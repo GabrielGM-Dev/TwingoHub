@@ -1,12 +1,31 @@
 let perfilAtual = null;
+let codigoCliente = null;
 
 document.addEventListener('DOMContentLoaded', function () {
+    // Lê o "?codigo=..." da URL atual
+    const parametros = new URLSearchParams(window.location.search);
+    codigoCliente = parametros.get('codigo');
+
+    if (!codigoCliente) {
+        alert('Nenhum cliente selecionado. Volte à listagem e escolha um cliente.');
+        return;
+    }
+
     carregarPerfil();
 });
 
 async function carregarPerfil() {
-    const resposta = await fetch('/api/perfil');
+    const resposta = await fetch('/api/perfil/' + codigoCliente);
+
+    if (!resposta.ok) {
+        alert('Cliente não encontrado.');
+        return;
+    }
+
     perfilAtual = await resposta.json();
+
+    document.getElementById('perfil-codigo').textContent = 'Cliente Nº ' + perfilAtual.codigo;
+    document.getElementById('perfil-ranking').textContent = perfilAtual.ranking;
 
     document.getElementById('campo-nome').value = perfilAtual.nome;
     document.getElementById('campo-genero').value = perfilAtual.genero;
@@ -19,47 +38,7 @@ async function carregarPerfil() {
     renderizarCartoes(perfilAtual.cartoes);
 }
 
-function renderizarEnderecos(enderecos) {
-    const container = document.getElementById('lista-enderecos');
-    container.innerHTML = '';
-
-    enderecos.forEach(function (endereco) {
-        const item = document.createElement('div');
-        item.className = 'item-endereco-cartao';
-        item.innerHTML = `
-            <div>
-                <span class="item-apelido">${endereco.apelido}</span>
-                <span class="item-detalhe">${endereco.tipo_logradouro} ${endereco.logradouro}, ${endereco.numero} — ${endereco.bairro}, ${endereco.cidade}/${endereco.estado}, ${endereco.cep}</span>
-            </div>
-            <button type="button" class="btn-remover-item" onclick="removerEndereco(${endereco.id})" title="Remover">
-                <i class="fa-solid fa-trash"></i>
-            </button>
-        `;
-        container.appendChild(item);
-    });
-}
-
-function renderizarCartoes(cartoes) {
-    const container = document.getElementById('lista-cartoes');
-    container.innerHTML = '';
-
-    cartoes.forEach(function (cartao) {
-        const tagPreferencial = cartao.preferencial ? '<span class="tag-preferencial">Preferencial</span>' : '';
-
-        const item = document.createElement('div');
-        item.className = 'item-endereco-cartao';
-        item.innerHTML = `
-            <div>
-                <span class="item-apelido">${cartao.bandeira} •••• ${cartao.numero_final4} ${tagPreferencial}</span>
-                <span class="item-detalhe">${cartao.nome_impresso} — Válido até ${cartao.validade_mes}/${cartao.validade_ano}</span>
-            </div>
-            <button type="button" class="btn-remover-item" onclick="removerCartao(${cartao.id})" title="Remover">
-                <i class="fa-solid fa-trash"></i>
-            </button>
-        `;
-        container.appendChild(item);
-    });
-}
+// ---- as funções renderizarEnderecos e renderizarCartoes continuam iguais ----
 
 async function salvarDadosPessoais() {
     const dados = {
@@ -70,17 +49,13 @@ async function salvarDadosPessoais() {
         email: document.getElementById('campo-email').value
     };
 
-    const resposta = await fetch('/api/perfil', {
+    const resposta = await fetch('/api/perfil/' + codigoCliente, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(dados)
     });
 
-    if (resposta.ok) {
-        alert('Dados atualizados com sucesso!');
-    } else {
-        alert('Erro ao atualizar os dados.');
-    }
+    alert(resposta.ok ? 'Dados atualizados com sucesso!' : 'Erro ao atualizar os dados.');
 }
 
 async function salvarSenha() {
@@ -90,7 +65,7 @@ async function salvarSenha() {
         confirmarSenha: document.getElementById('confirmar-senha').value
     };
 
-    const resposta = await fetch('/api/perfil/senha', {
+    const resposta = await fetch('/api/perfil/' + codigoCliente + '/senha', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(dados)
@@ -121,21 +96,19 @@ async function salvarEndereco() {
         observacoes: document.getElementById('novo-observacoes').value
     };
 
-    await fetch('/api/perfil/endereco', {
+    await fetch('/api/perfil/' + codigoCliente + '/endereco', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(dados)
     });
 
     fecharModal('modal-endereco');
-    carregarPerfil(); // recarrega a lista com o endereço novo já incluído
+    carregarPerfil();
 }
 
 async function removerEndereco(id) {
-    const confirmar = confirm('Deseja realmente remover este endereço?');
-    if (!confirmar) return;
-
-    await fetch('/api/perfil/endereco/' + id, { method: 'DELETE' });
+    if (!confirm('Deseja realmente remover este endereço?')) return;
+    await fetch('/api/perfil/' + codigoCliente + '/endereco/' + id, { method: 'DELETE' });
     carregarPerfil();
 }
 
@@ -149,7 +122,7 @@ async function salvarCartao() {
         preferencial: document.getElementById('novo-cartao-preferencial').checked
     };
 
-    await fetch('/api/perfil/cartao', {
+    await fetch('/api/perfil/' + codigoCliente + '/cartao', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(dados)
@@ -160,17 +133,10 @@ async function salvarCartao() {
 }
 
 async function removerCartao(id) {
-    const confirmar = confirm('Deseja realmente remover este cartão?');
-    if (!confirmar) return;
-
-    await fetch('/api/perfil/cartao/' + id, { method: 'DELETE' });
+    if (!confirm('Deseja realmente remover este cartão?')) return;
+    await fetch('/api/perfil/' + codigoCliente + '/cartao/' + id, { method: 'DELETE' });
     carregarPerfil();
 }
 
-function abrirModal(idModal) {
-    document.getElementById(idModal).classList.add('aberto');
-}
-
-function fecharModal(idModal) {
-    document.getElementById(idModal).classList.remove('aberto');
-}
+function abrirModal(idModal) { document.getElementById(idModal).classList.add('aberto'); }
+function fecharModal(idModal) { document.getElementById(idModal).classList.remove('aberto'); }

@@ -154,6 +154,24 @@ async function listarClientes() {
     return linhas;
 }
 
+// Traduz o código público (TH-xxxxxx) para o id interno usado nas outras tabelas
+async function buscarIdPorCodigo(codigo) {
+    const [linhas] = await db.query('SELECT id FROM clientes WHERE codigo = ?', [codigo]);
+    return linhas.length > 0 ? linhas[0].id : null;
+}
+
+// Lista todos os clientes para a tela de admin (RF0024) — agora incluindo o código
+async function listarClientes() {
+    const [linhas] = await db.query(`
+        SELECT c.id, c.codigo, c.nome, c.email, c.telefone,
+               ec.cidade, ec.estado
+        FROM clientes c
+        LEFT JOIN endereco_cobranca ec ON ec.cliente_id = c.id
+        ORDER BY c.nome
+    `);
+    return linhas;
+}
+
 module.exports = {
     criarClienteCompleto,
     buscarPerfilCompleto,
