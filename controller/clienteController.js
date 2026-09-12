@@ -1,16 +1,6 @@
 const bcrypt = require('bcrypt');
 const clienteModel = require('../model/clienteModel.js');
 
-// Função auxiliar: toda rota que recebe :codigo passa por aqui primeiro
-async function resolverClienteId(req, res) {
-    const clienteId = await clienteModel.buscarIdPorCodigo(req.params.codigo);
-    if (!clienteId) {
-        res.status(404).json({ erro: 'Cliente não encontrado para este código' });
-        return null;
-    }
-    return clienteId;
-}
-
 async function criarCliente(req, res) {
     try {
         const { nome, genero, dataNascimento, cpf, telefone, email, senha, cobranca, entregas, cartoes } = req.body;
@@ -31,15 +21,14 @@ async function criarCliente(req, res) {
             return res.status(400).json({ erro: 'É necessário cadastrar ao menos um endereço de entrega' });
         }
 
-        // RNF0033: senha criptografada — agora REALMENTE usada abaixo
         const senhaHash = await bcrypt.hash(senha, 10);
 
         const resultado = await clienteModel.criarClienteCompleto({
             ...req.body,
-            senha: senhaHash // sobrescreve a senha em texto puro pelo hash antes de mandar ao Model
+            senha: senhaHash
         });
 
-        res.status(201).json({ mensagem: "Cliente cadastrado", codigo: resultado.codigo });
+        res.status(201).json({ mensagem: "Cliente cadastrado", id: resultado.clienteId, codigo: resultado.codigo });
 
     } catch (erro) {
         if (erro.code === 'ER_DUP_ENTRY') {
@@ -59,10 +48,12 @@ async function criarCliente(req, res) {
 
 async function getPerfil(req, res) {
     try {
-        const clienteId = await resolverClienteId(req, res);
-        if (!clienteId) return; // resolverClienteId já respondeu o 404
+        const perfil = await clienteModel.buscarPerfilCompleto(req.params.id);
 
-        const perfil = await clienteModel.buscarPerfilCompleto(clienteId);
+        if (!perfil) {
+            return res.status(404).json({ erro: 'Cliente não encontrado' });
+        }
+
         res.json(perfil);
     } catch (erro) {
         console.error(erro);
@@ -72,10 +63,7 @@ async function getPerfil(req, res) {
 
 async function atualizarDadosPessoais(req, res) {
     try {
-        const clienteId = await resolverClienteId(req, res);
-        if (!clienteId) return;
-
-        await clienteModel.atualizarDadosPessoais(clienteId, req.body);
+        await clienteModel.atualizarDadosPessoais(req.params.id, req.body);
         res.json({ sucesso: true });
     } catch (erro) {
         console.error(erro);
@@ -85,9 +73,6 @@ async function atualizarDadosPessoais(req, res) {
 
 async function atualizarSenha(req, res) {
     try {
-        const clienteId = await resolverClienteId(req, res);
-        if (!clienteId) return;
-
         const { senhaAtual, novaSenha, confirmarSenha } = req.body;
 
         if (novaSenha !== confirmarSenha) {
@@ -99,7 +84,7 @@ async function atualizarSenha(req, res) {
             return res.status(400).json({ erro: 'A senha deve ter no mínimo 8 caracteres, com maiúsculas, minúsculas e caracteres especiais' });
         }
 
-        const hashAtual = await clienteModel.buscarSenhaHash(clienteId);
+        const hashAtual = await clienteModel.buscarSenhaHash(req.params.id);
         const senhaCorreta = await bcrypt.compare(senhaAtual, hashAtual);
 
         if (!senhaCorreta) {
@@ -107,7 +92,7 @@ async function atualizarSenha(req, res) {
         }
 
         const novoHash = await bcrypt.hash(novaSenha, 10);
-        await clienteModel.atualizarSenha(clienteId, novoHash);
+        await clienteModel.atualizarSenha(req.params.id, novoHash);
 
         res.json({ sucesso: true });
     } catch (erro) {
@@ -118,10 +103,7 @@ async function atualizarSenha(req, res) {
 
 async function adicionarEndereco(req, res) {
     try {
-        const clienteId = await resolverClienteId(req, res);
-        if (!clienteId) return;
-
-        const id = await clienteModel.adicionarEndereco(clienteId, req.body);
+        const id = await clienteModel.adicionarEndereco(req.params.id, req.body);
         res.json({ sucesso: true, id });
     } catch (erro) {
         console.error(erro);
@@ -131,11 +113,7 @@ async function adicionarEndereco(req, res) {
 
 async function removerEndereco(req, res) {
     try {
-        const clienteId = await resolverClienteId(req, res);
-        if (!clienteId) return;
-
-        // Antes, os dois argumentos vinham iguais (req.params.id duas vezes) — agora vêm de params diferentes
-        await clienteModel.removerEndereco(req.params.enderecoId, clienteId);
+        await clienteModel.removerEndereco(req.params.enderecoId, req.params.id);
         res.json({ sucesso: true });
     } catch (erro) {
         console.error(erro);
@@ -145,13 +123,10 @@ async function removerEndereco(req, res) {
 
 async function adicionarCartao(req, res) {
     try {
-        const clienteId = await resolverClienteId(req, res);
-        if (!clienteId) return;
-
         const { numeroCartao, nomeImpresso, bandeira, validadeMes, validadeAno, preferencial } = req.body;
         const numeroFinal4 = numeroCartao.replace(/\s/g, '').slice(-4);
 
-        const id = await clienteModel.adicionarCartao(clienteId, {
+        const id = await clienteModel.adicionarCartao(req.params.id, {
             numeroFinal4, nomeImpresso, bandeira, validadeMes, validadeAno, preferencial: !!preferencial
         });
 
@@ -164,10 +139,7 @@ async function adicionarCartao(req, res) {
 
 async function removerCartao(req, res) {
     try {
-        const clienteId = await resolverClienteId(req, res);
-        if (!clienteId) return;
-
-        await clienteModel.removerCartao(req.params.cartaoId, clienteId);
+        await clienteModel.removerCartao(req.params.cartaoId, req.params.id);
         res.json({ sucesso: true });
     } catch (erro) {
         console.error(erro);

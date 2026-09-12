@@ -48,12 +48,12 @@ router.get('/motor', (req, res) => {
 router.get('/api/clientes', clienteController.listarClientes);
 router.post('/api/clientes', clienteController.criarCliente);
 
-router.get('/api/perfil/:codigo', clienteController.getPerfil);
-router.put('/api/perfil/:codigo', clienteController.atualizarDadosPessoais);
-router.put('/api/perfil/:codigo/senha', clienteController.atualizarSenha);
-router.post('/api/perfil/:codigo/endereco', clienteController.adicionarEndereco);
-router.delete('/api/perfil/:codigo/endereco/:enderecoId', clienteController.removerEndereco);
-router.post('/api/perfil/:codigo/cartao', clienteController.adicionarCartao);
-router.delete('/api/perfil/:codigo/cartao/:cartaoId', clienteController.removerCartao);
+router.get('/api/perfil/:id', clienteController.getPerfil);
+router.put('/api/perfil/:id', clienteController.atualizarDadosPessoais);
+router.put('/api/perfil/:id/senha', clienteController.atualizarSenha);
+router.post('/api/perfil/:id/endereco', clienteController.adicionarEndereco);
+router.delete('/api/perfil/:id/endereco/:enderecoId', clienteController.removerEndereco);
+router.post('/api/perfil/:id/cartao', clienteController.adicionarCartao);
+router.delete('/api/perfil/:id/cartao/:cartaoId', clienteController.removerCartao);
 
 module.exports = router;
