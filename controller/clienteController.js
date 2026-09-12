@@ -147,6 +147,43 @@ async function removerCartao(req, res) {
     }
 }
 
+// Busca um cliente pelo id — usado para preencher a tela de Editar Cliente (admin)
+async function buscarClientePorId(req, res) {
+    try {
+        const cliente = await clienteModel.buscarClientePorId(req.params.id);
+
+        if (!cliente) {
+            return res.status(404).json({ erro: 'Cliente não encontrado' });
+        }
+
+        res.json(cliente);
+    } catch (erro) {
+        console.error(erro);
+        res.status(500).json({ erro: 'Erro ao buscar cliente' });
+    }
+}
+
+// Atualiza nome, email e telefone do cliente — usado pela tela de Editar Cliente (admin)
+async function atualizarCliente(req, res) {
+    try {
+        const { nome, email, telefone } = req.body;
+
+        if (!nome || !email || !telefone) {
+            return res.status(400).json({ erro: 'Nome, email e telefone são obrigatórios' });
+        }
+
+        await clienteModel.atualizarCliente(req.params.id, { nome, email, telefone });
+        res.json({ sucesso: true });
+    } catch (erro) {
+        if (erro.code === 'ER_DUP_ENTRY') {
+            return res.status(409).json({ erro: 'Este email já está cadastrado para outro cliente' });
+        }
+
+        console.error(erro);
+        res.status(500).json({ erro: 'Erro ao atualizar cliente' });
+    }
+}
+
 async function listarClientes(req, res) {
     try {
         const clientes = await clienteModel.listarClientes();
@@ -166,5 +203,7 @@ module.exports = {
     removerEndereco,
     adicionarCartao,
     removerCartao,
-    listarClientes
+    listarClientes,
+    buscarClientePorId,
+    atualizarCliente
 };
