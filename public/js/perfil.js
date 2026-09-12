@@ -1,24 +1,24 @@
+// ---- CONFIGURAÇÃO DE TESTE ----
+// Enquanto não existe login/sessão, troque esse ID pelo de qualquer cliente
+// cadastrado no banco (confira rodando "SELECT id, nome FROM clientes;" no Workbench).
+const ID_TESTE = 6;
+
 let perfilAtual = null;
-let codigoCliente = null;
+let idCliente = null;
 
 document.addEventListener('DOMContentLoaded', function () {
-    // Lê o "?codigo=..." da URL atual
     const parametros = new URLSearchParams(window.location.search);
-    codigoCliente = parametros.get('codigo');
 
-    if (!codigoCliente) {
-        alert('Nenhum cliente selecionado. Volte à listagem e escolha um cliente.');
-        return;
-    }
+    idCliente = parametros.get('id') || ID_TESTE;
 
     carregarPerfil();
 });
 
 async function carregarPerfil() {
-    const resposta = await fetch('/api/perfil/' + codigoCliente);
+    const resposta = await fetch('/api/perfil/' + idCliente);
 
     if (!resposta.ok) {
-        alert('Cliente não encontrado.');
+        alert('Cliente não encontrado para o ID: ' + idCliente);
         return;
     }
 
@@ -49,7 +49,7 @@ async function salvarDadosPessoais() {
         email: document.getElementById('campo-email').value
     };
 
-    const resposta = await fetch('/api/perfil/' + codigoCliente, {
+    const resposta = await fetch('/api/perfil/' + idCliente, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(dados)
@@ -65,7 +65,7 @@ async function salvarSenha() {
         confirmarSenha: document.getElementById('confirmar-senha').value
     };
 
-    const resposta = await fetch('/api/perfil/' + codigoCliente + '/senha', {
+    const resposta = await fetch('/api/perfil/' + idCliente + '/senha', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(dados)
@@ -96,7 +96,7 @@ async function salvarEndereco() {
         observacoes: document.getElementById('novo-observacoes').value
     };
 
-    await fetch('/api/perfil/' + codigoCliente + '/endereco', {
+    await fetch('/api/perfil/' + idCliente + '/endereco', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(dados)
@@ -108,7 +108,7 @@ async function salvarEndereco() {
 
 async function removerEndereco(id) {
     if (!confirm('Deseja realmente remover este endereço?')) return;
-    await fetch('/api/perfil/' + codigoCliente + '/endereco/' + id, { method: 'DELETE' });
+    await fetch('/api/perfil/' + idCliente + '/endereco/' + id, { method: 'DELETE' });
     carregarPerfil();
 }
 
@@ -122,7 +122,7 @@ async function salvarCartao() {
         preferencial: document.getElementById('novo-cartao-preferencial').checked
     };
 
-    await fetch('/api/perfil/' + codigoCliente + '/cartao', {
+    await fetch('/api/perfil/' + idCliente + '/cartao', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(dados)
@@ -134,7 +134,7 @@ async function salvarCartao() {
 
 async function removerCartao(id) {
     if (!confirm('Deseja realmente remover este cartão?')) return;
-    await fetch('/api/perfil/' + codigoCliente + '/cartao/' + id, { method: 'DELETE' });
+    await fetch('/api/perfil/' + idCliente + '/cartao/' + id, { method: 'DELETE' });
     carregarPerfil();
 }
 

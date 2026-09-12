@@ -146,9 +146,9 @@ async function removerCartao(cartaoId, clienteId) {
 async function listarClientes() {
     const [linhas] = await db.query(`
         SELECT c.id, c.nome, c.email, c.telefone,
-               ec.cidade, ec.estado
+               ee.cidade, ee.estado
         FROM clientes c
-        LEFT JOIN enderecos_entrega ec ON ec.cliente_id = c.id
+        LEFT JOIN enderecos_entrega ee ON ee.cliente_id = c.id
         ORDER BY c.nome
     `);
     return linhas;
@@ -164,9 +164,9 @@ async function buscarIdPorCodigo(codigo) {
 async function listarClientes() {
     const [linhas] = await db.query(`
         SELECT c.id, c.codigo, c.nome, c.email, c.telefone,
-               ec.cidade, ec.estado
+               ee.cidade, ee.estado
         FROM clientes c
-        LEFT JOIN endereco_cobranca ec ON ec.cliente_id = c.id
+        LEFT JOIN enderecos_entrega ee ON ee.cliente_id = c.id
         ORDER BY c.nome
     `);
     return linhas;
