@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Editar Cliente - TwingoHub Admin</title>
+
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/dashboard.css" />
+    <link rel="stylesheet" href="/css/clientes.css" />
+    <link rel="stylesheet" href="/css/clienteForm.css" />
+  </head>
+  <body class="admin-body">
+    <aside class="sidebar">
+      <div class="sidebar-topo">
+        <h2 class="sidebar-logo">TwingoHub</h2>
+        <span class="sidebar-subtitulo">Painel Administrador</span>
+      </div>
+
+      <nav class="sidebar-menu">
+        <a href="/admin/dashboard" class="sidebar-item">
+          <span class="sidebar-icone"></span> Dashboard
+        </a>
+        <a href="/admin/clientes" class="sidebar-item">
+          <span class="sidebar-icone"></span> Clientes
+        </a>
+        <a href="/admin/produtos" class="sidebar-item">
+          <span class="sidebar-icone"></span> Produtos
+        </a>
+        <a href="/admin/pedidos" class="sidebar-item">
+          <span class="sidebar-icone"></span> Pedidos
+        </a>
+        <a href="/admin/trocas" class="sidebar-item">
+          <span class="sidebar-icone"></span> Trocas
+        </a>
+        <a href="/admin/cupons" class="sidebar-item">
+          <span class="sidebar-icone"></span> Cupons
+        </a>
+      </nav>
+
+      <a href="/loginAdm" class="sidebar-sair">Sair</a>
+    </aside>
+
+    <main class="conteudo-admin">
+      <header class="conteudo-header">
+        <h1>Editar Cliente</h1>
+        <p>Atualize os dados cadastrais do cliente</p>
+      </header>
+
+      <div class="form-container">
+        <form id="form-editar-cliente">
+          <div class="form-secao">
+            <h3>Identificação</h3>
+            <div class="form-grid">
+              <div class="campo">
+                <label for="codigo-cliente">Código do cliente</label>
+                <input type="text" id="codigo-cliente" readonly />
+              </div>
+              <div class="campo">
+                <label for="cidade">Cidade</label>
+                <input type="text" id="cidade" readonly />
+              </div>
+            </div>
+          </div>
+
+          <div class="form-secao">
+            <h3>Dados de contato</h3>
+            <div class="form-grid">
+              <div class="campo campo-largo">
+                <label for="nome">Nome completo</label>
+                <input type="text" id="nome" placeholder="Ex: Maria Oliveira" required />
+              </div>
+
+              <div class="campo">
+                <label for="email">Email</label>
+                <input type="email" id="email" placeholder="cliente@email.com" required />
+              </div>
+
+              <div class="campo">
+                <label for="telefone">Telefone</label>
+                <input type="text" id="telefone" placeholder="(00) 00000-0000" required />
+              </div>
+            </div>
+          </div>
+
+          <p id="mensagem-erro" class="mensagem-erro" style="display: none"></p>
+
+          <div class="form-botoes">
+            <a href="/admin/clientes" class="btn-cancelar-link">Cancelar</a>
+            <button type="submit" class="btn-salvar-link">Salvar alterações</button>
+          </div>
+        </form>
+      </div>
+    </main>
+
+    <script src="/js/clienteEditar.js"></script>
+  </body>
+</html>

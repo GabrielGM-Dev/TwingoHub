@@ -14,6 +14,10 @@ router.get('/admin/clientes', (req, res) => {
     res.sendFile(path.join(__dirname, '..', 'view', 'clientes.html'));
 });
 
+router.get('/admin/clientes/editar', (req, res) => {
+    res.sendFile(path.join(__dirname, '..', 'view', 'clienteEditar.html'));
+});
+
 router.get('/admin/produtos', (req, res) => {
     res.sendFile(path.join(__dirname, '..', 'view', 'produtos.html'));
 });
