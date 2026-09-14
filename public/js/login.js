@@ -17,7 +17,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (email === usuarioMock.email && senha === usuarioMock.senha) {
             mensagemErro.textContent = "";
-            window.location.href = "/view/home";
+            window.location.href = "/home";
         } else {
             mensagemErro.textContent = "Email ou senha incorretos.";
         }
