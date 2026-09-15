@@ -64,4 +64,8 @@ router.delete(
   clienteController.removerCartao,
 );
 
+// inativar
+router.patch('/api/clientes/:id/inativar', clienteController.inativarCliente);
+router.patch('/api/clientes/:id/reativar', clienteController.reativarCliente);
+
 module.exports = router;
