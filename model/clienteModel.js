@@ -233,7 +233,7 @@ async function removerCartao(cartaoId, clienteId) {
 // (usa o endereço de cobrança, que é obrigatório e único por cliente - RN0021)
 async function listarClientes() {
   const [linhas] = await db.query(`
-        SELECT c.id, c.codigo, c.nome, c.email, c.telefone,
+        SELECT c.id, c.codigo, c.nome, c.email, c.telefone, c.ativo,
                ee.cidade, ee.estado
         FROM clientes c
         LEFT JOIN enderecos_entrega ee
@@ -252,7 +252,7 @@ async function listarClientes() {
 async function buscarClientePorId(clienteId) {
   const [linhas] = await db.query(
     `
-        SELECT c.id, c.codigo, c.nome, c.email, c.telefone,
+        SELECT c.id, c.codigo, c.nome, c.email, c.telefone, c.ativo,
                ee.cidade, ee.estado
         FROM clientes c
         LEFT JOIN enderecos_entrega ee
@@ -286,6 +286,16 @@ async function buscarIdPorCodigo(codigo) {
   return linhas.length > 0 ? linhas[0].id : null;
 }
 
+// Inativa um cliente (RF0023) — ele deixa de poder acessar o sistema, mas o cadastro é preservado
+async function inativarCliente(clienteId) {
+    await db.query("UPDATE clientes SET ativo = FALSE WHERE id = ?", [clienteId]);
+}
+
+// Reativa um cliente que estava inativo
+async function reativarCliente(clienteId) {
+    await db.query("UPDATE clientes SET ativo = TRUE WHERE id = ?", [clienteId]);
+}
+
 module.exports = {
   criarClienteCompleto,
   buscarPerfilCompleto,
@@ -299,4 +309,6 @@ module.exports = {
   listarClientes,
   buscarClientePorId,
   atualizarCliente,
+  inativarCliente,
+  reativarCliente
 };

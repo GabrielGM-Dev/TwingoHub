@@ -47,59 +47,65 @@ function filtrarClientes() {
 }
 
 // Busca os clientes reais na API e desenha a tabela
+document.addEventListener('DOMContentLoaded', carregarClientes);
+
 async function carregarClientes() {
-  try {
-    const resposta = await fetch("/api/clientes");
-
-    if (!resposta.ok) {
-      throw new Error("Falha ao buscar clientes: " + resposta.status);
-    }
-
+    const resposta = await fetch('/api/clientes');
     const clientes = await resposta.json();
     renderizarTabela(clientes);
-  } catch (erro) {
-    console.error("Erro ao carregar clientes:", erro);
-  }
 }
 
 function renderizarTabela(clientes) {
-  const corpo = document.getElementById("corpo-tabela");
-  corpo.innerHTML = "";
+    const corpoTabela = document.getElementById('corpo-tabela');
+    const semResultados = document.getElementById('sem-resultados');
 
-  clientes.forEach(function (cliente) {
-    const linha = document.createElement("tr");
-    // TODO: quando existir a coluna "ativo" no banco, usar o valor real aqui
-    linha.dataset.status = "ativo";
+    corpoTabela.innerHTML = '';
 
-    linha.innerHTML = `
+    if (clientes.length === 0) {
+        semResultados.style.display = 'block';
+        return;
+    }
+    semResultados.style.display = 'none';
+
+    clientes.forEach(function (cliente) {
+        const linha = document.createElement('tr');
+
+        const statusBadge = cliente.ativo
+            ? '<span class="status-badge status-entregue">Ativo</span>'
+            : '<span class="status-badge status-cancelado">Inativo</span>';
+
+        const botaoAcao = cliente.ativo
+            ? `<button class="btn-icone" onclick="inativarCliente(${cliente.id})">inativar</button>`
+            : `<button class="btn-icone" onclick="reativarCliente(${cliente.id})">reativar</button>`;
+
+        linha.innerHTML = `
             <td>${cliente.nome}</td>
             <td>${cliente.email}</td>
-            <td>${cliente.telefone}</td>
-            <td>${cliente.cidade ? cliente.cidade + " - " + cliente.estado : "-"}</td>
+            <td>${cliente.telefone || '—'}</td>
+            <td>${cliente.cidade ? cliente.cidade + '/' + cliente.estado : '—'}</td>
+            <td>${statusBadge}</td>
             <td class="acoes">
                 <a href="/admin/clientes/editar?id=${cliente.id}" class="btn-icone">editar</a>
-                <button class="btn-icone" onclick="inativarCliente(this)">Inativar</button>
+                ${botaoAcao}
             </td>
         `;
-    corpo.appendChild(linha);
-  });
 
-  filtrarClientes();
+        corpoTabela.appendChild(linha);
+    });
 }
 
-document.addEventListener("DOMContentLoaded", function () {
-  carregarClientes();
+async function inativarCliente(id) {
+    const confirmar = confirm('Deseja realmente inativar este cliente? Ele não poderá mais acessar o sistema.');
+    if (!confirmar) return;
 
-  const campoBusca = document.getElementById("busca-cliente");
-  const campoStatus = document.getElementById("filtro-status");
+    await fetch('/api/clientes/' + id + '/inativar', { method: 'PATCH' });
+    carregarClientes();
+}
 
-  if (campoBusca) campoBusca.addEventListener("input", filtrarClientes);
-  if (campoStatus) campoStatus.addEventListener("change", filtrarClientes);
-});
+async function reativarCliente(id) {
+    const confirmar = confirm('Deseja reativar este cliente?');
+    if (!confirmar) return;
 
-function normalizarTexto(texto) {
-  return texto
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "");
+    await fetch('/api/clientes/' + id + '/reativar', { method: 'PATCH' });
+    carregarClientes();
 }

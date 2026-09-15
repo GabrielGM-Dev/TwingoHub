@@ -194,6 +194,26 @@ async function listarClientes(req, res) {
     }
 }
 
+async function inativarCliente(req, res) {
+    try {
+        await clienteModel.inativarCliente(req.params.id);
+        res.json({ sucesso: true });
+    } catch (erro) {
+        console.error(erro);
+        res.status(500).json({ erro: 'Erro ao inativar cliente' });
+    }
+}
+
+async function reativarCliente(req, res) {
+    try {
+        await clienteModel.reativarCliente(req.params.id);
+        res.json({ sucesso: true });
+    } catch (erro) {
+        console.error(erro);
+        res.status(500).json({ erro: 'Erro ao reativar cliente' });
+    }
+}
+
 module.exports = {
     criarCliente,
     getPerfil,
@@ -205,5 +225,7 @@ module.exports = {
     removerCartao,
     listarClientes,
     buscarClientePorId,
-    atualizarCliente
+    atualizarCliente,
+    inativarCliente,
+    reativarCliente
 };
