@@ -3,19 +3,16 @@ document.addEventListener('DOMContentLoaded', function () {
     form.addEventListener('submit', enviarCadastro);
 });
 
-// Clona o bloco de endereço de entrega já existente na tela, limpa os valores, e adiciona no final
 function adicionarEndereco() {
     const blocoOriginal = document.querySelector('[data-bloco="endereco"]');
     const clone = blocoOriginal.cloneNode(true);
 
-    // Limpa todos os inputs/selects/textarea do clone, pra não repetir os valores do primeiro
     clone.querySelectorAll('input[type="text"], textarea').forEach(campo => campo.value = '');
-    clone.querySelector('.ent-pais').value = 'Brasil'; // exceção: país já vem preenchido
+    clone.querySelector('.ent-pais').value = 'Brasil';
 
     document.getElementById('lista-enderecos').appendChild(clone);
 }
 
-// Remove um bloco de endereço, mas nunca deixa remover o último (RN0022 exige pelo menos 1)
 function removerEndereco(botao) {
     const bloco = botao.closest('[data-bloco="endereco"]');
     const totalBlocos = document.querySelectorAll('[data-bloco="endereco"]').length;
@@ -28,7 +25,6 @@ function removerEndereco(botao) {
     bloco.remove();
 }
 
-// Cartões são opcionais, então o bloco é montado via JavaScript (não existe um fixo no HTML)
 function adicionarCartao() {
     const container = document.getElementById('lista-cartoes');
 
@@ -83,11 +79,12 @@ async function enviarCadastro(evento) {
 
     const erroEl = document.getElementById('erro-senha');
     erroEl.textContent = '';
+    erroEl.classList.remove('mensagem-sucesso');
+    erroEl.classList.add('mensagem-erro');
 
     const senha = document.getElementById('senha').value;
     const confirmarSenha = document.getElementById('confirmar-senha').value;
 
-    // Validação no front-end primeiro, pra feedback rápido (o back-end valida de novo por segurança)
     if (senha !== confirmarSenha) {
         erroEl.textContent = 'As senhas não coincidem.';
         return;
@@ -135,35 +132,46 @@ async function enviarCadastro(evento) {
     const resultado = await resposta.json();
 
     if (resposta.ok) {
-        alert('Cadastro realizado com sucesso! Seu código de cliente é ' + resultado.codigo);
-        window.location.href = '/login';
+        erroEl.classList.remove('mensagem-erro');
+        erroEl.classList.add('mensagem-sucesso');
+        erroEl.innerHTML = `Cliente cadastrado com sucesso! <a href="/login">Ir para o login</a>`;
+
+        document.querySelector('.btn-salvar-link').disabled = true;
     } else {
         erroEl.textContent = resultado.erro;
     }
 }
 
-// Percorre todos os blocos de endereço de entrega na tela e monta um array de objetos
 function coletarEnderecos() {
     const blocos = document.querySelectorAll('[data-bloco="endereco"]');
 
-    return Array.from(blocos).map(function (bloco) {
-        return {
-            apelido: bloco.querySelector('.ent-apelido').value,
-            tipoResidencia: bloco.querySelector('.ent-tipo-residencia').value,
-            tipoLogradouro: bloco.querySelector('.ent-tipo-logradouro').value,
-            logradouro: bloco.querySelector('.ent-logradouro').value,
-            numero: bloco.querySelector('.ent-numero').value,
-            bairro: bloco.querySelector('.ent-bairro').value,
-            cep: bloco.querySelector('.ent-cep').value,
-            cidade: bloco.querySelector('.ent-cidade').value,
-            estado: bloco.querySelector('.ent-estado').value,
-            pais: bloco.querySelector('.ent-pais').value,
-            observacoes: bloco.querySelector('.ent-observacoes').value
-        };
-    });
+    return Array.from(blocos)
+        .map(function (bloco) {
+            return {
+                apelido: bloco.querySelector('.ent-apelido').value,
+                tipoResidencia: bloco.querySelector('.ent-tipo-residencia').value,
+                tipoLogradouro: bloco.querySelector('.ent-tipo-logradouro').value,
+                logradouro: bloco.querySelector('.ent-logradouro').value,
+                numero: bloco.querySelector('.ent-numero').value,
+                bairro: bloco.querySelector('.ent-bairro').value,
+                cep: bloco.querySelector('.ent-cep').value,
+                cidade: bloco.querySelector('.ent-cidade').value,
+                estado: bloco.querySelector('.ent-estado').value,
+                pais: bloco.querySelector('.ent-pais').value,
+                observacoes: bloco.querySelector('.ent-observacoes').value
+            };
+        })
+        
+        .filter(function (endereco) {
+            const camposTexto = [
+                endereco.apelido, endereco.logradouro, endereco.numero,
+                endereco.bairro, endereco.cep, endereco.cidade, endereco.estado
+            ];
+            return camposTexto.some(valor => valor.trim() !== '');
+        });
 }
 
-// Mesma lógica, mas para os cartões (que podem não existir nenhum)
+
 function coletarCartoes() {
     const blocos = document.querySelectorAll('[data-bloco="cartao"]');
 
