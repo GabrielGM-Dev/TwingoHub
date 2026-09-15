@@ -8,15 +8,6 @@ function fecharModal() {
   document.getElementById("modal-overlay").classList.remove("aberto");
 }
 
-function inativarCliente(botao) {
-  const confirmar = confirm("Deseja realmente inativar este cliente?");
-  if (confirmar) {
-    const linha = botao.closest("tr");
-    linha.classList.add("cliente-inativo");
-    linha.dataset.status = "inativo";
-  }
-}
-
 // RF0024 - Consulta de clientes com filtro.
 function filtrarClientes() {
   const campoBusca = document.getElementById("busca-cliente");
@@ -47,7 +38,15 @@ function filtrarClientes() {
 }
 
 // Busca os clientes reais na API e desenha a tabela
-document.addEventListener('DOMContentLoaded', carregarClientes);
+document.addEventListener('DOMContentLoaded', function () {
+    carregarClientes();
+
+    const campoBusca = document.getElementById('busca-cliente');
+    const campoStatus = document.getElementById('filtro-status');
+
+    if (campoBusca) campoBusca.addEventListener('input', filtrarClientes);
+    if (campoStatus) campoStatus.addEventListener('change', filtrarClientes);
+});
 
 async function carregarClientes() {
     const resposta = await fetch('/api/clientes');
@@ -69,6 +68,7 @@ function renderizarTabela(clientes) {
 
     clientes.forEach(function (cliente) {
         const linha = document.createElement('tr');
+        linha.dataset.status = cliente.ativo ? 'ativo' : 'inativo';
 
         const statusBadge = cliente.ativo
             ? '<span class="status-badge status-entregue">Ativo</span>'
@@ -92,6 +92,8 @@ function renderizarTabela(clientes) {
 
         corpoTabela.appendChild(linha);
     });
+
+    filtrarClientes();
 }
 
 async function inativarCliente(id) {
@@ -108,4 +110,11 @@ async function reativarCliente(id) {
 
     await fetch('/api/clientes/' + id + '/reativar', { method: 'PATCH' });
     carregarClientes();
+}
+
+function normalizarTexto(texto) {
+    return texto
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
 }
