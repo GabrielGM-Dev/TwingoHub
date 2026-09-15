@@ -1,6 +1,23 @@
 const bcrypt = require('bcrypt');
 const clienteModel = require('../model/clienteModel.js');
 
+// Verifica se todos os campos obrigatórios de um endereço foram preenchidos (RN0023)
+function validarEndereco(endereco, tipoEndereco) {
+    const camposObrigatorios = [
+        'tipoResidencia', 'tipoLogradouro', 'logradouro',
+        'numero', 'bairro', 'cep', 'cidade', 'estado', 'pais'
+    ];
+
+    for (const campo of camposObrigatorios) {
+        const valor = endereco[campo];
+        if (!valor || valor.toString().trim() === '') {
+            return `O campo "${campo}" do endereço de ${tipoEndereco} é obrigatório`;
+        }
+    }
+
+    return null;
+}
+
 async function criarCliente(req, res) {
     try {
         const { nome, genero, dataNascimento, cpf, telefone, email, senha, cobranca, entregas, cartoes } = req.body;
@@ -17,8 +34,25 @@ async function criarCliente(req, res) {
         if (!cobranca) {
             return res.status(400).json({ erro: 'O endereço de cobrança é obrigatório' });
         }
+
+        const erroCobranca = validarEndereco(cobranca, 'cobrança');
+        if (erroCobranca) {
+            return res.status(400).json({ erro: erroCobranca });
+        }
+
         if (!entregas || entregas.length === 0) {
             return res.status(400).json({ erro: 'É necessário cadastrar ao menos um endereço de entrega' });
+        }
+
+        for (const endereco of entregas) {
+            if (!endereco.apelido || endereco.apelido.trim() === '') {
+                return res.status(400).json({ erro: 'Todo endereço de entrega precisa de um apelido (RF0026)' });
+            }
+
+            const erroEntrega = validarEndereco(endereco, 'entrega');
+            if (erroEntrega) {
+                return res.status(400).json({ erro: erroEntrega });
+            }
         }
 
         const senhaHash = await bcrypt.hash(senha, 10);
@@ -28,7 +62,7 @@ async function criarCliente(req, res) {
             senha: senhaHash
         });
 
-        res.status(201).json({ mensagem: "Cliente cadastrado", id: resultado.clienteId, codigo: resultado.codigo });
+        res.status(201).json({ mensagem: "Cliente cadastrado" });
 
     } catch (erro) {
         if (erro.code === 'ER_DUP_ENTRY') {
@@ -147,7 +181,6 @@ async function removerCartao(req, res) {
     }
 }
 
-// Busca um cliente pelo id — usado para preencher a tela de Editar Cliente (admin)
 async function buscarClientePorId(req, res) {
     try {
         const cliente = await clienteModel.buscarClientePorId(req.params.id);
@@ -163,7 +196,6 @@ async function buscarClientePorId(req, res) {
     }
 }
 
-// Atualiza nome, email e telefone do cliente — usado pela tela de Editar Cliente (admin)
 async function atualizarCliente(req, res) {
     try {
         const { nome, email, telefone } = req.body;

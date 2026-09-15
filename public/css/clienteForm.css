@@ -194,3 +194,9 @@
 .btn-adicionar-bloco:hover {
     background-color: var(--cor-secundaria);
 }
+
+.mensagem-sucesso {
+    color: var(--cor-principal);
+    font-weight: 600;
+    margin-top: 12px;
+}
