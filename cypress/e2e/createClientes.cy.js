@@ -1,125 +1,92 @@
-describe('Cadastro de Cliente', () => {
+describe("Cadastro de Cliente", () => {
+  it("deve cadastrar um cliente com sucesso", () => {
+    cy.visit("http://localhost:3500/cadastro");
 
-    it('deve cadastrar um cliente com sucesso', () => {
+    // =========================
+    // DADOS PESSOAIS
+    // =========================
 
-        cy.visit('http://localhost:3500/cadastro');
+    cy.get("#nome").type("Cliente Teste Cypress");
 
+    cy.get("#genero").select("masculino");
 
-        // =========================
-        // DADOS PESSOAIS
-        // =========================
+    cy.get("#nascimento").type("2000-05-15");
 
-        cy.get('#nome')
-            .type('Cliente Teste Cypress');
+    cy.get("#cpf").type("52998224725");
 
-        cy.get('#genero')
-            .select('masculino');
+    cy.get("#tipo-telefone").select("celular");
 
-        cy.get('#nascimento')
-            .type('2000-05-15');
+    cy.get("#ddd-telefone").type("11");
 
-        cy.get('#cpf')
-            .type('52998224725');
+    cy.get("#numero-telefone").type("999999999");
 
-        cy.get('#tipo-telefone')
-            .select('celular');
+    cy.get("#email").type("cliente.cypress@example.com");
 
-        cy.get('#ddd-telefone')
-            .type('11');
+    cy.get("#senha").type("Teste@123");
 
-        cy.get('#numero-telefone')
-            .type('999999999');
+    cy.get("#confirmar-senha").type("Teste@123");
 
-        cy.get('#email')
-            .type('cliente.cypress@example.com');
+    // =========================
+    // ENDEREÇO DE COBRANÇA
+    // =========================
 
-        cy.get('#senha')
-            .type('Teste@123');
+    cy.get("#cob-tipo-residencia").select("casa");
 
-        cy.get('#confirmar-senha')
-            .type('Teste@123');
+    cy.get("#cob-tipo-logradouro").select("rua");
 
+    cy.get("#cob-logradouro").type("Rua Teste Cypress");
 
-        // =========================
-        // ENDEREÇO DE COBRANÇA
-        // =========================
+    cy.get("#cob-numero").type("123");
 
-        cy.get('#cob-tipo-residencia')
-            .select('casa');
+    cy.get("#cob-bairro").type("Centro");
 
-        cy.get('#cob-tipo-logradouro')
-            .select('rua');
+    cy.get("#cob-cep").type("08700000");
 
-        cy.get('#cob-logradouro')
-            .type('Rua Teste Cypress');
+    cy.get("#cob-cidade").type("Mogi das Cruzes");
 
-        cy.get('#cob-numero')
-            .type('123');
+    cy.get("#cob-estado").type("SP");
 
-        cy.get('#cob-bairro')
-            .type('Centro');
+    // Brasil já vem preenchido
 
-        cy.get('#cob-cep')
-            .type('08700000');
+    // =========================
+    // ENDEREÇO DE ENTREGA
+    // =========================
 
-        cy.get('#cob-cidade')
-            .type('Mogi das Cruzes');
+    cy.get(".ent-apelido").type("Casa");
 
-        cy.get('#cob-estado')
-            .type('SP');
+    cy.get(".ent-tipo-residencia").select("casa");
 
-        // Brasil já vem preenchido
+    cy.get(".ent-tipo-logradouro").select("rua");
 
+    cy.get(".ent-logradouro").type("Rua Entrega Cypress");
 
-        // =========================
-        // ENDEREÇO DE ENTREGA
-        // =========================
+    cy.get(".ent-numero").type("456");
 
-        cy.get('.ent-apelido')
-            .type('Casa');
+    cy.get(".ent-bairro").type("Centro");
 
-        cy.get('.ent-tipo-residencia')
-            .select('casa');
+    cy.get(".ent-cep").type("08700000");
 
-        cy.get('.ent-tipo-logradouro')
-            .select('rua');
+    cy.get(".ent-cidade").type("Mogi das Cruzes");
 
-        cy.get('.ent-logradouro')
-            .type('Rua Entrega Cypress');
+    cy.get(".ent-estado").type("SP");
 
-        cy.get('.ent-numero')
-            .type('456');
+    // Brasil já vem preenchido
 
-        cy.get('.ent-bairro')
-            .type('Centro');
+    // =========================
+    // CADASTRAR
+    // =========================
 
-        cy.get('.ent-cep')
-            .type('08700000');
+    cy.intercept("POST", "**/api/clientes").as("criarCliente");
 
-        cy.get('.ent-cidade')
-            .type('Mogi das Cruzes');
+    cy.get(".btn-salvar-link").click();
 
-        cy.get('.ent-estado')
-            .type('SP');
-
-        // Brasil já vem preenchido
-
-
-        // =========================
-        // CADASTRAR
-        // =========================
-
-        cy.intercept('POST', '**/api/clientes').as('criarCliente');
-
-        cy.get('.btn-salvar-link').click();
-
-        cy.wait('@criarCliente').then((interception) => {
-            expect(interception.response.statusCode).to.equal(201);
-            expect(interception.response.body.mensagem).to.equal('Cliente cadastrado');
-        });
-
-        cy.url().should('include', '/login');
-
+    cy.wait("@criarCliente").then((interception) => {
+      expect(interception.response.statusCode).to.equal(201);
+      expect(interception.response.body.mensagem).to.equal(
+        "Cliente cadastrado",
+      );
     });
 
+    cy.url().should("include", "/login");
+  });
 });
