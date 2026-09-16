@@ -40,7 +40,47 @@ async function carregarPerfil() {
   renderizarCartoes(perfilAtual.cartoes);
 }
 
-// ---- as funções renderizarEnderecos e renderizarCartoes continuam iguais ----
+function renderizarEnderecos(enderecos) {
+    const container = document.getElementById('lista-enderecos');
+    container.innerHTML = '';
+
+    enderecos.forEach(function (endereco) {
+        const item = document.createElement('div');
+        item.className = 'item-endereco-cartao';
+        item.innerHTML = `
+            <div>
+                <span class="item-apelido">${endereco.apelido}</span>
+                <span class="item-detalhe">${endereco.tipo_logradouro} ${endereco.logradouro}, ${endereco.numero} — ${endereco.bairro}, ${endereco.cidade}/${endereco.estado}, ${endereco.cep}</span>
+            </div>
+            <button type="button" class="btn-remover-item" onclick="removerEndereco(${endereco.id})" title="Remover">
+                <i class="fa-solid fa-trash"></i>
+            </button>
+        `;
+        container.appendChild(item);
+    });
+}
+
+function renderizarCartoes(cartoes) {
+    const container = document.getElementById('lista-cartoes');
+    container.innerHTML = '';
+
+    cartoes.forEach(function (cartao) {
+        const tagPreferencial = cartao.preferencial ? '<span class="tag-preferencial">Preferencial</span>' : '';
+
+        const item = document.createElement('div');
+        item.className = 'item-endereco-cartao';
+        item.innerHTML = `
+            <div>
+                <span class="item-apelido">${cartao.bandeira} •••• ${cartao.numero_final4} ${tagPreferencial}</span>
+                <span class="item-detalhe">${cartao.nome_impresso} — Válido até ${cartao.validade_mes}/${cartao.validade_ano}</span>
+            </div>
+            <button type="button" class="btn-remover-item" onclick="removerCartao(${cartao.id})" title="Remover">
+                <i class="fa-solid fa-trash"></i>
+            </button>
+        `;
+        container.appendChild(item);
+    });
+}
 
 async function salvarDadosPessoais() {
   const dados = {
