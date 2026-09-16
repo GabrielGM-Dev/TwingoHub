@@ -75,8 +75,8 @@ function renderizarTabela(clientes) {
             : '<span class="status-badge status-cancelado">Inativo</span>';
 
         const botaoAcao = cliente.ativo
-            ? `<button class="btn-icone" onclick="inativarCliente(${cliente.id})">inativar</button>`
-            : `<button class="btn-icone" onclick="reativarCliente(${cliente.id})">reativar</button>`;
+            ? `<button class="btn-icone" onclick="abrirConfirmacao(${cliente.id}, 'inativar')">inativar</button>`
+            : `<button class="btn-icone" onclick="abrirConfirmacao(${cliente.id}, 'reativar')">reativar</button>`;
 
         linha.innerHTML = `
             <td>${cliente.nome}</td>
@@ -96,19 +96,35 @@ function renderizarTabela(clientes) {
     filtrarClientes();
 }
 
-async function inativarCliente(id) {
-    const confirmar = confirm('Deseja realmente inativar este cliente? Ele não poderá mais acessar o sistema.');
-    if (!confirmar) return;
+// Guarda a ação (inativar/reativar) esperando confirmação no modal
+let acaoPendente = null;
 
-    await fetch('/api/clientes/' + id + '/inativar', { method: 'PATCH' });
-    carregarClientes();
+function abrirConfirmacao(id, tipo) {
+    acaoPendente = { id, tipo };
+
+    const mensagens = {
+        inativar: 'Deseja realmente inativar este cliente? Ele não poderá mais acessar o sistema.',
+        reativar: 'Deseja reativar este cliente?',
+    };
+
+    document.getElementById('modal-confirmar-titulo').textContent =
+        tipo === 'inativar' ? 'Inativar cliente' : 'Reativar cliente';
+    document.getElementById('modal-confirmar-mensagem').textContent = mensagens[tipo];
+    document.getElementById('modal-confirmar').classList.add('aberto');
 }
 
-async function reativarCliente(id) {
-    const confirmar = confirm('Deseja reativar este cliente?');
-    if (!confirmar) return;
+function fecharConfirmacao() {
+    acaoPendente = null;
+    document.getElementById('modal-confirmar').classList.remove('aberto');
+}
 
-    await fetch('/api/clientes/' + id + '/reativar', { method: 'PATCH' });
+async function confirmarAcaoPendente() {
+    if (!acaoPendente) return;
+
+    const { id, tipo } = acaoPendente;
+    fecharConfirmacao();
+
+    await fetch('/api/clientes/' + id + '/' + tipo, { method: 'PATCH' });
     carregarClientes();
 }
 

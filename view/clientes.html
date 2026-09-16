@@ -139,6 +139,22 @@
       </div>
     </div>
 
+    <div class="modal-overlay" id="modal-confirmar">
+      <div class="modal-caixa">
+        <h2 id="modal-confirmar-titulo">Confirmar ação</h2>
+        <p id="modal-confirmar-mensagem"></p>
+
+        <div class="modal-botoes">
+          <button type="button" class="btn-cancelar" onclick="fecharConfirmacao()">
+            Cancelar
+          </button>
+          <button type="button" class="btn-salvar" id="modal-confirmar-botao" onclick="confirmarAcaoPendente()">
+            Confirmar
+          </button>
+        </div>
+      </div>
+    </div>
+
     <script src="/js/clientes.js"></script>
   </body>
 </html>
