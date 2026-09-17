@@ -1,75 +1,55 @@
 describe("CRUD de Clientes - Consultar", () => {
-  it("CT10 - RF0024 - Deve consultar e listar clientes cadastrados", () => {
-    const timestamp = Date.now();
+  it("CT10 - RF0024 - Deve consultar e listar clientes cadastrados no admin", () => {
+    cy.criarClienteViaApi().then((cliente) => {
+      // ============================
+      // CONSULTA A LISTA (ADMIN)
+      // ============================
+      // A listagem de admin mostra: nome, email, telefone, cidade/estado e status.
 
-    const cliente = {
-      nome: `Cliente Consulta ${timestamp}`,
-      cpf: `${timestamp}`.slice(-11),
-      email: `consulta${timestamp}@email.com`,
-      senha: "Teste@123",
-    };
+      cy.visit("/admin/clientes");
 
-    // ============================
-    // CADASTRA CLIENTE PARA TESTE
-    // ============================
+      cy.contains("#corpo-tabela tr", cliente.nome, {
+        timeout: 10000,
+      }).should("be.visible");
 
-    cy.visit("/cadastro");
+      cy.contains("#corpo-tabela tr", cliente.nome)
+        .should("contain", cliente.email)
+        .and("contain", cliente.telefone)
+        .and(
+          "contain",
+          `${cliente.entregas[0].cidade}/${cliente.entregas[0].estado}`,
+        )
+        .and("contain", "Ativo");
+    });
+  });
 
-    cy.get("#nome").type(cliente.nome);
-    cy.get("#genero").select("Masculino");
-    cy.get("#nascimento").type("2000-01-01");
-    cy.get("#cpf").type(cliente.cpf);
+  it("CT14 - RF0024 - Deve exibir os dados do cliente no Perfil", () => {
+    cy.criarClienteViaApi().then((cliente) => {
+      // ============================
+      // CONSULTA OS DADOS (PERFIL)
+      // ============================
+      // O Perfil mostra os dados completos do próprio cliente: código,
+      // nome, gênero, nascimento, CPF, telefone, email e endereços —
+      // campos diferentes dos exibidos na listagem do admin.
 
-    cy.get("#tipo-telefone").select("Celular");
-    cy.get("#ddd-telefone").type("11");
-    cy.get("#numero-telefone").type("999999999");
+      cy.visit(`/perfil?id=${cliente.id}`);
 
-    cy.get("#email").type(cliente.email);
-    cy.get("#senha").type(cliente.senha);
-    cy.get("#confirmar-senha").type(cliente.senha);
+      cy.get("#perfil-codigo", { timeout: 10000 }).should(
+        "contain",
+        cliente.codigo,
+      );
 
-    cy.get("#cob-tipo-residencia").select("Casa");
-    cy.get("#cob-tipo-logradouro").select("Rua");
-    cy.get("#cob-logradouro").type("Rua Teste");
-    cy.get("#cob-numero").type("100");
-    cy.get("#cob-bairro").type("Centro");
-    cy.get("#cob-cep").type("12345678");
-    cy.get("#cob-cidade").type("São Paulo");
-    cy.get("#cob-estado").type("SP");
+      cy.get("#campo-nome").should("have.value", cliente.nome);
+      cy.get("#campo-genero").should("have.value", cliente.genero);
+      cy.get("#campo-nascimento").should("have.value", cliente.dataNascimento);
+      cy.get("#campo-cpf").should("have.value", cliente.cpf);
+      cy.get("#campo-telefone").should("have.value", cliente.telefone);
+      cy.get("#campo-email").should("have.value", cliente.email);
 
-    cy.get(".ent-apelido").first().type("Casa");
-    cy.get(".ent-tipo-residencia").first().select("Casa");
-    cy.get(".ent-tipo-logradouro").first().select("Rua");
-    cy.get(".ent-logradouro").first().type("Rua Teste");
-    cy.get(".ent-numero").first().type("100");
-    cy.get(".ent-bairro").first().type("Centro");
-    cy.get(".ent-cep").first().type("12345678");
-    cy.get(".ent-cidade").first().type("São Paulo");
-    cy.get(".ent-estado").first().type("SP");
-
-    cy.get(".btn-salvar-link").click();
-
-    cy.contains("Cliente cadastrado com sucesso!", {
-      timeout: 10000,
-    }).should("be.visible");
-
-    // ============================
-    // CONSULTA A LISTA
-    // ============================
-
-    cy.visit("/admin/clientes");
-
-    cy.contains("#corpo-tabela tr", cliente.nome, {
-      timeout: 10000,
-    }).should("be.visible");
-
-    // ============================
-    // VERIFICA OS DADOS
-    // ============================
-
-    cy.contains("#corpo-tabela tr", cliente.nome).should(
-      "contain",
-      cliente.email,
-    );
+      cy.get("#lista-enderecos").should(
+        "contain",
+        cliente.entregas[0].apelido,
+      );
+    });
   });
 });

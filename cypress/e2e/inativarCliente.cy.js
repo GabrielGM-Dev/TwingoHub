@@ -1,197 +1,151 @@
-describe("CRUD de Clientes - Inativar", () => {
+describe("CRUD de Clientes - Inativar e Reativar", () => {
   it("CT12 - RF0023 - Deve permitir inativar um cliente", () => {
-    const timestamp = Date.now();
+    cy.criarClienteViaApi().then((cliente) => {
+      // ============================
+      // ACESSA A LISTAGEM
+      // ============================
 
-    const cliente = {
-      nome: `Cliente Inativar ${timestamp}`,
-      cpf: `${timestamp}`.slice(-11),
-      email: `inativar${timestamp}@email.com`,
-      senha: "Teste@123",
-    };
+      cy.visit("/admin/clientes");
 
-    // ============================
-    // CADASTRA CLIENTE
-    // ============================
+      cy.contains("#corpo-tabela tr", cliente.nome, {
+        timeout: 10000,
+      }).should("be.visible");
 
-    cy.visit("/cadastro");
+      // ============================
+      // PREPARA A INATIVAÇÃO
+      // ============================
 
-    cy.get("#nome").type(cliente.nome);
-    cy.get("#genero").select("Masculino");
-    cy.get("#nascimento").type("2000-01-01");
-    cy.get("#cpf").type(cliente.cpf);
+      cy.intercept("PATCH", "**/api/clientes/*/inativar").as(
+        "inativarCliente",
+      );
 
-    cy.get("#tipo-telefone").select("Celular");
-    cy.get("#ddd-telefone").type("11");
-    cy.get("#numero-telefone").type("999999999");
+      cy.contains("#corpo-tabela tr", cliente.nome).within(() => {
+        cy.contains("inativar").click();
+      });
 
-    cy.get("#email").type(cliente.email);
-    cy.get("#senha").type(cliente.senha);
-    cy.get("#confirmar-senha").type(cliente.senha);
+      // Confirma no modal da própria aplicação (não é mais um confirm() nativo)
+      cy.get("#modal-confirmar").should("have.class", "aberto");
+      cy.get("#modal-confirmar-botao").click();
 
-    cy.get("#cob-tipo-residencia").select("Casa");
-    cy.get("#cob-tipo-logradouro").select("Rua");
-    cy.get("#cob-logradouro").type("Rua Teste");
-    cy.get("#cob-numero").type("100");
-    cy.get("#cob-bairro").type("Centro");
-    cy.get("#cob-cep").type("12345678");
-    cy.get("#cob-cidade").type("São Paulo");
-    cy.get("#cob-estado").type("SP");
+      // Aguarda a requisição
+      cy.wait("@inativarCliente").its("response.statusCode").should("eq", 200);
 
-    cy.get(".ent-apelido").first().type("Casa");
-    cy.get(".ent-tipo-residencia").first().select("Casa");
-    cy.get(".ent-tipo-logradouro").first().select("Rua");
-    cy.get(".ent-logradouro").first().type("Rua Teste");
-    cy.get(".ent-numero").first().type("100");
-    cy.get(".ent-bairro").first().type("Centro");
-    cy.get(".ent-cep").first().type("12345678");
-    cy.get(".ent-cidade").first().type("São Paulo");
-    cy.get(".ent-estado").first().type("SP");
+      // ============================
+      // VERIFICA O STATUS
+      // ============================
 
-    cy.get(".btn-salvar-link").click();
+      cy.reload();
 
-    cy.contains("Cliente cadastrado com sucesso!", {
-      timeout: 10000,
-    }).should("be.visible");
+      cy.contains("#corpo-tabela tr", cliente.nome, {
+        timeout: 10000,
+      }).should("be.visible");
 
-    // ============================
-    // ACESSA A LISTAGEM
-    // ============================
-
-    cy.visit("/admin/clientes");
-
-    cy.contains("#corpo-tabela tr", cliente.nome, {
-      timeout: 10000,
-    }).should("be.visible");
-
-    // ============================
-    // PREPARA A INATIVAÇÃO
-    // ============================
-
-    cy.intercept("PATCH", "**/api/clientes/*/inativar").as("inativarCliente");
-
-    cy.contains("#corpo-tabela tr", cliente.nome).within(() => {
-      cy.contains("inativar").click();
+      cy.contains("#corpo-tabela tr", cliente.nome).should(
+        "contain",
+        "Inativo",
+      );
     });
-
-    // Confirma no modal da própria aplicação (não é mais um confirm() nativo)
-    cy.get("#modal-confirmar").should("have.class", "aberto");
-    cy.get("#modal-confirmar-botao").click();
-
-    // Aguarda a requisição
-    cy.wait("@inativarCliente").its("response.statusCode").should("eq", 200);
-
-    // ============================
-    // VERIFICA O STATUS
-    // ============================
-
-    cy.reload();
-
-    cy.contains("#corpo-tabela tr", cliente.nome, {
-      timeout: 10000,
-    }).should("be.visible");
-
-    cy.contains("#corpo-tabela tr", cliente.nome).should("contain", "Inativo");
   });
 
   it("CT13 - RF0023 - Cliente inativado não deve ser excluído", () => {
-    const timestamp = Date.now();
+    cy.criarClienteViaApi().then((cliente) => {
+      // ============================
+      // ACESSA A LISTAGEM
+      // ============================
 
-    const cliente = {
-      nome: `Cliente Mantido ${timestamp}`,
-      cpf: `${timestamp}`.slice(-11),
-      email: `mantido${timestamp}@email.com`,
-      senha: "Teste@123",
-    };
+      cy.visit("/admin/clientes");
 
-    // ============================
-    // CADASTRA CLIENTE
-    // ============================
+      cy.contains("#corpo-tabela tr", cliente.nome, {
+        timeout: 10000,
+      }).should("be.visible");
 
-    cy.visit("/cadastro");
+      // ============================
+      // INATIVA
+      // ============================
 
-    cy.get("#nome").type(cliente.nome);
-    cy.get("#genero").select("Masculino");
-    cy.get("#nascimento").type("2000-01-01");
-    cy.get("#cpf").type(cliente.cpf);
+      cy.intercept("PATCH", "**/api/clientes/*/inativar").as(
+        "inativarCliente",
+      );
 
-    cy.get("#tipo-telefone").select("Celular");
-    cy.get("#ddd-telefone").type("11");
-    cy.get("#numero-telefone").type("999999999");
+      cy.contains("#corpo-tabela tr", cliente.nome).within(() => {
+        cy.contains("inativar").click();
+      });
 
-    cy.get("#email").type(cliente.email);
-    cy.get("#senha").type(cliente.senha);
-    cy.get("#confirmar-senha").type(cliente.senha);
+      cy.get("#modal-confirmar").should("have.class", "aberto");
+      cy.get("#modal-confirmar-botao").click();
 
-    cy.get("#cob-tipo-residencia").select("Casa");
-    cy.get("#cob-tipo-logradouro").select("Rua");
-    cy.get("#cob-logradouro").type("Rua Teste");
-    cy.get("#cob-numero").type("100");
-    cy.get("#cob-bairro").type("Centro");
-    cy.get("#cob-cep").type("12345678");
-    cy.get("#cob-cidade").type("São Paulo");
-    cy.get("#cob-estado").type("SP");
+      cy.wait("@inativarCliente").its("response.statusCode").should("eq", 200);
 
-    cy.get(".ent-apelido").first().type("Casa");
-    cy.get(".ent-tipo-residencia").first().select("Casa");
-    cy.get(".ent-tipo-logradouro").first().select("Rua");
-    cy.get(".ent-logradouro").first().type("Rua Teste");
-    cy.get(".ent-numero").first().type("100");
-    cy.get(".ent-bairro").first().type("Centro");
-    cy.get(".ent-cep").first().type("12345678");
-    cy.get(".ent-cidade").first().type("São Paulo");
-    cy.get(".ent-estado").first().type("SP");
+      // ============================
+      // PROCURA ENTRE OS INATIVOS
+      // ============================
 
-    // Salva
-    cy.get(".btn-salvar-link").click();
+      cy.reload();
 
-    cy.contains("Cliente cadastrado com sucesso!", {
-      timeout: 10000,
-    }).should("be.visible");
+      cy.get("#filtro-status").select("inativo");
 
-    // ============================
-    // ACESSA A LISTAGEM
-    // ============================
+      // ============================
+      // VERIFICA SE O CLIENTE AINDA EXISTE
+      // ============================
 
-    cy.visit("/admin/clientes");
+      cy.contains("#corpo-tabela tr", cliente.nome, {
+        timeout: 10000,
+      }).should("be.visible");
 
-    cy.contains("#corpo-tabela tr", cliente.nome, {
-      timeout: 10000,
-    }).should("be.visible");
-
-    // ============================
-    // INATIVA
-    // ============================
-
-    cy.intercept("PATCH", "**/api/clientes/*/inativar").as("inativarCliente");
-
-    cy.contains("#corpo-tabela tr", cliente.nome).within(() => {
-      cy.contains("inativar").click();
+      cy.contains("#corpo-tabela tr", cliente.nome)
+        .should("contain", cliente.email)
+        .and("contain", "Inativo");
     });
+  });
 
-    // Confirma no modal da própria aplicação (não é mais um confirm() nativo)
-    cy.get("#modal-confirmar").should("have.class", "aberto");
-    cy.get("#modal-confirmar-botao").click();
+  it("CT15 - RF0023 - Deve permitir reativar um cliente inativo", () => {
+    cy.criarClienteViaApi().then((cliente) => {
+      // Inativa via API para focar o teste na ação de reativar
+      cy.request("PATCH", `/api/clientes/${cliente.id}/inativar`);
 
-    cy.wait("@inativarCliente").its("response.statusCode").should("eq", 200);
+      cy.visit("/admin/clientes");
 
-    // ============================
-    // PROCURA ENTRE OS INATIVOS
-    // ============================
+      cy.get("#filtro-status").select("inativo");
 
-    cy.reload();
+      cy.contains("#corpo-tabela tr", cliente.nome, {
+        timeout: 10000,
+      }).should("be.visible");
 
-    cy.get("#filtro-status").select("inativo");
+      cy.contains("#corpo-tabela tr", cliente.nome).should(
+        "contain",
+        "Inativo",
+      );
 
-    // ============================
-    // VERIFICA SE O CLIENTE AINDA EXISTE
-    // ============================
+      // ============================
+      // PREPARA A REATIVAÇÃO
+      // ============================
 
-    cy.contains("#corpo-tabela tr", cliente.nome, {
-      timeout: 10000,
-    }).should("be.visible");
+      cy.intercept("PATCH", "**/api/clientes/*/reativar").as(
+        "reativarCliente",
+      );
 
-    cy.contains("#corpo-tabela tr", cliente.nome)
-      .should("contain", cliente.email)
-      .and("contain", "Inativo");
+      cy.contains("#corpo-tabela tr", cliente.nome).within(() => {
+        cy.contains("reativar").click();
+      });
+
+      cy.get("#modal-confirmar").should("have.class", "aberto");
+      cy.get("#modal-confirmar-botao").click();
+
+      cy.wait("@reativarCliente").its("response.statusCode").should("eq", 200);
+
+      // ============================
+      // VERIFICA O STATUS
+      // ============================
+
+      cy.reload();
+
+      cy.get("#filtro-status").select("ativo");
+
+      cy.contains("#corpo-tabela tr", cliente.nome, {
+        timeout: 10000,
+      }).should("be.visible");
+
+      cy.contains("#corpo-tabela tr", cliente.nome).should("contain", "Ativo");
+    });
   });
 });
