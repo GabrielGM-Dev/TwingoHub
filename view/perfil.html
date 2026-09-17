@@ -91,7 +91,7 @@
         <section class="perfil-secao">
             <div class="perfil-secao-topo">
                 <h3><i class="fa-solid fa-location-dot"></i> Endereços de entrega</h3>
-                <button type="button" class="btn-adicionar" onclick="abrirModal('modal-endereco')">+ Adicionar endereço</button>
+                <button type="button" class="btn-adicionar" onclick="abrirNovoEndereco()">+ Adicionar endereço</button>
             </div>
 
             <div class="lista-cartoes-enderecos" id="lista-enderecos">
@@ -103,7 +103,7 @@
         <section class="perfil-secao">
             <div class="perfil-secao-topo">
                 <h3><i class="fa-regular fa-credit-card"></i> Cartões de crédito</h3>
-                <button type="button" class="btn-adicionar" onclick="abrirModal('modal-cartao')">+ Adicionar cartão</button>
+                <button type="button" class="btn-adicionar" onclick="abrirNovoCartao()">+ Adicionar cartão</button>
             </div>
 
             <div class="lista-cartoes-enderecos" id="lista-cartoes">
@@ -140,10 +140,10 @@
         </div>
     </div>
 
-    <!-- Modal de novo endereço -->
+    <!-- Modal de endereço (serve tanto para criar quanto para editar) -->
     <div class="modal-overlay" id="modal-endereco">
         <div class="modal-caixa">
-            <h2>Novo endereço de entrega</h2>
+            <h2 id="modal-endereco-titulo">Novo endereço de entrega</h2>
             <form>
                 <div class="campo">
                     <label>Apelido do endereço</label>
@@ -152,18 +152,18 @@
                 <div class="campo">
                     <label>Tipo de residência</label>
                     <select id="novo-tipo-residencia">
-                        <option>Casa</option>
-                        <option>Apartamento</option>
-                        <option>Outro</option>
+                        <option value="casa">Casa</option>
+                        <option value="apartamento">Apartamento</option>
+                        <option value="outro">Outro</option>
                     </select>
                 </div>
                 <div class="campo">
                     <label>Tipo de logradouro</label>
                     <select id="novo-tipo-logradouro">
-                        <option>Rua</option>
-                        <option>Avenida</option>
-                        <option>Alameda</option>
-                        <option>Travessa</option>
+                        <option value="rua">Rua</option>
+                        <option value="avenida">Avenida</option>
+                        <option value="alameda">Alameda</option>
+                        <option value="travessa">Travessa</option>
                     </select>
                 </div>
                 <div class="campo">
@@ -207,13 +207,13 @@
         </div>
     </div>
 
-    <!-- Modal de novo cartão -->
+    <!-- Modal de cartão (serve tanto para criar quanto para editar) -->
     <div class="modal-overlay" id="modal-cartao">
         <div class="modal-caixa">
-            <h2>Novo cartão de crédito</h2>
+            <h2 id="modal-cartao-titulo">Novo cartão de crédito</h2>
             <form>
                 <div class="campo">
-                    <label>Número do cartão</label>
+                    <label id="label-numero-cartao">Número do cartão</label>
                     <input type="text" id="novo-numero-cartao" placeholder="0000 0000 0000 0000">
                 </div>
                 <div class="campo">
