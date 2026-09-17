@@ -113,6 +113,10 @@ async function buscarPerfilCompleto(clienteId) {
     "SELECT * FROM enderecos_entrega WHERE cliente_id = ?",
     [clienteId],
   );
+  const [endereco_cobranca] = await db.query(
+    "SELECT * FROM endereco_cobranca WHERE cliente_id = ?",
+    [clienteId],
+  );
   const [cartoes] = await db.query(
     "SELECT * FROM cartoes WHERE cliente_id = ?",
     [clienteId],
@@ -124,6 +128,7 @@ async function buscarPerfilCompleto(clienteId) {
   return {
     ...cliente,
     enderecos,
+    endereco_cobranca,
     cartoes,
   };
 }
@@ -311,6 +316,20 @@ async function atualizarEndereco(enderecoId, clienteId, endereco) {
     );
 }
 
+async function atualizarEnderecoCobranca(enderecoId, clienteId, endereco) {
+    await db.query(
+        `UPDATE endereco_cobranca
+        SET apelido = ?, tipo_residencia = ?, tipo_logradouro = ?, logradouro = ?,
+            numero = ?, bairro = ?, cep = ?, cidade = ?, estado = ?, pais = ?, observacoes = ?
+        WHERE id = ? AND cliente_id = ?`,
+        [
+            endereco.apelido, endereco.tipoResidencia, endereco.tipoLogradouro, endereco.logradouro,
+            endereco.numero, endereco.bairro, endereco.cep, endereco.cidade, endereco.estado,
+            endereco.pais, endereco.observacoes, enderecoId, clienteId
+        ]
+    );
+}
+
 // Atualiza um cartão existente. Se "numeroFinal4" não vier preenchido, mantém o número que já estava salvo
 // (faz sentido: não tem como reeditar o número completo de um cartão, já que nunca guardamos ele inteiro)
 async function atualizarCartao(cartaoId, clienteId, cartao) {
@@ -347,5 +366,6 @@ module.exports = {
   inativarCliente,
   reativarCliente,
   atualizarEndereco,
+  atualizarEnderecoCobranca,
   atualizarCartao
 };

@@ -1,9 +1,10 @@
-const ID_TESTE = 1;
+const ID_TESTE = 7;
 
 let perfilAtual = null;
 let idCliente = null;
 let idEnderecoEditando = null;
 let idCartaoEditando = null;
+let editandoCobranca = false;
 
 document.addEventListener("DOMContentLoaded", function () {
     const parametros = new URLSearchParams(window.location.search);
@@ -32,6 +33,7 @@ async function carregarPerfil() {
     document.getElementById("campo-email").value = perfilAtual.email;
 
     renderizarEnderecos(perfilAtual.enderecos);
+    renderizarEnderecoCobranca(perfilAtual.endereco_cobranca)
     renderizarCartoes(perfilAtual.cartoes);
 }
 
@@ -48,7 +50,7 @@ function renderizarEnderecos(enderecos) {
                 <span class="item-detalhe">${endereco.tipo_logradouro} ${endereco.logradouro}, ${endereco.numero} — ${endereco.bairro}, ${endereco.cidade}/${endereco.estado}, ${endereco.cep}</span>
             </div>
             <div class="item-acoes">
-                <button type="button" class="btn-icone" onclick="abrirEdicaoEndereco(${endereco.id})" title="Editar">
+                <button type="button" class="btn-editar" onclick="abrirEdicaoEndereco(${endereco.id})" title="Editar">
                     <i class="fa-solid fa-pen"></i>
                 </button>
                 <button type="button" class="btn-remover-item" onclick="removerEndereco(${endereco.id})" title="Remover">
@@ -58,6 +60,59 @@ function renderizarEnderecos(enderecos) {
         `;
         container.appendChild(item);
     });
+}
+
+function renderizarEnderecoCobranca(enderecoCobranca) {
+    const container = document.getElementById('lista-endereco-cobranca');
+    container.innerHTML = '';
+
+    if (!enderecoCobranca) {
+        container.innerHTML = '<p class="sem-dados">Nenhum endereço de cobrança cadastrado.</p>';
+        return;
+    }
+
+    const item = document.createElement('div');
+    item.className = 'item-endereco-cartao';
+    item.innerHTML = `
+        <div>
+            <span class="item-apelido">Endereço de cobrança</span>
+            <span class="item-detalhe">${enderecoCobranca.tipo_logradouro} ${enderecoCobranca.logradouro}, ${enderecoCobranca.numero} — ${enderecoCobranca.bairro}, ${enderecoCobranca.cidade}/${enderecoCobranca.estado}, ${enderecoCobranca.cep}</span>
+        </div>
+        <div class="item-acoes">
+            <button type="button" class="btn-editar" onclick="abrirEdicaoCobranca()" title="Editar">
+                <i class="fa-solid fa-pen"></i>
+            </button>
+        </div>
+    `;
+    container.appendChild(item);
+}
+
+function abrirEdicaoCobranca() {
+    editandoCobranca = false;
+    document.querySelector('.campo:has(#novo-apelido)').style.display = '';
+    const cobranca = perfilAtual.endereco_cobranca;
+    if (!cobranca) return;
+
+    idEnderecoEditando = null; // marca especial: null significa "não é endereço de entrega"
+    editandoCobranca = true;
+
+    document.getElementById('modal-endereco-titulo').textContent = 'Editar endereço de cobrança';
+
+    document.getElementById('novo-apelido').value = '';
+    document.querySelector('#modal-endereco [for], .campo:has(#novo-apelido)').style.display = 'none'; // esconde o campo de apelido, que não existe em cobrança
+
+    document.getElementById('novo-tipo-residencia').value = cobranca.tipo_residencia;
+    document.getElementById('novo-tipo-logradouro').value = cobranca.tipo_logradouro;
+    document.getElementById('novo-logradouro').value = cobranca.logradouro;
+    document.getElementById('novo-numero').value = cobranca.numero;
+    document.getElementById('novo-bairro').value = cobranca.bairro;
+    document.getElementById('novo-cep').value = cobranca.cep;
+    document.getElementById('novo-cidade').value = cobranca.cidade;
+    document.getElementById('novo-estado').value = cobranca.estado;
+    document.getElementById('novo-pais').value = cobranca.pais;
+    document.getElementById('novo-observacoes').value = cobranca.observacoes || '';
+
+    abrirModal('modal-endereco');
 }
 
 function renderizarCartoes(cartoes) {
@@ -75,7 +130,7 @@ function renderizarCartoes(cartoes) {
                 <span class="item-detalhe">${cartao.nome_impresso} — Válido até ${cartao.validade_mes}/${cartao.validade_ano}</span>
             </div>
             <div class="item-acoes">
-                <button type="button" class="btn-icone" onclick="abrirEdicaoCartao(${cartao.id})" title="Editar">
+                <button type="button" class="btn-editar" onclick="abrirEdicaoCartao(${cartao.id})" title="Editar">
                     <i class="fa-solid fa-pen"></i>
                 </button>
                 <button type="button" class="btn-remover-item" onclick="removerCartao(${cartao.id})" title="Remover">
@@ -130,6 +185,8 @@ async function salvarSenha() {
 
 // ---- Endereço: abrir para CRIAR ----
 function abrirNovoEndereco() {
+    editandoCobranca = false;
+    document.querySelector('.campo:has(#novo-apelido)').style.display = '';
     idEnderecoEditando = null;
     document.getElementById('modal-endereco-titulo').textContent = 'Novo endereço de entrega';
 
@@ -187,7 +244,13 @@ async function salvarEndereco() {
         observacoes: document.getElementById("novo-observacoes").value,
     };
 
-    if (idEnderecoEditando) {
+    if (editandoCobranca) {
+        await fetch("/api/perfil/" + idCliente + "/cobranca", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(dados),
+        });
+    } else if (idEnderecoEditando) {
         await fetch("/api/perfil/" + idCliente + "/endereco/" + idEnderecoEditando, {
             method: "PUT",
             headers: { "Content-Type": "application/json" },

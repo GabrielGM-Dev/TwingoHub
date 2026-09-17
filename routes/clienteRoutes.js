@@ -70,6 +70,7 @@ router.patch('/api/clientes/:id/reativar', clienteController.reativarCliente);
 
 //edição de endereço e cartão
 router.put('/api/perfil/:id/endereco/:enderecoId', clienteController.atualizarEndereco);
+router.put('/api/perfil/:id/enderecoCobranca/:enderecoId', clienteController.atualizarEnderecoCobranca);
 router.put('/api/perfil/:id/cartao/:cartaoId', clienteController.atualizarCartao);
 
 module.exports = router;

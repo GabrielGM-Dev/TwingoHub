@@ -225,3 +225,8 @@
     display: flex;
     gap: 6px;
 }
+
+.btn-editar{
+    background: none;
+    border: none;
+}
