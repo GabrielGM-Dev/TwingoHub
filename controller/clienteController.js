@@ -246,6 +246,32 @@ async function reativarCliente(req, res) {
     }
 }
 
+async function atualizarEndereco(req, res) {
+    try {
+        await clienteModel.atualizarEndereco(req.params.enderecoId, req.params.id, req.body);
+        res.json({ sucesso: true });
+    } catch (erro) {
+        console.error(erro);
+        res.status(500).json({ erro: 'Erro ao atualizar endereço' });
+    }
+}
+
+async function atualizarCartao(req, res) {
+    try {
+        const { numeroCartao, nomeImpresso, bandeira, preferencial } = req.body;
+        const numeroFinal4 = numeroCartao ? numeroCartao.replace(/\s/g, '').slice(-4) : null;
+
+        await clienteModel.atualizarCartao(req.params.cartaoId, req.params.id, {
+            numeroFinal4, nomeImpresso, bandeira, preferencial: !!preferencial
+        });
+
+        res.json({ sucesso: true });
+    } catch (erro) {
+        console.error(erro);
+        res.status(500).json({ erro: 'Erro ao atualizar cartão' });
+    }
+}
+
 module.exports = {
     criarCliente,
     getPerfil,
@@ -259,5 +285,7 @@ module.exports = {
     buscarClientePorId,
     atualizarCliente,
     inativarCliente,
-    reativarCliente
+    reativarCliente,
+    atualizarEndereco,
+    atualizarCartao
 };

@@ -296,6 +296,41 @@ async function reativarCliente(clienteId) {
     await db.query("UPDATE clientes SET ativo = TRUE WHERE id = ?", [clienteId]);
 }
 
+// Atualiza um endereço de entrega existente (mantém o mesmo padrão de segurança: só edita se pertencer ao cliente certo)
+async function atualizarEndereco(enderecoId, clienteId, endereco) {
+    await db.query(
+        `UPDATE enderecos_entrega
+        SET apelido = ?, tipo_residencia = ?, tipo_logradouro = ?, logradouro = ?,
+            numero = ?, bairro = ?, cep = ?, cidade = ?, estado = ?, pais = ?, observacoes = ?
+        WHERE id = ? AND cliente_id = ?`,
+        [
+            endereco.apelido, endereco.tipoResidencia, endereco.tipoLogradouro, endereco.logradouro,
+            endereco.numero, endereco.bairro, endereco.cep, endereco.cidade, endereco.estado,
+            endereco.pais, endereco.observacoes, enderecoId, clienteId
+        ]
+    );
+}
+
+// Atualiza um cartão existente. Se "numeroFinal4" não vier preenchido, mantém o número que já estava salvo
+// (faz sentido: não tem como reeditar o número completo de um cartão, já que nunca guardamos ele inteiro)
+async function atualizarCartao(cartaoId, clienteId, cartao) {
+    if (cartao.preferencial) {
+        await db.query('UPDATE cartoes SET preferencial = FALSE WHERE cliente_id = ?', [clienteId]);
+    }
+
+    if (cartao.numeroFinal4) {
+        await db.query(
+            `UPDATE cartoes SET numero_final4 = ?, nome_impresso = ?, bandeira = ?, preferencial = ? WHERE id = ? AND cliente_id = ?`,
+            [cartao.numeroFinal4, cartao.nomeImpresso, cartao.bandeira, cartao.preferencial, cartaoId, clienteId]
+        );
+    } else {
+        await db.query(
+            `UPDATE cartoes SET nome_impresso = ?, bandeira = ?, preferencial = ? WHERE id = ? AND cliente_id = ?`,
+            [cartao.nomeImpresso, cartao.bandeira, cartao.preferencial, cartaoId, clienteId]
+        );
+    }
+}
+
 module.exports = {
   criarClienteCompleto,
   buscarPerfilCompleto,
@@ -310,5 +345,7 @@ module.exports = {
   buscarClientePorId,
   atualizarCliente,
   inativarCliente,
-  reativarCliente
+  reativarCliente,
+  atualizarEndereco,
+  atualizarCartao
 };
