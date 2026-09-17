@@ -1,106 +1,60 @@
 describe("CRUD de Clientes - Alterar", () => {
-  it("CT11 - RF0022 - Deve permitir alterar os dados cadastrais", () => {
-    const timestamp = Date.now();
+  it("CT11 - RF0022 - Deve permitir alterar os dados cadastrais pelo Perfil", () => {
+    // O cliente é criado direto via API: o formulário de cadastro já é
+    // testado em cadastroClientes.cy.js, aqui só precisamos de um
+    // cliente existente para editar.
+    cy.criarClienteViaApi().then((cliente) => {
+      const timestamp = Date.now();
 
-    const cliente = {
-      nome: `Cliente Original ${timestamp}`,
-      cpf: `${timestamp}`.slice(-11),
-      email: `original${timestamp}@email.com`,
-      senha: "Teste@123",
-    };
+      const alterado = {
+        nome: `Cliente Alterado ${timestamp}`,
+        email: `alterado${timestamp}@email.com`,
+        telefone: "(11) 988888888",
+      };
 
-    const alterado = {
-      nome: `Cliente Alterado ${timestamp}`,
-      email: `alterado${timestamp}@email.com`,
-      telefone: "988888888",
-    };
+      // ============================
+      // ACESSA O PERFIL DO CLIENTE
+      // (a edição de dados cadastrais é feita no Perfil, não no admin)
+      // ============================
 
-    // ============================
-    // CADASTRA CLIENTE
-    // ============================
+      cy.visit(`/perfil?id=${cliente.id}`);
 
-    cy.visit("/cadastro");
+      // Confere que o Perfil carregou os dados corretos do cliente
+      cy.get("#campo-nome").should("have.value", cliente.nome);
+      cy.get("#campo-email").should("have.value", cliente.email);
+      cy.get("#campo-telefone").should("have.value", cliente.telefone);
 
-    cy.get("#nome").type(cliente.nome);
-    cy.get("#genero").select("Masculino");
-    cy.get("#nascimento").type("2000-01-01");
-    cy.get("#cpf").type(cliente.cpf);
+      // ============================
+      // ALTERA OS DADOS
+      // ============================
 
-    cy.get("#tipo-telefone").select("Celular");
-    cy.get("#ddd-telefone").type("11");
-    cy.get("#numero-telefone").type("999999999");
+      cy.get("#campo-nome").clear().type(alterado.nome);
+      cy.get("#campo-email").clear().type(alterado.email);
+      cy.get("#campo-telefone").clear().type(alterado.telefone);
 
-    cy.get("#email").type(cliente.email);
-    cy.get("#senha").type(cliente.senha);
-    cy.get("#confirmar-senha").type(cliente.senha);
+      cy.intercept("PUT", "**/api/perfil/*").as("atualizarPerfil");
 
-    cy.get("#cob-tipo-residencia").select("Casa");
-    cy.get("#cob-tipo-logradouro").select("Rua");
-    cy.get("#cob-logradouro").type("Rua Teste");
-    cy.get("#cob-numero").type("100");
-    cy.get("#cob-bairro").type("Centro");
-    cy.get("#cob-cep").type("12345678");
-    cy.get("#cob-cidade").type("São Paulo");
-    cy.get("#cob-estado").type("SP");
+      cy.on("window:alert", (mensagem) => {
+        expect(mensagem).to.equal("Dados atualizados com sucesso!");
+      });
 
-    cy.get(".ent-apelido").first().type("Casa");
-    cy.get(".ent-tipo-residencia").first().select("Casa");
-    cy.get(".ent-tipo-logradouro").first().select("Rua");
-    cy.get(".ent-logradouro").first().type("Rua Teste");
-    cy.get(".ent-numero").first().type("100");
-    cy.get(".ent-bairro").first().type("Centro");
-    cy.get(".ent-cep").first().type("12345678");
-    cy.get(".ent-cidade").first().type("São Paulo");
-    cy.get(".ent-estado").first().type("SP");
+      cy.get(".btn-salvar-secao").click();
 
-    cy.get(".btn-salvar-link").click();
+      cy.wait("@atualizarPerfil").its("response.statusCode").should("eq", 200);
 
-    cy.contains("Cliente cadastrado com sucesso!", {
-      timeout: 10000,
-    }).should("be.visible");
+      // ============================
+      // VERIFICA A ALTERAÇÃO
+      // ============================
 
-    // ============================
-    // ACESSA A LISTAGEM
-    // ============================
+      cy.reload();
 
-    cy.visit("/admin/clientes");
+      cy.get("#campo-nome").should("have.value", alterado.nome);
+      cy.get("#campo-email").should("have.value", alterado.email);
+      cy.get("#campo-telefone").should("have.value", alterado.telefone);
 
-    cy.contains("#corpo-tabela tr", cliente.nome, {
-      timeout: 10000,
-    }).should("be.visible");
-
-    // ============================
-    // ABRE A EDIÇÃO
-    // ============================
-
-    cy.contains("#corpo-tabela tr", cliente.nome).within(() => {
-      cy.contains("editar").click();
+      // OBS: o Perfil ainda não tem um campo para EDITAR um endereço
+      // já existente (só é possível adicionar um novo ou remover um
+      // existente), por isso esse cenário não é coberto aqui.
     });
-
-    // ============================
-    // ALTERA OS DADOS
-    // ============================
-
-    cy.get("#nome").clear().type(alterado.nome);
-
-    cy.get("#email").clear().type(alterado.email);
-
-    cy.get("#telefone").clear().type(alterado.telefone);
-
-    cy.get(".btn-salvar-link").click();
-
-    // ============================
-    // VERIFICA A ALTERAÇÃO
-    // ============================
-
-    cy.url().should("include", "/admin/clientes");
-
-    cy.contains("#corpo-tabela tr", alterado.nome, {
-      timeout: 10000,
-    }).should("be.visible");
-
-    cy.contains("#corpo-tabela tr", alterado.nome)
-      .should("contain", alterado.email)
-      .and("contain", alterado.telefone);
   });
 });
