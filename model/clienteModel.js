@@ -99,38 +99,28 @@ async function criarClienteCompleto(dados) {
 
 // Busca todos os dados de um cliente pelo ID, incluindo endereços e cartões
 async function buscarPerfilCompleto(clienteId) {
-  const [clientes] = await db.query("SELECT * FROM clientes WHERE id = ?", [
-    clienteId,
-  ]);
+    const [clientes] = await db.query("SELECT * FROM clientes WHERE id = ?", [clienteId]);
 
-  if (clientes.length === 0) {
-    return null;
-  }
+    if (clientes.length === 0) {
+        return null;
+    }
 
-  const cliente = clientes[0];
+    const cliente = clientes[0];
 
-  const [enderecos] = await db.query(
-    "SELECT * FROM enderecos_entrega WHERE cliente_id = ?",
-    [clienteId],
-  );
-  const [endereco_cobranca] = await db.query(
-    "SELECT * FROM endereco_cobranca WHERE cliente_id = ?",
-    [clienteId],
-  );
-  const [cartoes] = await db.query(
-    "SELECT * FROM cartoes WHERE cliente_id = ?",
-    [clienteId],
-  );
+    const [cobrancaLinhas] = await db.query("SELECT * FROM endereco_cobranca WHERE cliente_id = ?", [clienteId]);
+    const enderecoCobranca = cobrancaLinhas.length > 0 ? cobrancaLinhas[0] : null;
 
-  // Nunca devolvemos o hash da senha pro front-end, por segurança
-  delete cliente.senha_hash;
+    const [enderecos] = await db.query("SELECT * FROM enderecos_entrega WHERE cliente_id = ?", [clienteId]);
+    const [cartoes] = await db.query("SELECT * FROM cartoes WHERE cliente_id = ?", [clienteId]);
 
-  return {
-    ...cliente,
-    enderecos,
-    endereco_cobranca,
-    cartoes,
-  };
+    delete cliente.senha_hash;
+
+    return {
+        ...cliente,
+        endereco_cobranca: enderecoCobranca, // agora é o OBJETO, não o array
+        enderecos,
+        cartoes,
+    };
 }
 
 // Atualiza os dados pessoais (RF0022)
