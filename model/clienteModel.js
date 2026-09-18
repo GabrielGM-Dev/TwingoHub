@@ -47,6 +47,21 @@ async function criarClienteCompleto(dados) {
       ],
     );
 
+    // Atualiza o endereço de cobrança do cliente (RN0021 - sempre existe exatamente um)
+    async function atualizarCobranca(clienteId, endereco) {
+      await db.query(
+        `UPDATE endereco_cobranca
+        SET tipo_residencia = ?, tipo_logradouro = ?, logradouro = ?, numero = ?,
+            bairro = ?, cep = ?, cidade = ?, estado = ?, pais = ?, observacoes = ?
+        WHERE cliente_id = ?`,
+        [
+            endereco.tipoResidencia, endereco.tipoLogradouro, endereco.logradouro, endereco.numero,
+            endereco.bairro, endereco.cep, endereco.cidade, endereco.estado, endereco.pais,
+            endereco.observacoes, clienteId
+        ]
+      );
+    }
+
     // Endereços de entrega (RN0022 - ao menos um, RF0026 - pode ter vários com apelido)
     for (const endereco of dados.entregas) {
       await conexao.query(
@@ -320,6 +335,21 @@ async function atualizarEnderecoCobranca(enderecoId, clienteId, endereco) {
     );
 }
 
+// Atualiza o endereço de cobrança do cliente (RN0021 - sempre existe exatamente um)
+async function atualizarCobranca(clienteId, endereco) {
+    await db.query(
+        `UPDATE endereco_cobranca
+        SET tipo_residencia = ?, tipo_logradouro = ?, logradouro = ?, numero = ?,
+            bairro = ?, cep = ?, cidade = ?, estado = ?, pais = ?, observacoes = ?
+        WHERE cliente_id = ?`,
+        [
+            endereco.tipoResidencia, endereco.tipoLogradouro, endereco.logradouro, endereco.numero,
+            endereco.bairro, endereco.cep, endereco.cidade, endereco.estado, endereco.pais,
+            endereco.observacoes, clienteId
+        ]
+    );
+}
+
 // Atualiza um cartão existente. Se "numeroFinal4" não vier preenchido, mantém o número que já estava salvo
 // (faz sentido: não tem como reeditar o número completo de um cartão, já que nunca guardamos ele inteiro)
 async function atualizarCartao(cartaoId, clienteId, cartao) {
@@ -357,5 +387,6 @@ module.exports = {
   reativarCliente,
   atualizarEndereco,
   atualizarEnderecoCobranca,
+  atualizarCobranca,
   atualizarCartao
 };

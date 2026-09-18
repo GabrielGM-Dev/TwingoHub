@@ -266,6 +266,16 @@ async function atualizarEnderecoCobranca(req, res) {
     }
 }
 
+async function atualizarCobranca(req, res) {
+    try {
+        await clienteModel.atualizarCobranca(req.params.id, req.body);
+        res.json({ sucesso: true });
+    } catch (erro) {
+        console.error(erro);
+        res.status(500).json({ erro: 'Erro ao atualizar endereço de cobrança' });
+    }
+}
+
 async function atualizarCartao(req, res) {
     try {
         const { numeroCartao, nomeImpresso, bandeira, preferencial } = req.body;
@@ -298,5 +308,6 @@ module.exports = {
     reativarCliente,
     atualizarEndereco,
     atualizarEnderecoCobranca,
+    atualizarCobranca,
     atualizarCartao
 };
