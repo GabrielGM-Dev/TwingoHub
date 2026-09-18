@@ -33,7 +33,7 @@ async function carregarPerfil() {
     document.getElementById("campo-email").value = perfilAtual.email;
 
     renderizarEnderecos(perfilAtual.enderecos);
-    renderizarEnderecoCobranca(perfilAtual.endereco_cobranca)
+    renderizarEnderecoCobranca(perfilAtual)
     renderizarCartoes(perfilAtual.cartoes);
 }
 
@@ -62,11 +62,17 @@ function renderizarEnderecos(enderecos) {
     });
 }
 
-function renderizarEnderecoCobranca(enderecoCobranca) {
+function renderizarEnderecoCobranca(perfil) {
     const container = document.getElementById('lista-endereco-cobranca');
     container.innerHTML = '';
 
-    if (!enderecoCobranca) {
+    // Se vier como array por engano, pega só o primeiro item — deixa a tela funcionando mesmo assim
+    let cobranca = perfil.endereco_cobranca;
+    if (Array.isArray(cobranca)) {
+        cobranca = cobranca.length > 0 ? cobranca[0] : null;
+    }
+
+    if (!cobranca) {
         container.innerHTML = '<p class="sem-dados">Nenhum endereço de cobrança cadastrado.</p>';
         return;
     }
@@ -76,7 +82,7 @@ function renderizarEnderecoCobranca(enderecoCobranca) {
     item.innerHTML = `
         <div>
             <span class="item-apelido">Endereço de cobrança</span>
-            <span class="item-detalhe">${enderecoCobranca.tipo_logradouro} ${enderecoCobranca.logradouro}, ${enderecoCobranca.numero} — ${enderecoCobranca.bairro}, ${enderecoCobranca.cidade}/${enderecoCobranca.estado}, ${enderecoCobranca.cep}</span>
+            <span class="item-detalhe">${cobranca.tipo_logradouro} ${cobranca.logradouro}, ${cobranca.numero} — ${cobranca.bairro}, ${cobranca.cidade}/${cobranca.estado}, ${cobranca.cep}</span>
         </div>
         <div class="item-acoes">
             <button type="button" class="btn-editar" onclick="abrirEdicaoCobranca()" title="Editar">
