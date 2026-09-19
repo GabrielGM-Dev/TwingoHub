@@ -508,4 +508,102 @@ describe("Cadastro de Cliente", () => {
       expect(clienteCadastrado1.codigo).to.not.equal(clienteCadastrado2.codigo);
     });
   });
+
+  describe("Cadastro de Cliente - Unicidade", () => {
+
+  it("CT10 - Não deve cadastrar dois clientes com o mesmo CPF", () => {
+    cy.criarClienteViaApi().then((clienteExistente) => {
+
+      cy.visit("/cadastro");
+
+      cy.get("#nome").type("Cliente CPF Duplicado");
+      cy.get("#genero").select("masculino");
+      cy.get("#nascimento").type("2000-05-15");
+      cy.get("#cpf").type(clienteExistente.cpf); // mesmo CPF já cadastrado
+      cy.get("#tipo-telefone").select("celular");
+      cy.get("#ddd-telefone").type("11");
+      cy.get("#numero-telefone").type("911111111");
+      cy.get("#email").type(`cpfduplicado${Date.now()}@example.com`);
+      cy.get("#senha").type("Teste@123");
+      cy.get("#confirmar-senha").type("Teste@123");
+
+      cy.get("#cob-tipo-residencia").select("casa");
+      cy.get("#cob-tipo-logradouro").select("rua");
+      cy.get("#cob-logradouro").type("Rua Teste");
+      cy.get("#cob-numero").type("123");
+      cy.get("#cob-bairro").type("Centro");
+      cy.get("#cob-cep").type("08700000");
+      cy.get("#cob-cidade").type("Mogi das Cruzes");
+      cy.get("#cob-estado").type("SP");
+
+      cy.get(".ent-apelido").type("Casa");
+      cy.get(".ent-tipo-residencia").select("casa");
+      cy.get(".ent-tipo-logradouro").select("rua");
+      cy.get(".ent-logradouro").type("Rua Entrega");
+      cy.get(".ent-numero").type("456");
+      cy.get(".ent-bairro").type("Centro");
+      cy.get(".ent-cep").type("08700000");
+      cy.get(".ent-cidade").type("Mogi das Cruzes");
+      cy.get(".ent-estado").type("SP");
+
+      cy.intercept("POST", "**/api/clientes").as("criarCliente");
+
+      cy.get(".btn-salvar-link").click();
+
+      cy.wait("@criarCliente").then((interception) => {
+        expect(interception.response.statusCode).to.equal(409);
+        expect(interception.response.body.erro).to.equal("Este CPF já está cadastrado");
+      });
+    });
+  });
+
+    it("CT11 - Não deve cadastrar dois clientes com o mesmo email", () => {
+      cy.criarClienteViaApi().then((clienteExistente) => {
+
+        cy.visit("/cadastro");
+
+        const cpfNovo = `${Date.now()}`.slice(-11);
+
+        cy.get("#nome").type("Cliente Email Duplicado");
+        cy.get("#genero").select("masculino");
+        cy.get("#nascimento").type("2000-05-15");
+        cy.get("#cpf").type(cpfNovo);
+        cy.get("#tipo-telefone").select("celular");
+        cy.get("#ddd-telefone").type("11");
+        cy.get("#numero-telefone").type("922222222");
+        cy.get("#email").type(clienteExistente.email); // mesmo email já cadastrado
+        cy.get("#senha").type("Teste@123");
+        cy.get("#confirmar-senha").type("Teste@123");
+
+        cy.get("#cob-tipo-residencia").select("casa");
+        cy.get("#cob-tipo-logradouro").select("rua");
+        cy.get("#cob-logradouro").type("Rua Teste");
+        cy.get("#cob-numero").type("123");
+        cy.get("#cob-bairro").type("Centro");
+        cy.get("#cob-cep").type("08700000");
+        cy.get("#cob-cidade").type("Mogi das Cruzes");
+        cy.get("#cob-estado").type("SP");
+
+        cy.get(".ent-apelido").type("Casa");
+        cy.get(".ent-tipo-residencia").select("casa");
+        cy.get(".ent-tipo-logradouro").select("rua");
+        cy.get(".ent-logradouro").type("Rua Entrega");
+        cy.get(".ent-numero").type("456");
+        cy.get(".ent-bairro").type("Centro");
+        cy.get(".ent-cep").type("08700000");
+        cy.get(".ent-cidade").type("Mogi das Cruzes");
+        cy.get(".ent-estado").type("SP");
+
+        cy.intercept("POST", "**/api/clientes").as("criarCliente");
+
+        cy.get(".btn-salvar-link").click();
+
+        cy.wait("@criarCliente").then((interception) => {
+          expect(interception.response.statusCode).to.equal(409);
+          expect(interception.response.body.erro).to.equal("Este email já está cadastrado");
+        });
+      });
+    });
+
+  });
 });
