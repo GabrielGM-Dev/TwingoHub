@@ -147,4 +147,156 @@ describe("CRUD de Clientes - Alterar", () => {
         });
     });
 
+    describe("Endereços - Alteração Isolada", () => {
+        it("CT14 - RNF0034 - Alterar um endereço não deve afetar os dados pessoais do cliente", () => {
+            cy.criarClienteViaApi().then((cliente) => {
+            cy.visit(`/perfil?id=${cliente.id}`);
+
+            // Edita SÓ o endereço de entrega
+            cy.get("#lista-enderecos .btn-editar").first().click();
+
+            const novoLogradouro = `Rua RNF0034 ${Date.now()}`;
+            cy.get("#novo-logradouro").clear().type(novoLogradouro);
+
+            cy.intercept("PUT", "**/api/perfil/*/endereco/*").as("atualizarEndereco");
+            cy.get("#modal-endereco .btn-salvar").click();
+            cy.wait("@atualizarEndereco");
+
+            cy.reload();
+
+            // Os dados pessoais devem continuar exatamente como estavam
+            cy.get("#campo-nome").should("have.value", cliente.nome);
+            cy.get("#campo-email").should("have.value", cliente.email);
+            cy.get("#campo-cpf").should("have.value", cliente.cpf);
+            cy.get("#campo-telefone").should("have.value", cliente.telefone);
+
+            // E o endereço realmente mudou
+            cy.get("#lista-enderecos .item-detalhe").should("contain", novoLogradouro);
+            });
+        });
+    });
+
+    describe("Perfil - Alterar Senha", () => {
+
+    it("CT23 - RF0028 - Deve permitir alterar apenas a senha, sem afetar os demais dados", () => {
+        cy.criarClienteViaApi().then((cliente) => {
+
+            cy.visit(`/perfil?id=${cliente.id}`);
+
+            // ============================
+            // ABRE O MODAL DE SENHA
+            // ============================
+
+            cy.get(".btn-link-senha").click();
+            cy.get("#modal-senha").should("have.class", "aberto");
+
+            // ============================
+            // PREENCHE E SALVA A NOVA SENHA
+            // ============================
+
+            const novaSenha = "NovaSenha@456";
+
+            cy.get("#senha-atual").type(cliente.senha);
+            cy.get("#nova-senha").type(novaSenha);
+            cy.get("#confirmar-senha").type(novaSenha);
+
+            cy.intercept("PUT", "**/api/perfil/*/senha").as("atualizarSenha");
+
+            cy.on("window:alert", (mensagem) => {
+                expect(mensagem).to.equal("Senha atualizada com sucesso!");
+            });
+
+            cy.get("#modal-senha .btn-salvar").click();
+
+            cy.wait("@atualizarSenha").its("response.statusCode").should("eq", 200);
+
+            // O modal deve fechar após o sucesso
+            cy.get("#modal-senha").should("not.have.class", "aberto");
+
+            // ============================
+            // CONFIRMA QUE OS DEMAIS DADOS NÃO FORAM AFETADOS (RNF0034 / RF0028)
+            // ============================
+
+            cy.reload();
+
+            cy.get("#campo-nome").should("have.value", cliente.nome);
+            cy.get("#campo-email").should("have.value", cliente.email);
+            cy.get("#campo-cpf").should("have.value", cliente.cpf);
+            cy.get("#campo-telefone").should("have.value", cliente.telefone);
+        });
+    });
+
+        it("CT15 - RF0028 - Não deve alterar a senha se a senha atual estiver incorreta", () => {
+            cy.criarClienteViaApi().then((cliente) => {
+
+                cy.visit(`/perfil?id=${cliente.id}`);
+
+                cy.get(".btn-link-senha").click();
+
+                cy.get("#senha-atual").type("SenhaErrada@999");
+                cy.get("#nova-senha").type("NovaSenha@456");
+                cy.get("#confirmar-senha").type("NovaSenha@456");
+
+                cy.intercept("PUT", "**/api/perfil/*/senha").as("atualizarSenha");
+
+                cy.on("window:alert", (mensagem) => {
+                    expect(mensagem).to.equal("Senha atual incorreta");
+                });
+
+                cy.get("#modal-senha .btn-salvar").click();
+
+                cy.wait("@atualizarSenha").its("response.statusCode").should("eq", 401);
+            });
+        });
+
+        it("CT16 - RNF0031 - Não deve alterar para uma senha fraca", () => {
+            cy.criarClienteViaApi().then((cliente) => {
+
+                cy.visit(`/perfil?id=${cliente.id}`);
+
+                cy.get(".btn-link-senha").click();
+
+                cy.get("#senha-atual").type(cliente.senha);
+                cy.get("#nova-senha").type("senhafraca");
+                cy.get("#confirmar-senha").type("senhafraca");
+
+                cy.intercept("PUT", "**/api/perfil/*/senha").as("atualizarSenha");
+
+                cy.on("window:alert", (mensagem) => {
+                    expect(mensagem).to.equal(
+                        "A senha deve ter no mínimo 8 caracteres, com maiúsculas, minúsculas e caracteres especiais"
+                    );
+                });
+
+                cy.get("#modal-senha .btn-salvar").click();
+
+                cy.wait("@atualizarSenha").its("response.statusCode").should("eq", 400);
+            });
+        });
+
+        it("CT17 - RNF0032 - Não deve alterar a senha se a confirmação não coincidir", () => {
+            cy.criarClienteViaApi().then((cliente) => {
+
+                cy.visit(`/perfil?id=${cliente.id}`);
+
+                cy.get(".btn-link-senha").click();
+
+                cy.get("#senha-atual").type(cliente.senha);
+                cy.get("#nova-senha").type("NovaSenha@456");
+                cy.get("#confirmar-senha").type("NovaSenha@789");
+
+                cy.intercept("PUT", "**/api/perfil/*/senha").as("atualizarSenha");
+
+                cy.on("window:alert", (mensagem) => {
+                    expect(mensagem).to.equal("As senhas não coincidem");
+                });
+
+                cy.get("#modal-senha .btn-salvar").click();
+
+                cy.wait("@atualizarSenha").its("response.statusCode").should("eq", 400);
+            });
+        });
+
+    });
+
 });
