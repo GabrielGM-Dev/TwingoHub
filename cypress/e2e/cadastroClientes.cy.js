@@ -75,8 +75,6 @@ describe("Cadastro de Cliente", () => {
     cy.get("#senha").type("Teste@123");
     cy.get("#confirmar-senha").type("Teste@123");
 
-    
-
     cy.get(".ent-apelido").type("Casa");
     cy.get(".ent-tipo-residencia").select("casa");
     cy.get(".ent-tipo-logradouro").select("rua");
