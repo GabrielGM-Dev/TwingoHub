@@ -66,7 +66,6 @@ function renderizarEnderecoCobranca(perfil) {
     const container = document.getElementById('lista-endereco-cobranca');
     container.innerHTML = '';
 
-    // Se vier como array por engano, pega só o primeiro item — deixa a tela funcionando mesmo assim
     let cobranca = perfil.endereco_cobranca;
     if (Array.isArray(cobranca)) {
         cobranca = cobranca.length > 0 ? cobranca[0] : null;
@@ -99,7 +98,7 @@ function abrirEdicaoCobranca() {
     const cobranca = perfilAtual.endereco_cobranca;
     if (!cobranca) return;
 
-    idEnderecoEditando = null; // marca especial: null significa "não é endereço de entrega"
+    idEnderecoEditando = null; 
     editandoCobranca = true;
 
     document.getElementById('modal-endereco-titulo').textContent = 'Editar endereço de cobrança';
@@ -189,7 +188,6 @@ async function salvarSenha() {
     }
 }
 
-// ---- Endereço: abrir para CRIAR ----
 function abrirNovoEndereco() {
     editandoCobranca = false;
     document.querySelector('.campo:has(#novo-apelido)').style.display = '';
@@ -211,7 +209,6 @@ function abrirNovoEndereco() {
     abrirModal('modal-endereco');
 }
 
-// ---- Endereço: abrir para EDITAR (preenche com o que já existe) ----
 function abrirEdicaoEndereco(id) {
     const endereco = perfilAtual.enderecos.find(e => e.id === id);
     if (!endereco) return;
@@ -234,7 +231,6 @@ function abrirEdicaoEndereco(id) {
     abrirModal('modal-endereco');
 }
 
-// Decide se CRIA ou ATUALIZA, dependendo se idEnderecoEditando está preenchido
 async function salvarEndereco() {
     const dados = {
         apelido: document.getElementById("novo-apelido").value,
@@ -280,7 +276,6 @@ async function removerEndereco(id) {
     carregarPerfil();
 }
 
-// ---- Cartão: abrir para CRIAR ----
 function abrirNovoCartao() {
     idCartaoEditando = null;
     document.getElementById('modal-cartao-titulo').textContent = 'Novo cartão de crédito';
@@ -296,9 +291,6 @@ function abrirNovoCartao() {
     abrirModal('modal-cartao');
 }
 
-// ---- Cartão: abrir para EDITAR ----
-// Não é possível reexibir o número completo (só guardamos os 4 últimos dígitos),
-// então o campo fica em branco, com instrução clara de que só precisa preencher se quiser TROCAR o número
 function abrirEdicaoCartao(id) {
     const cartao = perfilAtual.cartoes.find(c => c.id === id);
     if (!cartao) return;

@@ -3,7 +3,7 @@ const router = express.Router();
 const path = require("path");
 const clienteController = require("../controller/clienteController");
 
-// ---- Páginas da loja (lado do cliente) ----
+// Paginas da loja (lado do cliente)
 router.get("/home", (req, res) => {
   res.sendFile(path.join(__dirname, "..", "view", "home.html"));
 });
@@ -44,7 +44,7 @@ router.get("/motor", (req, res) => {
   res.sendFile(path.join(__dirname, "..", "view", "motor.html"));
 });
 
-// ---- Rotas da API (já existiam) ----
+// Rotas da API 
 router.get("/api/clientes", clienteController.listarClientes);
 router.post("/api/clientes", clienteController.criarCliente);
 router.get("/api/clientes/:id", clienteController.buscarClientePorId);
@@ -68,10 +68,10 @@ router.delete(
 router.patch('/api/clientes/:id/inativar', clienteController.inativarCliente);
 router.patch('/api/clientes/:id/reativar', clienteController.reativarCliente);
 
-//edição de endereço e cartão
+//edição de endereço
 router.put('/api/perfil/:id/endereco/:enderecoId', clienteController.atualizarEndereco);
 router.put('/api/perfil/:id/enderecoCobranca/:enderecoId', clienteController.atualizarEnderecoCobranca);
 router.put('/api/perfil/:id/cobranca', clienteController.atualizarCobranca);
-router.put('/api/perfil/:id/cartao/:cartaoId', clienteController.atualizarCartao);
+//router.put('/api/perfil/:id/cartao/:cartaoId', clienteController.atualizarCartao);
 
 module.exports = router;

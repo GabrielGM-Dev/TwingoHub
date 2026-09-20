@@ -37,7 +37,6 @@ function filtrarClientes() {
   }
 }
 
-// Busca os clientes reais na API e desenha a tabela
 document.addEventListener('DOMContentLoaded', function () {
     carregarClientes();
 
@@ -96,7 +95,6 @@ function renderizarTabela(clientes) {
     filtrarClientes();
 }
 
-// Guarda a ação (inativar/reativar) esperando confirmação no modal
 let acaoPendente = null;
 
 function abrirConfirmacao(id, tipo) {

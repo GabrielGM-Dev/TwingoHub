@@ -75,8 +75,7 @@ describe("Cadastro de Cliente", () => {
     cy.get("#senha").type("Teste@123");
     cy.get("#confirmar-senha").type("Teste@123");
 
-    // ENDEREÇO DE COBRANÇA
-    // Não preencher
+    
 
     cy.get(".ent-apelido").type("Casa");
     cy.get(".ent-tipo-residencia").select("casa");
@@ -98,7 +97,7 @@ describe("Cadastro de Cliente", () => {
   });
 
   it("CT03 - RN0022 - Não deve cadastrar cliente sem endereço de entrega", () => {
-    // DADOS PESSOAIS
+    
     cy.get("#nome").type("Cliente Teste Sem Entrega");
     cy.get("#genero").select("masculino");
     cy.get("#nascimento").type("2000-05-15");
@@ -110,7 +109,7 @@ describe("Cadastro de Cliente", () => {
     cy.get("#senha").type("Teste@123");
     cy.get("#confirmar-senha").type("Teste@123");
 
-    // ENDEREÇO DE COBRANÇA
+    
     cy.get("#cob-tipo-residencia").select("casa");
     cy.get("#cob-tipo-logradouro").select("rua");
     cy.get("#cob-logradouro").type("Rua Cobranca Cypress");
@@ -119,9 +118,6 @@ describe("Cadastro de Cliente", () => {
     cy.get("#cob-cep").type("08700000");
     cy.get("#cob-cidade").type("Mogi das Cruzes");
     cy.get("#cob-estado").type("SP");
-
-    // ENDEREÇO DE ENTREGA
-    // Não preencher
 
     cy.intercept("POST", "**/api/clientes").as("criarCliente");
 
@@ -137,7 +133,7 @@ describe("Cadastro de Cliente", () => {
   });
 
   it("CT04 - RN0023 - Não deve cadastrar endereço com campo obrigatório ausente", () => {
-    // DADOS PESSOAIS
+  
     cy.get("#nome").type("Cliente Teste Endereco Incompleto");
     cy.get("#genero").select("masculino");
     cy.get("#nascimento").type("2000-05-15");
@@ -149,19 +145,16 @@ describe("Cadastro de Cliente", () => {
     cy.get("#senha").type("Teste@123");
     cy.get("#confirmar-senha").type("Teste@123");
 
-    // ENDEREÇO DE COBRANÇA
+    
     cy.get("#cob-tipo-residencia").select("casa");
     cy.get("#cob-tipo-logradouro").select("rua");
     cy.get("#cob-logradouro").type("Rua Teste Cypress");
-
-    // Número obrigatório NÃO preenchido
 
     cy.get("#cob-bairro").type("Centro");
     cy.get("#cob-cep").type("08700000");
     cy.get("#cob-cidade").type("Mogi das Cruzes");
     cy.get("#cob-estado").type("SP");
 
-    // ENDEREÇO DE ENTREGA
     cy.get(".ent-apelido").type("Casa");
     cy.get(".ent-tipo-residencia").select("casa");
     cy.get(".ent-tipo-logradouro").select("rua");
@@ -182,8 +175,6 @@ describe("Cadastro de Cliente", () => {
   });
 
   it("CT05 - RN0026 - Não deve cadastrar cliente sem nome", () => {
-    // DADOS PESSOAIS
-    // Nome NÃO preenchido
 
     cy.get("#genero").select("masculino");
     cy.get("#nascimento").type("2000-05-15");
@@ -195,7 +186,6 @@ describe("Cadastro de Cliente", () => {
     cy.get("#senha").type("Teste@123");
     cy.get("#confirmar-senha").type("Teste@123");
 
-    // ENDEREÇO DE COBRANÇA
     cy.get("#cob-tipo-residencia").select("casa");
     cy.get("#cob-tipo-logradouro").select("rua");
     cy.get("#cob-logradouro").type("Rua Cobranca Cypress");
@@ -205,7 +195,6 @@ describe("Cadastro de Cliente", () => {
     cy.get("#cob-cidade").type("Mogi das Cruzes");
     cy.get("#cob-estado").type("SP");
 
-    // ENDEREÇO DE ENTREGA
     cy.get(".ent-apelido").type("Casa");
     cy.get(".ent-tipo-residencia").select("casa");
     cy.get(".ent-tipo-logradouro").select("rua");
@@ -228,7 +217,7 @@ describe("Cadastro de Cliente", () => {
   });
 
   it("CT06 - RNF0031 - Não deve cadastrar com senha fraca", () => {
-    // DADOS PESSOAIS
+
     cy.get("#nome").type("Cliente Teste Senha Fraca");
     cy.get("#genero").select("masculino");
     cy.get("#nascimento").type("2000-05-15");
@@ -238,11 +227,9 @@ describe("Cadastro de Cliente", () => {
     cy.get("#numero-telefone").type("944444444");
     cy.get("#email").type("cliente.senhafraca@example.com");
 
-    // SENHA FRACA
     cy.get("#senha").type("teste123");
     cy.get("#confirmar-senha").type("teste123");
 
-    // ENDEREÇO DE COBRANÇA
     cy.get("#cob-tipo-residencia").select("casa");
     cy.get("#cob-tipo-logradouro").select("rua");
     cy.get("#cob-logradouro").type("Rua Cobranca Cypress");
@@ -252,7 +239,6 @@ describe("Cadastro de Cliente", () => {
     cy.get("#cob-cidade").type("Mogi das Cruzes");
     cy.get("#cob-estado").type("SP");
 
-    // ENDEREÇO DE ENTREGA
     cy.get(".ent-apelido").type("Casa");
     cy.get(".ent-tipo-residencia").select("casa");
     cy.get(".ent-tipo-logradouro").select("rua");
@@ -271,7 +257,7 @@ describe("Cadastro de Cliente", () => {
   });
 
   it("CT07 - RNF0032 - Não deve cadastrar com senhas diferentes", () => {
-    // DADOS PESSOAIS
+
     cy.get("#nome").type("Cliente Teste Confirmacao");
     cy.get("#genero").select("masculino");
     cy.get("#nascimento").type("2000-05-15");
@@ -281,11 +267,9 @@ describe("Cadastro de Cliente", () => {
     cy.get("#numero-telefone").type("933333333");
     cy.get("#email").type("cliente.confirmacao@example.com");
 
-    // SENHAS DIFERENTES
     cy.get("#senha").type("Teste@123");
     cy.get("#confirmar-senha").type("Teste@456");
 
-    // ENDEREÇO DE COBRANÇA
     cy.get("#cob-tipo-residencia").select("casa");
     cy.get("#cob-tipo-logradouro").select("rua");
     cy.get("#cob-logradouro").type("Rua Cobranca Cypress");
@@ -295,7 +279,6 @@ describe("Cadastro de Cliente", () => {
     cy.get("#cob-cidade").type("Mogi das Cruzes");
     cy.get("#cob-estado").type("SP");
 
-    // ENDEREÇO DE ENTREGA
     cy.get(".ent-apelido").type("Casa");
     cy.get(".ent-tipo-residencia").select("casa");
     cy.get(".ent-tipo-logradouro").select("rua");
@@ -320,23 +303,19 @@ describe("Cadastro de Cliente", () => {
       senha: "Teste@123",
     };
 
-    // Dados pessoais
     cy.get("#nome").type(cliente.nome);
     cy.get("#genero").select("Masculino");
     cy.get("#nascimento").type("2000-01-01");
     cy.get("#cpf").type(cliente.cpf);
 
-    // Telefone
     cy.get("#tipo-telefone").select("Celular");
     cy.get("#ddd-telefone").type("11");
     cy.get("#numero-telefone").type("999999999");
 
-    // Acesso
     cy.get("#email").type(cliente.email);
     cy.get("#senha").type(cliente.senha);
     cy.get("#confirmar-senha").type(cliente.senha);
 
-    // Endereço de cobrança
     cy.get("#cob-tipo-residencia").select("Casa");
     cy.get("#cob-tipo-logradouro").select("Rua");
     cy.get("#cob-logradouro").type("Rua Teste");
@@ -346,7 +325,6 @@ describe("Cadastro de Cliente", () => {
     cy.get("#cob-cidade").type("São Paulo");
     cy.get("#cob-estado").type("SP");
 
-    // Endereço de entrega
     cy.get(".ent-apelido").first().type("Casa");
     cy.get(".ent-tipo-residencia").first().select("Casa");
     cy.get(".ent-tipo-logradouro").first().select("Rua");
@@ -357,15 +335,12 @@ describe("Cadastro de Cliente", () => {
     cy.get(".ent-cidade").first().type("São Paulo");
     cy.get(".ent-estado").first().type("SP");
 
-    // Salva
     cy.get(".btn-salvar-link").click();
 
-    // Confirma que o cadastro foi realizado
     cy.contains("Cliente cadastrado com sucesso!", {
       timeout: 10000,
     }).should("be.visible");
 
-    // Consulta o cliente criado
     cy.request("GET", "/api/clientes").then((response) => {
       const clienteCriado = response.body.find(
         (item) => item.email === cliente.email,
@@ -373,10 +348,8 @@ describe("Cadastro de Cliente", () => {
 
       expect(clienteCriado).to.exist;
 
-      // A API não deve devolver a senha em texto puro
       expect(clienteCriado.senha).to.not.exist;
 
-      // O hash também não deve ser exposto pela API
       expect(clienteCriado.senha_hash).to.not.exist;
     });
   });
@@ -397,10 +370,6 @@ describe("Cadastro de Cliente", () => {
       email: `cliente2${timestamp}@email.com`,
       senha: "Teste@123",
     };
-
-    // ==================================================
-    // PRIMEIRO CLIENTE
-    // ==================================================
 
     cy.get("#nome").type(cliente1.nome);
     cy.get("#genero").select("Masculino");
@@ -439,10 +408,6 @@ describe("Cadastro de Cliente", () => {
     cy.contains("Cliente cadastrado com sucesso!", {
       timeout: 10000,
     }).should("be.visible");
-
-    // ==================================================
-    // SEGUNDO CLIENTE
-    // ==================================================
 
     cy.visit("/cadastro");
 
@@ -484,10 +449,6 @@ describe("Cadastro de Cliente", () => {
       timeout: 10000,
     }).should("be.visible");
 
-    // ==================================================
-    // VERIFICA OS CÓDIGOS
-    // ==================================================
-
     cy.request("GET", "/api/clientes").then((response) => {
       const clienteCadastrado1 = response.body.find(
         (item) => item.email === cliente1.email,
@@ -500,11 +461,9 @@ describe("Cadastro de Cliente", () => {
       expect(clienteCadastrado1).to.exist;
       expect(clienteCadastrado2).to.exist;
 
-      // Cada cliente deve possuir um código
       expect(clienteCadastrado1.codigo).to.exist;
       expect(clienteCadastrado2.codigo).to.exist;
 
-      // Os códigos devem ser diferentes
       expect(clienteCadastrado1.codigo).to.not.equal(clienteCadastrado2.codigo);
     });
   });
@@ -519,7 +478,7 @@ describe("Cadastro de Cliente", () => {
       cy.get("#nome").type("Cliente CPF Duplicado");
       cy.get("#genero").select("masculino");
       cy.get("#nascimento").type("2000-05-15");
-      cy.get("#cpf").type(clienteExistente.cpf); // mesmo CPF já cadastrado
+      cy.get("#cpf").type(clienteExistente.cpf); 
       cy.get("#tipo-telefone").select("celular");
       cy.get("#ddd-telefone").type("11");
       cy.get("#numero-telefone").type("911111111");
@@ -571,7 +530,7 @@ describe("Cadastro de Cliente", () => {
         cy.get("#tipo-telefone").select("celular");
         cy.get("#ddd-telefone").type("11");
         cy.get("#numero-telefone").type("922222222");
-        cy.get("#email").type(clienteExistente.email); // mesmo email já cadastrado
+        cy.get("#email").type(clienteExistente.email); 
         cy.get("#senha").type("Teste@123");
         cy.get("#confirmar-senha").type("Teste@123");
 
