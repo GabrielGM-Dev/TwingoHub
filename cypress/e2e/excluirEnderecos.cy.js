@@ -1,5 +1,5 @@
 describe("Endereços - Excluir", () => {
-  it("CT16 - Deve permitir excluir um endereço de entrega", () => {
+  it("CT01 - Deve permitir excluir um endereço de entrega", () => {
     cy.criarClienteViaApi().then((cliente) => {
       cy.visit(`/perfil?id=${cliente.id}`);
 

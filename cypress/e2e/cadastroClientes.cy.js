@@ -3,59 +3,35 @@ describe("Cadastro de Cliente", () => {
     cy.visit("/cadastro");
   });
 
-  it("CT01 - deve cadastrar um cliente com sucesso", () => {
+  it("CT01 - Deve cadastrar um cliente com sucesso", () => {
     cy.get("#nome").type("Cliente Teste Cypress");
-
     cy.get("#genero").select("masculino");
-
     cy.get("#nascimento").type("2000-05-15");
-
     cy.get("#cpf").type("52998000725");
-
     cy.get("#tipo-telefone").select("celular");
-
     cy.get("#ddd-telefone").type("11");
-
     cy.get("#numero-telefone").type("999999999");
-
     cy.get("#email").type("cliente.cypress510@example.com");
-
     cy.get("#senha").type("Teste@123");
-
     cy.get("#confirmar-senha").type("Teste@123");
 
     cy.get("#cob-tipo-residencia").select("casa");
-
     cy.get("#cob-tipo-logradouro").select("rua");
-
     cy.get("#cob-logradouro").type("Rua Teste Cypress");
-
     cy.get("#cob-numero").type("123");
-
     cy.get("#cob-bairro").type("Centro");
-
     cy.get("#cob-cep").type("08700000");
-
     cy.get("#cob-cidade").type("Mogi das Cruzes");
-
     cy.get("#cob-estado").type("SP");
 
     cy.get(".ent-apelido").type("Casa");
-
     cy.get(".ent-tipo-residencia").select("casa");
-
     cy.get(".ent-tipo-logradouro").select("rua");
-
     cy.get(".ent-logradouro").type("Rua Entrega Cypress");
-
     cy.get(".ent-numero").type("456");
-
     cy.get(".ent-bairro").type("Centro");
-
     cy.get(".ent-cep").type("08700000");
-
     cy.get(".ent-cidade").type("Mogi das Cruzes");
-
     cy.get(".ent-estado").type("SP");
 
     cy.get(".btn-salvar-link").click();
@@ -95,7 +71,6 @@ describe("Cadastro de Cliente", () => {
   });
 
   it("CT03 - RN0022 - Não deve cadastrar cliente sem endereço de entrega", () => {
-    
     cy.get("#nome").type("Cliente Teste Sem Entrega");
     cy.get("#genero").select("masculino");
     cy.get("#nascimento").type("2000-05-15");
@@ -107,7 +82,6 @@ describe("Cadastro de Cliente", () => {
     cy.get("#senha").type("Teste@123");
     cy.get("#confirmar-senha").type("Teste@123");
 
-    
     cy.get("#cob-tipo-residencia").select("casa");
     cy.get("#cob-tipo-logradouro").select("rua");
     cy.get("#cob-logradouro").type("Rua Cobranca Cypress");
@@ -131,7 +105,6 @@ describe("Cadastro de Cliente", () => {
   });
 
   it("CT04 - RN0023 - Não deve cadastrar endereço com campo obrigatório ausente", () => {
-  
     cy.get("#nome").type("Cliente Teste Endereco Incompleto");
     cy.get("#genero").select("masculino");
     cy.get("#nascimento").type("2000-05-15");
@@ -143,7 +116,6 @@ describe("Cadastro de Cliente", () => {
     cy.get("#senha").type("Teste@123");
     cy.get("#confirmar-senha").type("Teste@123");
 
-    
     cy.get("#cob-tipo-residencia").select("casa");
     cy.get("#cob-tipo-logradouro").select("rua");
     cy.get("#cob-logradouro").type("Rua Teste Cypress");
@@ -173,7 +145,6 @@ describe("Cadastro de Cliente", () => {
   });
 
   it("CT05 - RN0026 - Não deve cadastrar cliente sem nome", () => {
-
     cy.get("#genero").select("masculino");
     cy.get("#nascimento").type("2000-05-15");
     cy.get("#cpf").type("33344455566");
@@ -215,7 +186,6 @@ describe("Cadastro de Cliente", () => {
   });
 
   it("CT06 - RNF0031 - Não deve cadastrar com senha fraca", () => {
-
     cy.get("#nome").type("Cliente Teste Senha Fraca");
     cy.get("#genero").select("masculino");
     cy.get("#nascimento").type("2000-05-15");
@@ -255,7 +225,6 @@ describe("Cadastro de Cliente", () => {
   });
 
   it("CT07 - RNF0032 - Não deve cadastrar com senhas diferentes", () => {
-
     cy.get("#nome").type("Cliente Teste Confirmacao");
     cy.get("#genero").select("masculino");
     cy.get("#nascimento").type("2000-05-15");
@@ -406,68 +375,18 @@ describe("Cadastro de Cliente", () => {
   });
 
   describe("Cadastro de Cliente - Unicidade", () => {
-
-  it("CT09 - Não deve cadastrar dois clientes com o mesmo CPF", () => {
-    cy.criarClienteViaApi().then((clienteExistente) => {
-
-      cy.visit("/cadastro");
-
-      cy.get("#nome").type("Cliente CPF Duplicado");
-      cy.get("#genero").select("masculino");
-      cy.get("#nascimento").type("2000-05-15");
-      cy.get("#cpf").type(clienteExistente.cpf); 
-      cy.get("#tipo-telefone").select("celular");
-      cy.get("#ddd-telefone").type("11");
-      cy.get("#numero-telefone").type("911111111");
-      cy.get("#email").type(`cpfduplicado${Date.now()}@example.com`);
-      cy.get("#senha").type("Teste@123");
-      cy.get("#confirmar-senha").type("Teste@123");
-
-      cy.get("#cob-tipo-residencia").select("casa");
-      cy.get("#cob-tipo-logradouro").select("rua");
-      cy.get("#cob-logradouro").type("Rua Teste");
-      cy.get("#cob-numero").type("123");
-      cy.get("#cob-bairro").type("Centro");
-      cy.get("#cob-cep").type("08700000");
-      cy.get("#cob-cidade").type("Mogi das Cruzes");
-      cy.get("#cob-estado").type("SP");
-
-      cy.get(".ent-apelido").type("Casa");
-      cy.get(".ent-tipo-residencia").select("casa");
-      cy.get(".ent-tipo-logradouro").select("rua");
-      cy.get(".ent-logradouro").type("Rua Entrega");
-      cy.get(".ent-numero").type("456");
-      cy.get(".ent-bairro").type("Centro");
-      cy.get(".ent-cep").type("08700000");
-      cy.get(".ent-cidade").type("Mogi das Cruzes");
-      cy.get(".ent-estado").type("SP");
-
-      cy.intercept("POST", "**/api/clientes").as("criarCliente");
-
-      cy.get(".btn-salvar-link").click();
-
-      cy.wait("@criarCliente").then((interception) => {
-        expect(interception.response.statusCode).to.equal(409);
-        expect(interception.response.body.erro).to.equal("Este CPF já está cadastrado");
-      });
-    });
-  });
-
-    it("CT10 - Não deve cadastrar dois clientes com o mesmo email", () => {
+    it("CT09 - Não deve cadastrar dois clientes com o mesmo CPF", () => {
       cy.criarClienteViaApi().then((clienteExistente) => {
-
         cy.visit("/cadastro");
 
-        const cpfNovo = `${Date.now()}`.slice(-11);
-
-        cy.get("#nome").type("Cliente Email Duplicado");
+        cy.get("#nome").type("Cliente CPF Duplicado");
         cy.get("#genero").select("masculino");
         cy.get("#nascimento").type("2000-05-15");
-        cy.get("#cpf").type(cpfNovo);
+        cy.get("#cpf").type(clienteExistente.cpf);
         cy.get("#tipo-telefone").select("celular");
         cy.get("#ddd-telefone").type("11");
-        cy.get("#numero-telefone").type("922222222");
-        cy.get("#email").type(clienteExistente.email); 
+        cy.get("#numero-telefone").type("911111111");
+        cy.get("#email").type(`cpfduplicado${Date.now()}@example.com`);
         cy.get("#senha").type("Teste@123");
         cy.get("#confirmar-senha").type("Teste@123");
 
@@ -496,10 +415,60 @@ describe("Cadastro de Cliente", () => {
 
         cy.wait("@criarCliente").then((interception) => {
           expect(interception.response.statusCode).to.equal(409);
-          expect(interception.response.body.erro).to.equal("Este email já está cadastrado");
+          expect(interception.response.body.erro).to.equal(
+            "Este CPF já está cadastrado",
+          );
         });
       });
     });
 
+    it("CT10 - Não deve cadastrar dois clientes com o mesmo email", () => {
+      cy.criarClienteViaApi().then((clienteExistente) => {
+        cy.visit("/cadastro");
+
+        const cpfNovo = `${Date.now()}`.slice(-11);
+
+        cy.get("#nome").type("Cliente Email Duplicado");
+        cy.get("#genero").select("masculino");
+        cy.get("#nascimento").type("2000-05-15");
+        cy.get("#cpf").type(cpfNovo);
+        cy.get("#tipo-telefone").select("celular");
+        cy.get("#ddd-telefone").type("11");
+        cy.get("#numero-telefone").type("922222222");
+        cy.get("#email").type(clienteExistente.email);
+        cy.get("#senha").type("Teste@123");
+        cy.get("#confirmar-senha").type("Teste@123");
+
+        cy.get("#cob-tipo-residencia").select("casa");
+        cy.get("#cob-tipo-logradouro").select("rua");
+        cy.get("#cob-logradouro").type("Rua Teste");
+        cy.get("#cob-numero").type("123");
+        cy.get("#cob-bairro").type("Centro");
+        cy.get("#cob-cep").type("08700000");
+        cy.get("#cob-cidade").type("Mogi das Cruzes");
+        cy.get("#cob-estado").type("SP");
+
+        cy.get(".ent-apelido").type("Casa");
+        cy.get(".ent-tipo-residencia").select("casa");
+        cy.get(".ent-tipo-logradouro").select("rua");
+        cy.get(".ent-logradouro").type("Rua Entrega");
+        cy.get(".ent-numero").type("456");
+        cy.get(".ent-bairro").type("Centro");
+        cy.get(".ent-cep").type("08700000");
+        cy.get(".ent-cidade").type("Mogi das Cruzes");
+        cy.get(".ent-estado").type("SP");
+
+        cy.intercept("POST", "**/api/clientes").as("criarCliente");
+
+        cy.get(".btn-salvar-link").click();
+
+        cy.wait("@criarCliente").then((interception) => {
+          expect(interception.response.statusCode).to.equal(409);
+          expect(interception.response.body.erro).to.equal(
+            "Este email já está cadastrado",
+          );
+        });
+      });
+    });
   });
 });

@@ -1,16 +1,13 @@
 describe("CRUD de Clientes - Inativar e Reativar", () => {
-  it("CT12 - RF0023 - Deve permitir inativar um cliente", () => {
+  it("CT01 - RF0023 - Deve permitir inativar um cliente", () => {
     cy.criarClienteViaApi().then((cliente) => {
-  
       cy.visit("/admin/clientes");
 
       cy.contains("#corpo-tabela tr", cliente.nome, {
         timeout: 10000,
       }).should("be.visible");
 
-      cy.intercept("PATCH", "**/api/clientes/*/inativar").as(
-        "inativarCliente",
-      );
+      cy.intercept("PATCH", "**/api/clientes/*/inativar").as("inativarCliente");
 
       cy.contains("#corpo-tabela tr", cliente.nome).within(() => {
         cy.contains("inativar").click();
@@ -34,18 +31,15 @@ describe("CRUD de Clientes - Inativar e Reativar", () => {
     });
   });
 
-  it("CT13 - RF0023 - Cliente inativado não deve ser excluído", () => {
+  it("CT02 - RF0023 - Cliente inativado não deve ser excluído", () => {
     cy.criarClienteViaApi().then((cliente) => {
-
       cy.visit("/admin/clientes");
 
       cy.contains("#corpo-tabela tr", cliente.nome, {
         timeout: 10000,
       }).should("be.visible");
 
-      cy.intercept("PATCH", "**/api/clientes/*/inativar").as(
-        "inativarCliente",
-      );
+      cy.intercept("PATCH", "**/api/clientes/*/inativar").as("inativarCliente");
 
       cy.contains("#corpo-tabela tr", cliente.nome).within(() => {
         cy.contains("inativar").click();
@@ -70,7 +64,7 @@ describe("CRUD de Clientes - Inativar e Reativar", () => {
     });
   });
 
-  it("CT15 - RF0023 - Deve permitir reativar um cliente inativo", () => {
+  it("CT03 - RF0023 - Deve permitir reativar um cliente inativo", () => {
     cy.criarClienteViaApi().then((cliente) => {
       cy.request("PATCH", `/api/clientes/${cliente.id}/inativar`);
 
@@ -87,9 +81,7 @@ describe("CRUD de Clientes - Inativar e Reativar", () => {
         "Inativo",
       );
 
-      cy.intercept("PATCH", "**/api/clientes/*/reativar").as(
-        "reativarCliente",
-      );
+      cy.intercept("PATCH", "**/api/clientes/*/reativar").as("reativarCliente");
 
       cy.contains("#corpo-tabela tr", cliente.nome).within(() => {
         cy.contains("reativar").click();

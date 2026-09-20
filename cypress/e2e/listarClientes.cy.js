@@ -1,7 +1,6 @@
 describe("CRUD de Clientes - Consultar", () => {
-  it("CT10 - RF0024 - Deve consultar e listar clientes cadastrados no admin", () => {
+  it("CT01 - RF0024 - Deve consultar e listar clientes cadastrados no admin", () => {
     cy.criarClienteViaApi().then((cliente) => {
-
       cy.visit("/admin/clientes");
 
       cy.contains("#corpo-tabela tr", cliente.nome, {
@@ -19,9 +18,8 @@ describe("CRUD de Clientes - Consultar", () => {
     });
   });
 
-  it("CT14 - RF0024 - Deve exibir os dados do cliente no Perfil", () => {
+  it("CT02 - RF0024 - Deve exibir os dados do cliente no Perfil", () => {
     cy.criarClienteViaApi().then((cliente) => {
-
       cy.visit(`/perfil?id=${cliente.id}`);
 
       cy.get("#perfil-codigo", { timeout: 10000 }).should(
@@ -36,10 +34,7 @@ describe("CRUD de Clientes - Consultar", () => {
       cy.get("#campo-telefone").should("have.value", cliente.telefone);
       cy.get("#campo-email").should("have.value", cliente.email);
 
-      cy.get("#lista-enderecos").should(
-        "contain",
-        cliente.entregas[0].apelido,
-      );
+      cy.get("#lista-enderecos").should("contain", cliente.entregas[0].apelido);
     });
   });
 });
