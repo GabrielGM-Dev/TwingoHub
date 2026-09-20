@@ -1,9 +1,6 @@
 describe("CRUD de Clientes - Alterar", () => {
 
     it("CT11 - RF0022 - Deve permitir alterar os dados cadastrais pelo Perfil", () => {
-        // O cliente é criado direto via API: o formulário de cadastro já é
-        // testado em cadastroClientes.cy.js, aqui só precisamos de um
-        // cliente existente para editar.
         cy.criarClienteViaApi().then((cliente) => {
             const timestamp = Date.now();
 
@@ -13,21 +10,11 @@ describe("CRUD de Clientes - Alterar", () => {
                 telefone: "(11) 988888888",
             };
 
-            // ============================
-            // ACESSA O PERFIL DO CLIENTE
-            // (a edição de dados cadastrais é feita no Perfil, não no admin)
-            // ============================
-
             cy.visit(`/perfil?id=${cliente.id}`);
 
-            // Confere que o Perfil carregou os dados corretos do cliente
             cy.get("#campo-nome").should("have.value", cliente.nome);
             cy.get("#campo-email").should("have.value", cliente.email);
             cy.get("#campo-telefone").should("have.value", cliente.telefone);
-
-            // ============================
-            // ALTERA OS DADOS
-            // ============================
 
             cy.get("#campo-nome").clear().type(alterado.nome);
             cy.get("#campo-email").clear().type(alterado.email);
@@ -42,11 +29,6 @@ describe("CRUD de Clientes - Alterar", () => {
             cy.get(".btn-salvar-secao").click();
 
             cy.wait("@atualizarPerfil").its("response.statusCode").should("eq", 200);
-
-            // ============================
-            // VERIFICA A ALTERAÇÃO
-            // ============================
-
             cy.reload();
 
             cy.get("#campo-nome").should("have.value", alterado.nome);
@@ -60,25 +42,15 @@ describe("CRUD de Clientes - Alterar", () => {
 
             cy.visit(`/perfil?id=${cliente.id}`);
 
-            // O cliente já nasce com 1 endereço de entrega (cadastrado via criarClienteViaApi)
             cy.get("#lista-enderecos .item-endereco-cartao").should("have.length", 1);
-
-            // ============================
-            // ABRE A EDIÇÃO PELO ÍCONE DE LÁPIS
-            // ============================
 
             cy.get("#lista-enderecos .btn-editar").first().click();
 
             cy.get("#modal-endereco").should("have.class", "aberto");
             cy.get("#modal-endereco-titulo").should("contain", "Editar endereço de entrega");
 
-            // Confere que o modal veio preenchido com os dados já existentes
             cy.get("#novo-apelido").should("have.value", "Casa");
             cy.get("#novo-logradouro").should("have.value", "Rua Teste");
-
-            // ============================
-            // ALTERA E SALVA
-            // ============================
 
             const novoLogradouro = `Rua Editada ${Date.now()}`;
 
@@ -91,15 +63,9 @@ describe("CRUD de Clientes - Alterar", () => {
 
             cy.wait("@atualizarEndereco").its("response.statusCode").should("eq", 200);
 
-            // ============================
-            // VERIFICA A ALTERAÇÃO NA LISTA
-            // ============================
-
             cy.get("#lista-enderecos .item-detalhe")
                 .should("contain", novoLogradouro)
                 .and("contain", "999");
-
-            // Continua existindo só 1 endereço (foi uma edição, não uma criação)
             cy.get("#lista-enderecos .item-endereco-cartao").should("have.length", 1);
         });
     });
@@ -111,20 +77,11 @@ describe("CRUD de Clientes - Alterar", () => {
 
             cy.get("#lista-endereco-cobranca .item-endereco-cartao").should("have.length", 1);
 
-            // ============================
-            // ABRE A EDIÇÃO
-            // ============================
-
             cy.get("#lista-endereco-cobranca .btn-editar").click();
 
             cy.get("#modal-endereco-titulo").should("contain", "Editar endereço de cobrança");
 
-            // O campo de apelido não se aplica a endereço de cobrança, deve ficar escondido
             cy.get(".campo:has(#novo-apelido)").should("not.be.visible");
-
-            // ============================
-            // ALTERA E SALVA
-            // ============================
 
             const novaCidade = `Cidade Editada ${Date.now()}`;
 
@@ -136,13 +93,8 @@ describe("CRUD de Clientes - Alterar", () => {
 
             cy.wait("@atualizarCobranca").its("response.statusCode").should("eq", 200);
 
-            // ============================
-            // VERIFICA A ALTERAÇÃO
-            // ============================
-
             cy.get("#lista-endereco-cobranca .item-detalhe").should("contain", novaCidade);
 
-            // Continua existindo só 1 endereço de cobrança (RN0021 - exatamente um)
             cy.get("#lista-endereco-cobranca .item-endereco-cartao").should("have.length", 1);
         });
     });
@@ -152,7 +104,6 @@ describe("CRUD de Clientes - Alterar", () => {
             cy.criarClienteViaApi().then((cliente) => {
             cy.visit(`/perfil?id=${cliente.id}`);
 
-            // Edita SÓ o endereço de entrega
             cy.get("#lista-enderecos .btn-editar").first().click();
 
             const novoLogradouro = `Rua RNF0034 ${Date.now()}`;
@@ -164,13 +115,11 @@ describe("CRUD de Clientes - Alterar", () => {
 
             cy.reload();
 
-            // Os dados pessoais devem continuar exatamente como estavam
             cy.get("#campo-nome").should("have.value", cliente.nome);
             cy.get("#campo-email").should("have.value", cliente.email);
             cy.get("#campo-cpf").should("have.value", cliente.cpf);
             cy.get("#campo-telefone").should("have.value", cliente.telefone);
 
-            // E o endereço realmente mudou
             cy.get("#lista-enderecos .item-detalhe").should("contain", novoLogradouro);
             });
         });
@@ -183,16 +132,8 @@ describe("CRUD de Clientes - Alterar", () => {
 
             cy.visit(`/perfil?id=${cliente.id}`);
 
-            // ============================
-            // ABRE O MODAL DE SENHA
-            // ============================
-
             cy.get(".btn-link-senha").click();
             cy.get("#modal-senha").should("have.class", "aberto");
-
-            // ============================
-            // PREENCHE E SALVA A NOVA SENHA
-            // ============================
 
             const novaSenha = "NovaSenha@456";
 
@@ -210,12 +151,7 @@ describe("CRUD de Clientes - Alterar", () => {
 
             cy.wait("@atualizarSenha").its("response.statusCode").should("eq", 200);
 
-            // O modal deve fechar após o sucesso
             cy.get("#modal-senha").should("not.have.class", "aberto");
-
-            // ============================
-            // CONFIRMA QUE OS DEMAIS DADOS NÃO FORAM AFETADOS (RNF0034 / RF0028)
-            // ============================
 
             cy.reload();
 

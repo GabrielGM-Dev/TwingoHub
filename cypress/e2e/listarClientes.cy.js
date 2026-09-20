@@ -1,10 +1,6 @@
 describe("CRUD de Clientes - Consultar", () => {
   it("CT10 - RF0024 - Deve consultar e listar clientes cadastrados no admin", () => {
     cy.criarClienteViaApi().then((cliente) => {
-      // ============================
-      // CONSULTA A LISTA (ADMIN)
-      // ============================
-      // A listagem de admin mostra: nome, email, telefone, cidade/estado e status.
 
       cy.visit("/admin/clientes");
 
@@ -25,12 +21,6 @@ describe("CRUD de Clientes - Consultar", () => {
 
   it("CT14 - RF0024 - Deve exibir os dados do cliente no Perfil", () => {
     cy.criarClienteViaApi().then((cliente) => {
-      // ============================
-      // CONSULTA OS DADOS (PERFIL)
-      // ============================
-      // O Perfil mostra os dados completos do próprio cliente: código,
-      // nome, gênero, nascimento, CPF, telefone, email e endereços —
-      // campos diferentes dos exibidos na listagem do admin.
 
       cy.visit(`/perfil?id=${cliente.id}`);
 

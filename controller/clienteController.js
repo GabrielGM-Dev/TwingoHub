@@ -1,7 +1,6 @@
 const bcrypt = require('bcrypt');
 const clienteModel = require('../model/clienteModel.js');
 
-// Verifica se todos os campos obrigatórios de um endereço foram preenchidos (RN0023)
 function validarEndereco(endereco, tipoEndereco) {
     const camposObrigatorios = [
         'tipoResidencia', 'tipoLogradouro', 'logradouro',
