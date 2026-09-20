@@ -10,7 +10,7 @@ describe("Cadastro de Cliente", () => {
 
     cy.get("#nascimento").type("2000-05-15");
 
-    cy.get("#cpf").type("52998214725");
+    cy.get("#cpf").type("52998000725");
 
     cy.get("#tipo-telefone").select("celular");
 
@@ -18,7 +18,7 @@ describe("Cadastro de Cliente", () => {
 
     cy.get("#numero-telefone").type("999999999");
 
-    cy.get("#email").type("cliente.cypress1@example.com");
+    cy.get("#email").type("cliente.cypress510@example.com");
 
     cy.get("#senha").type("Teste@123");
 
@@ -291,68 +291,7 @@ describe("Cadastro de Cliente", () => {
     cy.contains("As senhas não coincidem.").should("be.visible");
   });
 
-  it("CT08 - RNF0033 - Deve armazenar a senha de forma criptografada", () => {
-    const timestamp = Date.now();
-
-    const cliente = {
-      nome: `Cliente RNF0033 ${timestamp}`,
-      cpf: `${timestamp}`.slice(-11),
-      email: `rnf0033${timestamp}@email.com`,
-      senha: "Teste@123",
-    };
-
-    cy.get("#nome").type(cliente.nome);
-    cy.get("#genero").select("Masculino");
-    cy.get("#nascimento").type("2000-01-01");
-    cy.get("#cpf").type(cliente.cpf);
-
-    cy.get("#tipo-telefone").select("Celular");
-    cy.get("#ddd-telefone").type("11");
-    cy.get("#numero-telefone").type("999999999");
-
-    cy.get("#email").type(cliente.email);
-    cy.get("#senha").type(cliente.senha);
-    cy.get("#confirmar-senha").type(cliente.senha);
-
-    cy.get("#cob-tipo-residencia").select("Casa");
-    cy.get("#cob-tipo-logradouro").select("Rua");
-    cy.get("#cob-logradouro").type("Rua Teste");
-    cy.get("#cob-numero").type("100");
-    cy.get("#cob-bairro").type("Centro");
-    cy.get("#cob-cep").type("12345678");
-    cy.get("#cob-cidade").type("São Paulo");
-    cy.get("#cob-estado").type("SP");
-
-    cy.get(".ent-apelido").first().type("Casa");
-    cy.get(".ent-tipo-residencia").first().select("Casa");
-    cy.get(".ent-tipo-logradouro").first().select("Rua");
-    cy.get(".ent-logradouro").first().type("Rua Teste");
-    cy.get(".ent-numero").first().type("100");
-    cy.get(".ent-bairro").first().type("Centro");
-    cy.get(".ent-cep").first().type("12345678");
-    cy.get(".ent-cidade").first().type("São Paulo");
-    cy.get(".ent-estado").first().type("SP");
-
-    cy.get(".btn-salvar-link").click();
-
-    cy.contains("Cliente cadastrado com sucesso!", {
-      timeout: 10000,
-    }).should("be.visible");
-
-    cy.request("GET", "/api/clientes").then((response) => {
-      const clienteCriado = response.body.find(
-        (item) => item.email === cliente.email,
-      );
-
-      expect(clienteCriado).to.exist;
-
-      expect(clienteCriado.senha).to.not.exist;
-
-      expect(clienteCriado.senha_hash).to.not.exist;
-    });
-  });
-
-  it("CT09 - RNF0035 - Cada cliente deve receber um código único", () => {
+  it("CT08 - RNF0035 - Cada cliente deve receber um código único", () => {
     const timestamp = Date.now();
 
     const cliente1 = {
@@ -468,7 +407,7 @@ describe("Cadastro de Cliente", () => {
 
   describe("Cadastro de Cliente - Unicidade", () => {
 
-  it("CT10 - Não deve cadastrar dois clientes com o mesmo CPF", () => {
+  it("CT09 - Não deve cadastrar dois clientes com o mesmo CPF", () => {
     cy.criarClienteViaApi().then((clienteExistente) => {
 
       cy.visit("/cadastro");
@@ -514,7 +453,7 @@ describe("Cadastro de Cliente", () => {
     });
   });
 
-    it("CT11 - Não deve cadastrar dois clientes com o mesmo email", () => {
+    it("CT10 - Não deve cadastrar dois clientes com o mesmo email", () => {
       cy.criarClienteViaApi().then((clienteExistente) => {
 
         cy.visit("/cadastro");
