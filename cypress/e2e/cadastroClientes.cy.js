@@ -3,7 +3,7 @@ describe("Cadastro de Cliente", () => {
     cy.visit("/cadastro");
   });
 
-  it("deve cadastrar um cliente com sucesso", () => {
+  it("CT01 - deve cadastrar um cliente com sucesso", () => {
     cy.get("#nome").type("Cliente Teste Cypress");
 
     cy.get("#genero").select("masculino");
