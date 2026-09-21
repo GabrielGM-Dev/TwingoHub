@@ -157,6 +157,12 @@ async function removerEndereco(req, res) {
 async function adicionarCartao(req, res) {
     try {
         const { numeroCartao, nomeImpresso, bandeira, validadeMes, validadeAno, preferencial } = req.body;
+
+        const erro = validarCartao(req.body, true); // true = número é obrigatório (é criação)
+        if (erro) {
+            return res.status(400).json({ erro });
+        }
+
         const numeroFinal4 = numeroCartao.replace(/\s/g, '').slice(-4);
 
         const id = await clienteModel.adicionarCartao(req.params.id, {
@@ -168,6 +174,24 @@ async function adicionarCartao(req, res) {
         console.error(erro);
         res.status(500).json({ erro: 'Erro ao adicionar cartão' });
     }
+}
+
+const BANDEIRAS_PERMITIDAS = ['Visa', 'Mastercard', 'Elo', 'American Express'];
+
+function validarCartao(cartao, exigirNumero) {
+    if (exigirNumero && (!cartao.numeroCartao || cartao.numeroCartao.trim() === '')) {
+        return 'O número do cartão é obrigatório';
+    }
+    if (!cartao.nomeImpresso || cartao.nomeImpresso.trim() === '') {
+        return 'O nome impresso no cartão é obrigatório';
+    }
+    if (!cartao.bandeira || cartao.bandeira.trim() === '') {
+        return 'A bandeira do cartão é obrigatória';
+    }
+    if (!BANDEIRAS_PERMITIDAS.includes(cartao.bandeira)) {
+        return 'Bandeira não registrada no sistema';
+    }
+    return null;
 }
 
 async function removerCartao(req, res) {
@@ -278,6 +302,12 @@ async function atualizarCobranca(req, res) {
 async function atualizarCartao(req, res) {
     try {
         const { numeroCartao, nomeImpresso, bandeira, preferencial } = req.body;
+
+        const erro = validarCartao(req.body, false); // false = número é opcional (pode manter o atual)
+        if (erro) {
+            return res.status(400).json({ erro });
+        }
+
         const numeroFinal4 = numeroCartao ? numeroCartao.replace(/\s/g, '').slice(-4) : null;
 
         await clienteModel.atualizarCartao(req.params.cartaoId, req.params.id, {
@@ -299,6 +329,7 @@ module.exports = {
     adicionarEndereco,
     removerEndereco,
     adicionarCartao,
+    validarCartao,
     removerCartao,
     listarClientes,
     buscarClientePorId,

@@ -7,11 +7,11 @@ describe("Cadastro de Cliente", () => {
     cy.get("#nome").type("Cliente Teste Cypress");
     cy.get("#genero").select("masculino");
     cy.get("#nascimento").type("2000-05-15");
-    cy.get("#cpf").type("52998000725");
+    cy.get("#cpf").type("22998000725");
     cy.get("#tipo-telefone").select("celular");
     cy.get("#ddd-telefone").type("11");
     cy.get("#numero-telefone").type("999999999");
-    cy.get("#email").type("cliente.cypress510@example.com");
+    cy.get("#email").type("cliente.cypress890@example.com");
     cy.get("#senha").type("Teste@123");
     cy.get("#confirmar-senha").type("Teste@123");
 

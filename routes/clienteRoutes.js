@@ -72,6 +72,6 @@ router.patch('/api/clientes/:id/reativar', clienteController.reativarCliente);
 router.put('/api/perfil/:id/endereco/:enderecoId', clienteController.atualizarEndereco);
 router.put('/api/perfil/:id/enderecoCobranca/:enderecoId', clienteController.atualizarEnderecoCobranca);
 router.put('/api/perfil/:id/cobranca', clienteController.atualizarCobranca);
-//router.put('/api/perfil/:id/cartao/:cartaoId', clienteController.atualizarCartao);
+router.put('/api/perfil/:id/cartao/:cartaoId', clienteController.atualizarCartao);
 
 module.exports = router;
