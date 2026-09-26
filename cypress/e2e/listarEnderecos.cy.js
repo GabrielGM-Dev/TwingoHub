@@ -1,5 +1,5 @@
 describe("Endereços - Consultar e Listar", () => {
-  it("CT01 - Deve listar o endereço de entrega do cliente", () => {
+  it("CT01 - RN0022 - Deve listar o endereço de entrega do cliente", () => {
     cy.criarClienteViaApi().then((cliente) => {
       cy.visit(`/perfil?id=${cliente.id}`);
 
@@ -16,7 +16,7 @@ describe("Endereços - Consultar e Listar", () => {
     });
   });
 
-  it("CT02 - Deve listar o endereço de cobrança do cliente", () => {
+  it("CT02 - RN0021 - Deve listar o endereço de cobrança do cliente", () => {
     cy.criarClienteViaApi().then((cliente) => {
       cy.visit(`/perfil?id=${cliente.id}`);
 
