@@ -14,6 +14,9 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.use('/', clienteRoutes);
 app.use('/', adminRoutes);
 
+const produtoRoutes = require('./routes/produtoRoutes');
+app.use('/', produtoRoutes);
+
 app.get('/', (req, res) => {
     res.send('Hello World!');
 });
