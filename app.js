@@ -17,6 +17,9 @@ app.use('/', adminRoutes);
 const produtoRoutes = require('./routes/produtoRoutes');
 app.use('/', produtoRoutes);
 
+const pedidoRoutes = require('./routes/pedidoRoutes');
+app.use('/', pedidoRoutes);
+
 app.get('/', (req, res) => {
     res.send('Hello World!');
 });
