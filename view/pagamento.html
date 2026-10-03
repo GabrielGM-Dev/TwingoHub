@@ -45,67 +45,46 @@
 
             <section class="pagamento-form">
 
-                <!-- RF0038 seleção de endereço de entrega é obrigatória -->
+                <!-- RF0038: seleção de endereço de entrega -->
                 <div class="bloco-pagamento">
                     <h3><i class="fa-solid fa-truck"></i> Endereço de entrega</h3>
                     <div class="campo">
-                        <select>
-                            <option>Rua das Flores, 123 — Jardim Paulista, São Paulo/SP</option>
-                            <option>Av. Central, 456 — Centro, Rio de Janeiro/RJ</option>
+                        <select id="select-endereco-entrega">
+                            <!-- Preenchido dinamicamente por pagamento.js -->
                         </select>
                     </div>
                 </div>
 
-                <!-- RF0036 cartões salvos no perfil -->
+                <!-- RF0036: cartões salvos no perfil -->
                 <div class="bloco-pagamento">
                     <h3><i class="fa-regular fa-credit-card"></i> Cartões cadastrados</h3>
 
-                    <label class="cartao-opcao">
-                        <input type="checkbox" checked>
-                        <div class="cartao-opcao-info">
-                            <span class="cartao-bandeira-nome">Visa •••• 4321</span>
-                            <span class="cartao-validade">Válido até 05/2029</span>
-                        </div>
-                        <div class="campo-valor-cartao">
-                            <label>Valor neste cartão</label>
-                            <input type="number" value="150.00" min="10" step="0.01">
-                        </div>
-                    </label>
-
-                    <label class="cartao-opcao">
-                        <input type="checkbox">
-                        <div class="cartao-opcao-info">
-                            <span class="cartao-bandeira-nome">Mastercard •••• 8890</span>
-                            <span class="cartao-validade">Válido até 11/2027</span>
-                        </div>
-                        <div class="campo-valor-cartao">
-                            <label>Valor neste cartão</label>
-                            <input type="number" value="0.00" min="10" step="0.01">
-                        </div>
-                    </label>
+                    <div id="lista-cartoes-pagamento">
+                        <!-- Preenchido dinamicamente por pagamento.js -->
+                    </div>
 
                     <p class="aviso-regra">
                         <i class="fa-solid fa-circle-info"></i>
-                        O valor mínimo por cartão é de R$ 10,00, exceto quando o restante for coberto por cupom.
+                        O valor mínimo por cartão é de R$ 10,00. Marque o(s) cartão(ões) que deseja usar e informe o valor em cada um.
                     </p>
                 </div>
 
-                <!-- RF0036 cadastrar novo cartão na hora -->
+                <!-- RF0036: cadastrar novo cartão na hora -->
                 <div class="bloco-pagamento">
                     <h3><i class="fa-solid fa-plus"></i> Adicionar novo cartão</h3>
 
                     <div class="form-grid-pagamento">
                         <div class="campo campo-largo-pagamento">
                             <label>Número do cartão</label>
-                            <input type="text" placeholder="0000 0000 0000 0000">
+                            <input type="text" id="novo-cartao-numero" placeholder="0000 0000 0000 0000">
                         </div>
                         <div class="campo">
                             <label>Nome impresso</label>
-                            <input type="text">
+                            <input type="text" id="novo-cartao-nome">
                         </div>
                         <div class="campo">
                             <label>Bandeira</label>
-                            <select>
+                            <select id="novo-cartao-bandeira">
                                 <option value="">Selecione</option>
                                 <option>Visa</option>
                                 <option>Mastercard</option>
@@ -115,43 +94,11 @@
                         </div>
                         <div class="campo">
                             <label>Código de segurança</label>
-                            <input type="text" maxlength="4" placeholder="000">
+                            <input type="text" id="novo-cartao-cvv" maxlength="4" placeholder="000">
                         </div>
                     </div>
 
-                    <label class="checkbox-salvar">
-                        <input type="checkbox" checked>
-                        Salvar este cartão no meu perfil para usar em compras futuras
-                    </label>
-                </div>
-
-                <!-- RF0037/RN0033 cupons -->
-                <div class="bloco-pagamento">
-                    <h3><i class="fa-solid fa-tag"></i> Cupons</h3>
-
-                    <div class="campo-cupom-pagamento">
-                        <label>Cupom promocional</label>
-                        <div class="cupom-linha">
-                            <input type="text" placeholder="Ex: TWINGO10">
-                            <button type="button" class="btn-aplicar-cupom">Aplicar</button>
-                        </div>
-                        <p class="aviso-regra"><i class="fa-solid fa-circle-info"></i> Apenas um cupom promocional pode ser usado por compra.</p>
-                    </div>
-
-                    <div class="campo-cupom-pagamento">
-                        <label>Cupom de troca</label>
-                        <div class="cupom-linha">
-                            <input type="text" placeholder="Ex: TROCA-8842">
-                            <button type="button" class="btn-aplicar-cupom">Aplicar</button>
-                        </div>
-                    </div>
-
-                    <div class="cupons-aplicados">
-                        <span class="tag-cupom-aplicado">
-                            <i class="fa-solid fa-tag"></i> TROCA-8842 — R$ 34,50
-                            <button type="button" class="remover-cupom-aplicado" title="Remover">×</button>
-                        </span>
-                    </div>
+                    <button type="button" class="btn-aplicar-cupom" onclick="adicionarNovoCartao()">Adicionar cartão</button>
                 </div>
 
             </section>
@@ -159,42 +106,28 @@
             <aside class="pagamento-resumo">
                 <h3>Resumo do pagamento</h3>
 
+                <div id="resumo-itens">
+                    <!-- Preenchido dinamicamente por pagamento.js -->
+                </div>
+
                 <div class="resumo-linha">
                     <span>Subtotal</span>
-                    <span>R$ 483,10</span>
+                    <span id="resumo-subtotal">R$ 0,00</span>
                 </div>
                 <div class="resumo-linha">
                     <span>Frete</span>
-                    <span>R$ 24,90</span>
-                </div>
-                <div class="resumo-linha">
-                    <span>Cupons aplicados</span>
-                    <span>— R$ 34,50</span>
+                    <span id="resumo-frete">R$ 0,00</span>
                 </div>
                 <div class="resumo-linha resumo-total">
                     <span>Total</span>
-                    <span>R$ 473,50</span>
+                    <span id="resumo-total">R$ 0,00</span>
                 </div>
 
-                <div class="resumo-divisao">
-                    <p>Distribuição do pagamento</p>
-                    <div class="resumo-linha">
-                        <span>Cupom de troca</span>
-                        <span>R$ 34,50</span>
-                    </div>
-                    <div class="resumo-linha">
-                        <span>Cartão Visa •••• 4321</span>
-                        <span>R$ 150,00</span>
-                    </div>
-                    <div class="resumo-linha aviso-restante">
-                        <span>Restante a distribuir</span>
-                        <span>R$ 289,00</span>
-                    </div>
-                </div>
+                <p id="erro-pagamento" class="mensagem-erro"></p>
 
-                <a href="/confirmacao" class="btn-finalizar-pagamento">
+                <button type="button" class="btn-finalizar-pagamento" onclick="finalizarCompra()">
                     <i class="fa-solid fa-lock"></i> Finalizar compra
-                </a>
+                </button>
             </aside>
 
         </div>
@@ -204,5 +137,7 @@
         <p>2026 TwingoHub.</p>
     </footer>
 
+    <script src="/js/carrinhoLocal.js"></script>
+    <script src="/js/pagamento.js"></script>
 </body>
 </html>

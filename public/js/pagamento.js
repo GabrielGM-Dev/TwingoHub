@@ -1,9 +1,11 @@
-const ID_CLIENTE_TESTE = 1; // mesma lógica de teste usada no Perfil
-
+let idClienteAtual = null;
 let carrinho = [];
 let perfilCliente = null;
 
 document.addEventListener('DOMContentLoaded', async function () {
+    const parametros = new URLSearchParams(window.location.search);
+    idClienteAtual = parametros.get('id') || 1; // 1 = cliente de teste padrão (Maria Oliveira)
+
     carrinho = obterCarrinhoLocal();
 
     if (carrinho.length === 0) {
@@ -12,13 +14,41 @@ document.addEventListener('DOMContentLoaded', async function () {
         return;
     }
 
-    const resposta = await fetch('/api/perfil/' + ID_CLIENTE_TESTE);
+    const resposta = await fetch('/api/perfil/' + idClienteAtual);
     perfilCliente = await resposta.json();
 
     renderizarEnderecos(perfilCliente.enderecos);
     renderizarCartoes(perfilCliente.cartoes);
     renderizarResumo();
 });
+
+async function adicionarNovoCartao() {
+    const numeroCartao = document.getElementById('novo-cartao-numero').value;
+    const nomeImpresso = document.getElementById('novo-cartao-nome').value;
+    const bandeira = document.getElementById('novo-cartao-bandeira').value;
+
+    if (!numeroCartao || !nomeImpresso || !bandeira) {
+        alert('Preencha todos os campos do novo cartão.');
+        return;
+    }
+
+    await fetch('/api/perfil/' + idClienteAtual + '/cartao', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ numeroCartao, nomeImpresso, bandeira, preferencial: false }),
+    });
+
+    // Recarrega a lista de cartões, pra já aparecer o novo e poder ser selecionado
+    const resposta = await fetch('/api/perfil/' + idClienteAtual);
+    perfilCliente = await resposta.json();
+    renderizarCartoes(perfilCliente.cartoes);
+
+    // Limpa o formulário de novo cartão
+    document.getElementById('novo-cartao-numero').value = '';
+    document.getElementById('novo-cartao-nome').value = '';
+    document.getElementById('novo-cartao-bandeira').value = '';
+    document.getElementById('novo-cartao-cvv').value = '';
+}
 
 function renderizarEnderecos(enderecos) {
     const select = document.getElementById('select-endereco-entrega');
@@ -72,6 +102,9 @@ function formatarMoeda(valor) {
 }
 
 async function finalizarCompra() {
+     const erroEl = document.getElementById('erro-pagamento');
+    erroEl.textContent = '';
+    
     const enderecoEntregaId = document.getElementById('select-endereco-entrega').value;
 
     const pagamentos = [];
@@ -124,6 +157,6 @@ async function finalizarCompra() {
         limparCarrinhoLocal();
         window.location.href = '/confirmacao?pedidoId=' + resultado.pedidoId;
     } else {
-        alert(resultado.erro);
+        erroEl.textContent = resultado.erro;
     }
 }

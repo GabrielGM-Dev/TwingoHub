@@ -1,9 +1,13 @@
-const ID_CLIENTE_TESTE = 1;
+let idClienteAtual = null;
 
-document.addEventListener('DOMContentLoaded', carregarHistorico);
+document.addEventListener('DOMContentLoaded', function () {
+    const parametros = new URLSearchParams(window.location.search);
+    idClienteAtual = parametros.get('id') || 1;
+    carregarHistorico();
+});
 
 async function carregarHistorico() {
-    const resposta = await fetch('/api/pedidos/cliente/' + ID_CLIENTE_TESTE);
+    const resposta = await fetch('/api/pedidos/cliente/' + idClienteAtual);
     const pedidos = await resposta.json();
 
     const container = document.getElementById('lista-pedidos-cliente');
