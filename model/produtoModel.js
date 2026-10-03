@@ -60,9 +60,15 @@ async function listarProdutos(filtros) {
     return linhas;
 }
 
-// Busca um produto específico, com todos os detalhes + lista de categorias
+// Busca um produto específico, com todos os detalhes + lista de categorias.
+// Lista as colunas de propósito: valor_custo é dado interno e não pode sair na rota pública.
 async function buscarProdutoPorId(produtoId) {
-    const [produtos] = await db.query('SELECT * FROM produtos WHERE id = ?', [produtoId]);
+    const [produtos] = await db.query(
+        `SELECT id, codigo, nome, descricao, marca, codigo_barras, valor_venda,
+                quantidade_estoque, ativo, imagem_url
+         FROM produtos WHERE id = ?`,
+        [produtoId]
+    );
 
     if (produtos.length === 0) {
         return null;
