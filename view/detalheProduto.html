@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="/css/style.css">
     <link rel="stylesheet" href="/css/home.css">
     <link rel="stylesheet" href="/css/detalheProduto.css">
+    <link rel="stylesheet" href="/css/loja.css">
 </head>
 <body>
 
@@ -44,61 +45,43 @@
     <main class="produto-container">
 
         <nav class="trilha-navegacao">
-            <a href="/home">Início</a> / <a href="/motor">Motor</a> / <span>Correia Dentada</span>
+            <a href="/home">Início</a> / <span id="trilha-categoria">—</span> / <span id="trilha-produto">Carregando...</span>
         </nav>
 
         <div class="produto-layout">
 
-            <!-- Galeria de imagens -->
             <section class="produto-galeria">
-                <img src="/images/kitCorreia.png" alt="Correia-dentada" class="galeria-principal" id="imagem-principal">
-                <div class="galeria-miniaturas">
-                    <img src="/images/kitCorreia.png" alt="Miniatura 1" class="miniatura ativa">
-                    <img src="/images/kitCorreia.png" alt="Miniatura 2" class="miniatura">
-                    <img src="/images/kitCorreia.png" alt="Miniatura 3" class="miniatura">
-                </div>
+                <img src="/images/kitCorreia.png" alt="Produto" class="galeria-principal" id="imagem-principal"
+                     onerror="this.onerror=null;this.src='/images/kitCorreia.png'">
             </section>
 
-            <!-- Informações principais -->
             <section class="produto-info">
 
-                <h1>Kit correia dentada</h1>
+                <h1 id="nome-produto">Carregando...</h1>
 
-                <p class="produto-preco-detalhe">R$ 89,90</p>
-                <span class="produto-estoque-badge disponivel"> Em estoque 23 unidades</span>
+                <p class="produto-preco-detalhe" id="preco-produto">—</p>
+                <span class="produto-estoque-badge disponivel" id="estoque-produto"></span>
 
-                <p class="produto-descricao">
-                    Kit Correia dentada original para Renault Twingo. Fabricada com material de alta resistência.
+                <p class="produto-descricao" id="descricao-produto"></p>
 
                 <div class="produto-compra">
                     <div class="produto-quantidade">
                         <label for="qtd-produto">Qtd.</label>
-                        <input type="number" id="qtd-produto" value="1" min="1" max="10">
+                        <input type="number" id="qtd-produto" value="1" min="1" max="1">
                     </div>
                 </div>
-                <button type="button" class="btn-comprar btn-comprar-detalhe">
+                <button type="button" class="btn-comprar btn-comprar-detalhe" id="btn-adicionar">
                         <i class="fa-solid fa-cart-plus"></i>
                         Adicionar ao carrinho
                 </button>
+                <p class="mensagem-produto-erro" id="mensagem-produto"></p>
             </section>
 
         </div>
 
-        <!-- Compatibilidade com o veículo -->
-        <section class="produto-secao">
-            <h2>Compatibilidade</h2>
-            <p class="compat-texto">Esta peça é compatível com as seguintes versões do Renault Twingo: Twingo 1.0</p>
-        </section>
-
-        <!-- Especificações técnicas -->
         <section class="produto-secao">
             <h2>Especificações técnicas</h2>
-            <table class="tabela-especificacoes">
-                <tr><td>Marca</td><td>TwingoHub Original</td></tr>
-                <tr><td>Material</td><td>Borracha</td></tr>
-                <tr><td>Peso</td><td>0,300 kg</td></tr>
-                <tr><td>Dimensões</td><td>12 x 8 x 2 cm</td></tr>
-                <tr><td>Garantia</td><td>90 dias</td></tr>
+            <table class="tabela-especificacoes" id="tabela-especificacoes">
             </table>
         </section>
 
@@ -108,5 +91,7 @@
         <p>2026 TwingoHub.</p>
     </footer>
 
+    <script src="/js/loja.js"></script>
+    <script src="/js/detalheProduto.js"></script>
 </body>
 </html>
