@@ -58,12 +58,13 @@
           <label>Categoria</label>
           <select id="filtro-categoria">
             <option value="todas">Todas</option>
-            <option value="motor">Motor</option>
-            <option value="freios">Freios</option>
-            <option value="suspensao">Suspensão</option>
-            <option value="eletrica">Elétrica</option>
-            <option value="carroceria">Carroceria</option>
-            <option value="interior">Interior</option>
+            <option value="Motor">Motor</option>
+            <option value="Freios">Freios</option>
+            <option value="Suspensão">Suspensão</option>
+            <option value="Elétrica">Elétrica</option>
+            <option value="Carroceria">Carroceria</option>
+            <option value="Interior">Interior</option>
+            <option value="Reposição">Reposição</option>
           </select>
         </div>
 
@@ -93,8 +94,8 @@
 
         <div class="campo-filtro-botoes">
           <div class="campo-filtro-botoes">
-            <button type="button" class="btn-filtrar-produtos">Filtrar</button>
-            <button type="button" class="btn-limpar-filtros">Limpar</button>
+            <button type="button" class="btn-filtrar-produtos" id="btn-filtrar-produtos">Filtrar</button>
+            <button type="button" class="btn-limpar-filtros" id="btn-limpar-filtros">Limpar</button>
           </div>
         </div>
       </section>
@@ -112,117 +113,14 @@
               <th>Ações</th>
             </tr>
           </thead>
-          <tbody>
-            <tr>
-              <td><span class="codigo-produto">TH-FR-1029</span></td>
-              <td>Pastilha de Freio Dianteira</td>
-              <td>
-                <span class="mini-tag">Freios</span>
-                <span class="mini-tag">Reposição</span>
-              </td>
-              <td>R$ 89,90</td>
-              <td><span class="estoque-badge estoque-ok">23 un.</span></td>
-              <td><span class="status-badge status-entregue">Ativo</span></td>
-              <td class="acoes">
-                <a href="/admin/produtos/editar" class="btn-icone">editar</a>
-                <button
-                  class="btn-icone"
-                  onclick="abrirModalEstoque('Pastilha de Freio Dianteira')"
-                >
-                  estoque
-                </button>
-                <button
-                  class="btn-icone"
-                  onclick="abrirModalInativar('Pastilha de Freio Dianteira')"
-                >
-                  inativar
-                </button>
-              </td>
-            </tr>
-            <tr>
-              <td><span class="codigo-produto">TH-AM-2047</span></td>
-              <td>Amortecedor Traseiro</td>
-              <td>
-                <span class="mini-tag">Suspensão</span>
-              </td>
-              <td>R$ 249,90</td>
-              <td><span class="estoque-badge estoque-baixo">3 un.</span></td>
-              <td><span class="status-badge status-entregue">Ativo</span></td>
-              <td class="acoes">
-                <a href="/admin/produtos/editar" class="btn-icone">editar</a>
-                <button
-                  class="btn-icone"
-                  onclick="abrirModalEstoque('Amortecedor Traseiro')"
-                >
-                  estoque
-                </button>
-                <button
-                  class="btn-icone"
-                  onclick="abrirModalInativar('Amortecedor Traseiro')"
-                >
-                  inativar
-                </button>
-              </td>
-            </tr>
-            <tr>
-              <td><span class="codigo-produto">TH-FT-1239</span></td>
-              <td>Filtro de Óleo</td>
-              <td>
-                <span class="mini-tag">Motor</span>
-              </td>
-              <td>R$ 34,50</td>
-              <td><span class="estoque-badge estoque-zerado">0 un.</span></td>
-              <td>
-                <span class="status-badge status-cancelado">Inativo</span>
-                <span
-                  class="mini-tag tag-automatica"
-                  title="Inativado automaticamente por falta de estoque"
-                  >Fora de mercado</span
-                >
-              </td>
-              <td class="acoes">
-                <a href="/admin/produtos/editar" class="btn-icone">editar</a>
-                <button
-                  class="btn-icone"
-                  onclick="abrirModalEstoque('Filtro de Óleo')"
-                >
-                  estoque
-                </button>
-                <button
-                  class="btn-icone"
-                  onclick="abrirModalAtivar('Filtro de Óleo')"
-                >
-                  ativar
-                </button>
-              </td>
-            </tr>
-            <tr>
-              <td><span class="codigo-produto">TH-CR-2020</span></td>
-              <td>Correia Dentada</td>
-              <td>
-                <span class="mini-tag">Motor</span>
-              </td>
-              <td>R$ 129,90</td>
-              <td><span class="estoque-badge estoque-ok">15 un.</span></td>
-              <td><span class="status-badge status-entregue">Ativo</span></td>
-              <td class="acoes">
-                <a href="/admin/produtos/editar" class="btn-icone">editar</a>
-                <button
-                  class="btn-icone"
-                  onclick="abrirModalEstoque('Correia Dentada')"
-                >
-                  estoque
-                </button>
-                <button
-                  class="btn-icone"
-                  onclick="abrirModalInativar('Correia Dentada')"
-                >
-                  inativar
-                </button>
-              </td>
-            </tr>
+          <tbody id="corpo-tabela-produtos">
+            <!-- Linhas preenchidas dinamicamente pelo public/js/produtos.js -->
           </tbody>
         </table>
+
+        <p id="sem-resultados-produtos" class="sem-resultados" style="display: none">
+          Nenhum produto encontrado com esse filtro.
+        </p>
       </section>
     </main>
 

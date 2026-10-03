@@ -37,14 +37,14 @@ router.get("/perfil", (req, res) => {
 });
 
 router.get("/produto-detalhes", (req, res) => {
-  res.sendFile(path.join(__dirname, "..", "view", "produto-detalhes.html"));
+  res.sendFile(path.join(__dirname, "..", "view", "detalheProduto.html"));
 });
 
 router.get("/motor", (req, res) => {
   res.sendFile(path.join(__dirname, "..", "view", "motor.html"));
 });
 
-// Rotas da API 
+// Rotas da API
 router.get("/api/clientes", clienteController.listarClientes);
 router.post("/api/clientes", clienteController.criarCliente);
 router.get("/api/clientes/:id", clienteController.buscarClientePorId);
@@ -65,13 +65,22 @@ router.delete(
 );
 
 // inativar
-router.patch('/api/clientes/:id/inativar', clienteController.inativarCliente);
-router.patch('/api/clientes/:id/reativar', clienteController.reativarCliente);
+router.patch("/api/clientes/:id/inativar", clienteController.inativarCliente);
+router.patch("/api/clientes/:id/reativar", clienteController.reativarCliente);
 
 //edição de endereço
-router.put('/api/perfil/:id/endereco/:enderecoId', clienteController.atualizarEndereco);
-router.put('/api/perfil/:id/enderecoCobranca/:enderecoId', clienteController.atualizarEnderecoCobranca);
-router.put('/api/perfil/:id/cobranca', clienteController.atualizarCobranca);
-router.put('/api/perfil/:id/cartao/:cartaoId', clienteController.atualizarCartao);
+router.put(
+  "/api/perfil/:id/endereco/:enderecoId",
+  clienteController.atualizarEndereco,
+);
+router.put(
+  "/api/perfil/:id/enderecoCobranca/:enderecoId",
+  clienteController.atualizarEnderecoCobranca,
+);
+router.put("/api/perfil/:id/cobranca", clienteController.atualizarCobranca);
+router.put(
+  "/api/perfil/:id/cartao/:cartaoId",
+  clienteController.atualizarCartao,
+);
 
 module.exports = router;
