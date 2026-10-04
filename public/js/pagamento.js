@@ -130,7 +130,7 @@ async function finalizarCompra() {
     const total = subtotal + frete;
 
     const dadosPedido = {
-        clienteId: ID_CLIENTE_TESTE,
+        clienteId: idClienteAtual,
         enderecoEntregaId,
         itens: carrinho.map(item => ({
             produtoId: item.produtoId,
