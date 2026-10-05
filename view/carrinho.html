@@ -66,9 +66,11 @@
                 <h3>Resumo do pedido</h3>
 
                 <div class="campo-cupom">
-                    <input type="text" placeholder="Código do cupom">
-                    <button type="button" class="btn-aplicar-cupom">Aplicar</button>
+                    <input type="text" id="input-cupom" placeholder="Código do cupom">
+                    <button type="button" class="btn-aplicar-cupom" id="btn-aplicar-cupom">Aplicar</button>
                 </div>
+                <p class="erro-cupom" id="erro-cupom"></p>
+                <div class="cupons-aplicados" id="cupons-aplicados"></div>
 
                 <div class="campo-frete">
                     <label for="endereco-frete">Calcular frete para</label>
@@ -88,13 +90,16 @@
                 </div>
                 <div class="resumo-linha">
                     <span>Desconto (cupom)</span>
-                    <span>— R$ 0,00</span>
+                    <span id="resumo-desconto">— R$ 0,00</span>
                 </div>
                 <div class="resumo-linha resumo-total">
                     <span>Total</span>
                     <span id="resumo-total">R$ 0,00</span>
                 </div>
 
+                <p class="aviso-excedente" id="resumo-excedente" style="display: none"></p>
+
+                <!-- O href é ajustado pelo carrinho.js para /pagamento?id=<cliente do carrinho> -->
                 <a href="/pagamento" class="btn-finalizar" id="btn-finalizar">Finalizar compra</a>
             </aside>
 
@@ -106,6 +111,7 @@
     </footer>
 
     <script src="/js/loja.js"></script>
+    <script src="/js/cuponsLocal.js"></script>
     <script src="/js/carrinho.js"></script>
 </body>
 </html>

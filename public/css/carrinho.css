@@ -218,3 +218,43 @@
     flex-wrap: wrap;
   }
 }
+
+.erro-cupom {
+    color: var(--cor-atencao);
+    font-size: 12px;
+    min-height: 16px;
+    margin: -12px 0 8px;
+}
+
+.cupons-aplicados {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.tag-cupom-aplicado {
+    background-color: var(--cor-cupom);
+    color: #ffffff;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.remover-cupom-aplicado {
+    background: none;
+    border: none;
+    color: #ffffff;
+    cursor: pointer;
+    font-size: 14px;
+    line-height: 1;
+}
+
+.aviso-excedente {
+    font-size: 12px;
+    color: #666;
+    margin-top: 10px;
+}

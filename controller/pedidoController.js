@@ -2,6 +2,7 @@ const pedidoModel = require('../model/pedidoModel');
 const freteModel = require('../model/freteModel');
 const cupomModel = require('../model/cupomModel');
 const logModel = require('../model/logModel');
+const carrinhoModel = require('../model/carrinhoModel');
 
 async function criarPedido(req, res) {
     try {
@@ -67,6 +68,9 @@ async function criarPedido(req, res) {
         // 5) Só agora consome os cupons (e gera o cupom de troca do excedente, se houver)
         const cupomTrocaGerado = await cupomModel.consumirCupons(cuponsValidados, excedente, clienteId);
 
+        // 6) Compra concluída: esvazia o carrinho do cliente (senão os mesmos itens reaparecem na tela do carrinho)
+        await carrinhoModel.limparCarrinho(clienteId);
+
         // RNF0012
         await logModel.registrarLog(`cliente-${clienteId}`, 'CRIAR_PEDIDO', 'pedidos', resultado.pedidoId, {
             itens, pagamentos: [...pagamentosCartao, ...pagamentosCupom], subtotal, frete, desconto, total,
@@ -80,24 +84,6 @@ async function criarPedido(req, res) {
     }
 }
 
-    // Usada pela tela de pagamento pra mostrar o frete real (RF0034)
-async function calcularFrete(req, res) {
-        try {
-            const { itens, enderecoEntregaId } = req.body;
-
-            if (!itens || itens.length === 0 || !enderecoEntregaId) {
-                return res.status(400).json({ erro: 'Itens e endereço de entrega são obrigatórios' });
-            }
-
-            const frete = await freteModel.calcularFrete(itens, enderecoEntregaId);
-            res.json({ frete });
-        } catch (erro) {
-            console.error(erro);
-            res.status(500).json({ erro: 'Erro ao calcular frete' });
-        }
-
-}
-
 async function historicoPorCliente(req, res) {
     try {
         const pedidos = await pedidoModel.buscarPedidosPorCliente(req.params.clienteId);
@@ -107,7 +93,6 @@ async function historicoPorCliente(req, res) {
         res.status(500).json({ erro: 'Erro ao buscar histórico de pedidos' });
     }
 }
-
 
 async function buscarPedidoPorId(req, res) {
     try {
@@ -120,4 +105,21 @@ async function buscarPedidoPorId(req, res) {
     }
 }
 
-module.exports = { criarPedido, historicoPorCliente, buscarPedidoPorId,  calcularFrete };
+// Usada pela tela de pagamento para mostrar o frete real (RF0034)
+async function calcularFrete(req, res) {
+    try {
+        const { itens, enderecoEntregaId } = req.body;
+
+        if (!itens || itens.length === 0 || !enderecoEntregaId) {
+            return res.status(400).json({ erro: 'Itens e endereço de entrega são obrigatórios' });
+        }
+
+        const frete = await freteModel.calcularFrete(itens, enderecoEntregaId);
+        res.json({ frete });
+    } catch (erro) {
+        console.error(erro);
+        res.status(500).json({ erro: 'Erro ao calcular frete' });
+    }
+}
+
+module.exports = { criarPedido, historicoPorCliente, buscarPedidoPorId, calcularFrete };

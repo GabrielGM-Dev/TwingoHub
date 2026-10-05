@@ -23,7 +23,8 @@ document.addEventListener('DOMContentLoaded', async function () {
         preencherProduto(produtoAtual);
     } catch (erro) {
         console.error(erro);
-        mostrarErroProduto('Não foi possível carregar o produto.');
+        // Mostra o motivo real na tela (ex.: "formatarMoeda is not defined" quando o loja.js não carrega)
+        mostrarErroProduto('Não foi possível carregar o produto: ' + erro.message);
     }
 });
 
@@ -66,6 +67,16 @@ function preencherProduto(produto) {
     campoQuantidade.disabled = !disponivel;
 
     document.getElementById('btn-adicionar').disabled = !disponivel;
+
+    // Mostra POR QUE o botão está desabilitado
+    const mensagem = document.getElementById('mensagem-produto');
+    if (!produto.ativo) {
+        mensagem.textContent = 'Este produto está inativo e não pode ser comprado.';
+    } else if (produto.quantidade_estoque <= 0) {
+        mensagem.textContent = 'Este produto está sem estoque no momento.';
+    } else {
+        mensagem.textContent = '';
+    }
 
     // Só mostra o que existe no banco (peso, dimensões, material e garantia ainda não são cadastrados)
     const especificacoes = [

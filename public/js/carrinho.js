@@ -2,9 +2,25 @@
 let temporizador = null;
 let carrinhoTemItens = false;
 
+// Cupons aplicados neste carrinho: [{ codigo, tipo: 'promocional' | 'troca', valor }]
+// Ficam no localStorage (cuponsLocal.js) para a tela de pagamento receber os mesmos cupons.
+let cuponsAplicados = [];
+let valorCompraAtual = 0; // subtotal + frete (quando já há endereço selecionado)
+
 document.addEventListener('DOMContentLoaded', async function () {
+    cuponsAplicados = obterCuponsLocal(obterClienteId());
+
     document.getElementById('btn-calcular-frete').addEventListener('click', carregarCarrinho);
     document.getElementById('endereco-frete').addEventListener('change', carregarCarrinho);
+
+    document.getElementById('btn-aplicar-cupom').addEventListener('click', aplicarCupom);
+    document.getElementById('input-cupom').addEventListener('keydown', function (evento) {
+        if (evento.key === 'Enter') aplicarCupom();
+    });
+
+    // Leva o MESMO cliente do carrinho para a tela de pagamento
+    // (sem isso o pagamento abre com o cliente 1 por padrão: endereços, cartões e cupons de outro cliente)
+    document.getElementById('btn-finalizar').href = '/pagamento?id=' + obterClienteId();
 
     document.getElementById('btn-finalizar').addEventListener('click', function (evento) {
         if (!carrinhoTemItens) {
@@ -133,12 +149,133 @@ function renderizarCarrinho(dados) {
     document.getElementById('resumo-frete').textContent = dados.frete
         ? formatarMoeda(dados.frete.valor) + ' (' + dados.frete.regiao + ')'
         : 'Selecione um endereço';
-    document.getElementById('resumo-total').textContent = formatarMoeda(dados.total ?? dados.subtotal);
     document.getElementById('btn-finalizar').classList.toggle('desabilitado', !carrinhoTemItens);
+
+    valorCompraAtual = dados.total ?? dados.subtotal;
+
+    // Carrinho vazio (esvaziado, expirado ou já comprado): os cupons aplicados deixam de valer
+    if (!carrinhoTemItens && cuponsAplicados.length > 0) {
+        cuponsAplicados = [];
+        limparCuponsLocal(obterClienteId());
+    }
+
+    renderizarCuponsAplicados();
+    renderizarTotais();
 
     espelharParaCheckout(dados.itens);
 
     iniciarTemporizador(carrinhoTemItens ? dados.segundosRestantes : 0);
+}
+
+// ---------- Cupons (RF0037 / RN0033 / RN0035 / RN0036) ----------
+
+async function aplicarCupom() {
+    const erroEl = document.getElementById('erro-cupom');
+    const input = document.getElementById('input-cupom');
+    erroEl.textContent = '';
+
+    const codigo = input.value.trim().toUpperCase();
+
+    if (!codigo) {
+        erroEl.textContent = 'Digite o código do cupom.';
+        return;
+    }
+
+    if (!carrinhoTemItens) {
+        erroEl.textContent = 'Adicione itens ao carrinho antes de aplicar um cupom.';
+        return;
+    }
+
+    if (cuponsAplicados.some(c => c.codigo === codigo)) {
+        erroEl.textContent = 'Este cupom já foi aplicado.';
+        return;
+    }
+
+    let dados;
+    try {
+        const resposta = await fetch('/api/cupons/' + encodeURIComponent(codigo) + '?clienteId=' + obterClienteId());
+        dados = await lerJson(resposta);
+
+        if (!resposta.ok) {
+            erroEl.textContent = dados.erro || 'Cupom inválido (erro ' + resposta.status + ').';
+            return;
+        }
+    } catch (erro) {
+        console.error(erro);
+        erroEl.textContent = 'Não foi possível consultar o cupom: ' + erro.message;
+        return;
+    }
+
+    // RN0033: apenas um cupom promocional por compra
+    if (dados.tipo === 'promocional' && cuponsAplicados.some(c => c.tipo === 'promocional')) {
+        erroEl.textContent = 'Apenas um cupom promocional pode ser usado por compra.';
+        return;
+    }
+
+    // RN0036: não permite cupom desnecessário (os já aplicados já cobrem a compra)
+    const somaAtual = cuponsAplicados.reduce((soma, c) => soma + c.valor, 0);
+    if (somaAtual >= valorCompraAtual) {
+        erroEl.textContent = 'Os cupons já aplicados cobrem o valor da compra. Não é necessário adicionar outro.';
+        return;
+    }
+
+    cuponsAplicados.push({ codigo: dados.codigo, tipo: dados.tipo, valor: Number(dados.valor) });
+    salvarCuponsLocal(obterClienteId(), cuponsAplicados);
+
+    input.value = '';
+    renderizarCuponsAplicados();
+    renderizarTotais();
+}
+
+function removerCupom(codigo) {
+    cuponsAplicados = cuponsAplicados.filter(c => c.codigo !== codigo);
+    salvarCuponsLocal(obterClienteId(), cuponsAplicados);
+
+    renderizarCuponsAplicados();
+    renderizarTotais();
+}
+
+function renderizarCuponsAplicados() {
+    const container = document.getElementById('cupons-aplicados');
+    container.innerHTML = '';
+
+    cuponsAplicados.forEach(function (cupom) {
+        const tag = document.createElement('span');
+        tag.className = 'tag-cupom-aplicado';
+        tag.appendChild(document.createTextNode(`${cupom.codigo} — ${formatarMoeda(cupom.valor)} `));
+
+        const botao = document.createElement('button');
+        botao.type = 'button';
+        botao.className = 'remover-cupom-aplicado';
+        botao.title = 'Remover cupom';
+        botao.textContent = '×';
+        botao.addEventListener('click', () => removerCupom(cupom.codigo));
+
+        tag.appendChild(botao);
+        container.appendChild(tag);
+    });
+}
+
+// Desconto, total e aviso de cupom de troca (RN0035 / RN0036)
+function renderizarTotais() {
+    const somaCupons = cuponsAplicados.reduce((soma, c) => soma + c.valor, 0);
+
+    // RN0035: usa sempre o valor máximo dos cupons, limitado ao valor da compra
+    const desconto = Math.round(Math.min(somaCupons, valorCompraAtual) * 100) / 100;
+    const excedente = Math.round(Math.max(somaCupons - valorCompraAtual, 0) * 100) / 100;
+    const total = Math.round((valorCompraAtual - desconto) * 100) / 100;
+
+    document.getElementById('resumo-desconto').textContent = '— ' + formatarMoeda(desconto);
+    document.getElementById('resumo-total').textContent = formatarMoeda(total);
+
+    // RN0036: se os cupons superam a compra, a diferença vira um cupom de troca
+    const aviso = document.getElementById('resumo-excedente');
+    if (excedente > 0) {
+        aviso.style.display = 'block';
+        aviso.textContent = `Os cupons superam o valor da compra: um cupom de troca de ${formatarMoeda(excedente)} será gerado com a diferença.`;
+    } else {
+        aviso.style.display = 'none';
+    }
 }
 
 // PONTE com o checkout: o pagamento.js lê o carrinho de localStorage['carrinho_twingohub'] (ver carrinhoLocal.js).
