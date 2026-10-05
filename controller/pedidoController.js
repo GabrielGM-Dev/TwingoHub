@@ -8,116 +8,94 @@ async function criarPedido(req, res) {
         const { clienteId, enderecoEntregaId, itens, pagamentos } = req.body;
 
         if (!clienteId || !enderecoEntregaId) {
-            return res.status(400).json({
-                erro: 'Cliente e endereço de entrega são obrigatórios'
-            });
+            return res.status(400).json({ erro: 'Cliente e endereço de entrega são obrigatórios' });
         }
-
         if (!itens || itens.length === 0) {
-            return res.status(400).json({
-                erro: 'O pedido precisa ter ao menos um item'
-            });
+            return res.status(400).json({ erro: 'O pedido precisa ter ao menos um item' });
         }
-
         if (!pagamentos || pagamentos.length === 0) {
-            return res.status(400).json({
-                erro: 'É necessário informar ao menos uma forma de pagamento'
-            });
+            return res.status(400).json({ erro: 'É necessário informar ao menos uma forma de pagamento' });
         }
 
-        const subtotal = itens.reduce(
-            (soma, item) => soma + (item.precoUnitario * item.quantidade),
-            0
-        );
+        const subtotal = Number(itens.reduce((soma, item) => soma + (item.precoUnitario * item.quantidade), 0).toFixed(2));
 
         // RF0034: frete sempre recalculado no servidor
-        const frete = await freteModel.calcularFrete(
-            itens,
-            enderecoEntregaId
-        );
+        const frete = await freteModel.calcularFrete(itens, enderecoEntregaId);
+        const valorCompra = Number((subtotal + frete).toFixed(2));
 
-        // Validação e aplicação dos cupons
-        const resultadoCupons =
-            await cupomModel.validarEAplicarCupons(
-                pagamentos,
-                subtotal + frete,
-                clienteId
-            );
+        // 1) Só valida os cupons (nada é alterado no banco ainda)
+        const validacao = await cupomModel.validarCupons(pagamentos, valorCompra, clienteId);
+        if (validacao.erro) {
+            return res.status(400).json({ erro: validacao.erro });
+        }
+        const { cuponsValidados, pagamentosCupom, desconto, excedente } = validacao;
 
-        if (resultadoCupons.erro) {
+        // 2) Valida os cartões (RN0034 / RN0035)
+        const pagamentosCartao = pagamentos
+            .filter(p => p.tipo === 'cartao')
+            .map(p => ({ ...p, valor: Number(p.valor) }));
+
+        const existeCupom = cuponsValidados.length > 0;
+
+        for (const cartao of pagamentosCartao) {
+            if (cartao.valor <= 0) {
+                return res.status(400).json({ erro: 'O valor pago em cada cartão deve ser maior que zero' });
+            }
+            // RN0035: só com cupom no pagamento é permitido valor abaixo de R$ 10,00 no cartão
+            if (cartao.valor < 10 && !existeCupom) {
+                return res.status(400).json({ erro: 'O valor mínimo por cartão é de R$ 10,00' });
+            }
+        }
+
+        // 3) Os cartões precisam cobrir exatamente o que sobrou depois dos cupons
+        const total = Number((valorCompra - desconto).toFixed(2));
+        const somaCartoes = Number(pagamentosCartao.reduce((soma, p) => soma + p.valor, 0).toFixed(2));
+
+        if (Math.abs(somaCartoes - total) > 0.01) {
             return res.status(400).json({
-                erro: resultadoCupons.erro
+                erro: `O valor dos cartões (R$ ${somaCartoes.toFixed(2)}) deve ser igual ao restante da compra (R$ ${total.toFixed(2)})`
             });
         }
 
-        const {
-            pagamentosProcessados,
-            desconto,
-            cupomTrocaGerado
-        } = resultadoCupons;
-
-        // RN0034/RN0035
-        const existeCupom = pagamentosProcessados.some(
-            p =>
-                p.tipo === 'cupom_promocional' ||
-                p.tipo === 'cupom_troca'
-        );
-
-        for (const pagamento of pagamentosProcessados) {
-            if (
-                pagamento.tipo === 'cartao' &&
-                pagamento.valor < 10 &&
-                !existeCupom
-            ) {
-                return res.status(400).json({
-                    erro: 'O valor mínimo por cartão é de R$ 10,00'
-                });
-            }
-        }
-
-        const total = subtotal + frete - desconto;
-
-        // Cria o pedido no banco
+        // 4) Tudo validado: cria o pedido
         const resultado = await pedidoModel.criarPedido({
-            clienteId,
-            enderecoEntregaId,
-            itens,
-            pagamentos: pagamentosProcessados,
-            subtotal,
-            frete,
-            desconto,
-            total,
+            clienteId, enderecoEntregaId, itens,
+            pagamentos: [...pagamentosCartao, ...pagamentosCupom],
+            subtotal, frete, desconto, total,
         });
 
-        // RNF0012: log da criação do pedido
-        await logModel.registrarLog(
-            `cliente-${clienteId}`,
-            'CRIAR_PEDIDO',
-            'pedidos',
-            resultado.pedidoId,
-            {
-                itens,
-                pagamentos: pagamentosProcessados,
-                subtotal,
-                frete,
-                desconto,
-                total
-            }
-        );
+        // 5) Só agora consome os cupons (e gera o cupom de troca do excedente, se houver)
+        const cupomTrocaGerado = await cupomModel.consumirCupons(cuponsValidados, excedente, clienteId);
 
-        // Envia a resposta somente uma vez
-        res.status(201).json({
-            ...resultado,
-            cupomTrocaGerado
+        // RNF0012
+        await logModel.registrarLog(`cliente-${clienteId}`, 'CRIAR_PEDIDO', 'pedidos', resultado.pedidoId, {
+            itens, pagamentos: [...pagamentosCartao, ...pagamentosCupom], subtotal, frete, desconto, total,
         });
+
+        res.status(201).json({ ...resultado, cupomTrocaGerado });
 
     } catch (erro) {
         console.error(erro);
-
-        res.status(500).json({
-            erro: 'Erro ao criar pedido'
-        });
+        res.status(500).json({ erro: 'Erro ao criar pedido' });
     }
+}
+
+    // Usada pela tela de pagamento pra mostrar o frete real (RF0034)
+async function calcularFrete(req, res) {
+        try {
+            const { itens, enderecoEntregaId } = req.body;
+
+            if (!itens || itens.length === 0 || !enderecoEntregaId) {
+                return res.status(400).json({ erro: 'Itens e endereço de entrega são obrigatórios' });
+            }
+
+            const frete = await freteModel.calcularFrete(itens, enderecoEntregaId);
+            res.json({ frete });
+        } catch (erro) {
+            console.error(erro);
+            res.status(500).json({ erro: 'Erro ao calcular frete' });
+        }
+
 }
 
 async function historicoPorCliente(req, res) {
@@ -130,6 +108,7 @@ async function historicoPorCliente(req, res) {
     }
 }
 
+
 async function buscarPedidoPorId(req, res) {
     try {
         const pedido = await pedidoModel.buscarPedidoPorId(req.params.id);
@@ -141,4 +120,4 @@ async function buscarPedidoPorId(req, res) {
     }
 }
 
-module.exports = { criarPedido, historicoPorCliente, buscarPedidoPorId };
+module.exports = { criarPedido, historicoPorCliente, buscarPedidoPorId,  calcularFrete };
