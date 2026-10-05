@@ -8,46 +8,85 @@ async function criarPedido(req, res) {
         const { clienteId, enderecoEntregaId, itens, pagamentos } = req.body;
 
         if (!clienteId || !enderecoEntregaId) {
-            return res.status(400).json({ erro: 'Cliente e endereço de entrega são obrigatórios' });
+            return res.status(400).json({
+                erro: 'Cliente e endereço de entrega são obrigatórios'
+            });
         }
+
         if (!itens || itens.length === 0) {
-            return res.status(400).json({ erro: 'O pedido precisa ter ao menos um item' });
+            return res.status(400).json({
+                erro: 'O pedido precisa ter ao menos um item'
+            });
         }
+
         if (!pagamentos || pagamentos.length === 0) {
-            return res.status(400).json({ erro: 'É necessário informar ao menos uma forma de pagamento' });
+            return res.status(400).json({
+                erro: 'É necessário informar ao menos uma forma de pagamento'
+            });
         }
 
-        const subtotal = itens.reduce((soma, item) => soma + (item.precoUnitario * item.quantidade), 0);
+        const subtotal = itens.reduce(
+            (soma, item) => soma + (item.precoUnitario * item.quantidade),
+            0
+        );
 
-        // RF0034: frete sempre recalculado no servidor, nunca confiando no valor enviado pelo front
-        const frete = await freteModel.calcularFrete(itens, enderecoEntregaId);
+        // RF0034: frete sempre recalculado no servidor
+        const frete = await freteModel.calcularFrete(
+            itens,
+            enderecoEntregaId
+        );
 
-        // ---- Validação e aplicação dos cupons (RN0033, RN0035, RN0036) ----
-        const resultadoCupons = await cupomModel.validarEAplicarCupons(pagamentos, subtotal + frete, clienteId);
+        // Validação e aplicação dos cupons
+        const resultadoCupons =
+            await cupomModel.validarEAplicarCupons(
+                pagamentos,
+                subtotal + frete,
+                clienteId
+            );
 
         if (resultadoCupons.erro) {
-            return res.status(400).json({ erro: resultadoCupons.erro });
+            return res.status(400).json({
+                erro: resultadoCupons.erro
+            });
         }
 
-        const { pagamentosProcessados, desconto, cupomTrocaGerado } = resultadoCupons;
+        const {
+            pagamentosProcessados,
+            desconto,
+            cupomTrocaGerado
+        } = resultadoCupons;
 
-        // ---- RN0034/RN0035: valor mínimo de R$ 10 por cartão, exceto quando há cupom cobrindo o restante ----
-        const existeCupom = pagamentosProcessados.some(p => p.tipo === 'cupom_promocional' || p.tipo === 'cupom_troca');
+        // RN0034/RN0035
+        const existeCupom = pagamentosProcessados.some(
+            p =>
+                p.tipo === 'cupom_promocional' ||
+                p.tipo === 'cupom_troca'
+        );
 
         for (const pagamento of pagamentosProcessados) {
-            if (pagamento.tipo === 'cartao' && pagamento.valor < 10 && !existeCupom) {
-                return res.status(400).json({ erro: 'O valor mínimo por cartão é de R$ 10,00' });
+            if (
+                pagamento.tipo === 'cartao' &&
+                pagamento.valor < 10 &&
+                !existeCupom
+            ) {
+                return res.status(400).json({
+                    erro: 'O valor mínimo por cartão é de R$ 10,00'
+                });
             }
         }
 
         const total = subtotal + frete - desconto;
 
-        res.status(201).json({ ...resultado, cupomTrocaGerado });
-
+        // Cria o pedido no banco
         const resultado = await pedidoModel.criarPedido({
-            clienteId, enderecoEntregaId, itens,
+            clienteId,
+            enderecoEntregaId,
+            itens,
             pagamentos: pagamentosProcessados,
-            subtotal, frete, desconto, total,
+            subtotal,
+            frete,
+            desconto,
+            total,
         });
 
         // RNF0012: log da criação do pedido
@@ -56,15 +95,28 @@ async function criarPedido(req, res) {
             'CRIAR_PEDIDO',
             'pedidos',
             resultado.pedidoId,
-            { itens, pagamentos: pagamentosProcessados, subtotal, frete, desconto, total }
+            {
+                itens,
+                pagamentos: pagamentosProcessados,
+                subtotal,
+                frete,
+                desconto,
+                total
+            }
         );
 
-        res.status(201).json({ ...resultado, cupomTrocaGerado });
-
+        // Envia a resposta somente uma vez
+        res.status(201).json({
+            ...resultado,
+            cupomTrocaGerado
+        });
 
     } catch (erro) {
         console.error(erro);
-        res.status(500).json({ erro: 'Erro ao criar pedido' });
+
+        res.status(500).json({
+            erro: 'Erro ao criar pedido'
+        });
     }
 }
 
