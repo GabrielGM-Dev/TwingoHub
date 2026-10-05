@@ -1,6 +1,7 @@
 const pedidoModel = require('../model/pedidoModel');
 const freteModel = require('../model/freteModel');
 const cupomModel = require('../model/cupomModel');
+const logModel = require('../model/logModel');
 
 async function criarPedido(req, res) {
     try {
@@ -41,13 +42,25 @@ async function criarPedido(req, res) {
 
         const total = subtotal + frete - desconto;
 
+        res.status(201).json({ ...resultado, cupomTrocaGerado });
+
         const resultado = await pedidoModel.criarPedido({
             clienteId, enderecoEntregaId, itens,
             pagamentos: pagamentosProcessados,
             subtotal, frete, desconto, total,
         });
 
+        // RNF0012: log da criação do pedido
+        await logModel.registrarLog(
+            `cliente-${clienteId}`,
+            'CRIAR_PEDIDO',
+            'pedidos',
+            resultado.pedidoId,
+            { itens, pagamentos: pagamentosProcessados, subtotal, frete, desconto, total }
+        );
+
         res.status(201).json({ ...resultado, cupomTrocaGerado });
+
 
     } catch (erro) {
         console.error(erro);

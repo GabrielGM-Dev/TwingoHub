@@ -55,6 +55,65 @@
                     </div>
                 </div>
 
+                <!-- RF0035: cadastrar um novo endereço de entrega na hora da compra -->
+                <div class="bloco-pagamento">
+                    <h3><i class="fa-solid fa-location-dot"></i> Ou cadastre um novo endereço</h3>
+
+                    <div class="form-grid-pagamento">
+                        <div class="campo">
+                            <label>Apelido</label>
+                            <input type="text" id="novo-end-apelido" placeholder="Ex: Trabalho">
+                        </div>
+                        <div class="campo">
+                            <label>Tipo de residência</label>
+                            <select id="novo-end-tipo-residencia">
+                                <option value="casa">Casa</option>
+                                <option value="apartamento">Apartamento</option>
+                                <option value="outro">Outro</option>
+                            </select>
+                        </div>
+                        <div class="campo">
+                            <label>Tipo de logradouro</label>
+                            <select id="novo-end-tipo-logradouro">
+                                <option value="rua">Rua</option>
+                                <option value="avenida">Avenida</option>
+                                <option value="alameda">Alameda</option>
+                                <option value="travessa">Travessa</option>
+                            </select>
+                        </div>
+                        <div class="campo campo-largo-pagamento">
+                            <label>Logradouro</label>
+                            <input type="text" id="novo-end-logradouro">
+                        </div>
+                        <div class="campo">
+                            <label>Número</label>
+                            <input type="text" id="novo-end-numero">
+                        </div>
+                        <div class="campo">
+                            <label>Bairro</label>
+                            <input type="text" id="novo-end-bairro">
+                        </div>
+                        <div class="campo">
+                            <label>CEP</label>
+                            <input type="text" id="novo-end-cep">
+                        </div>
+                        <div class="campo">
+                            <label>Cidade</label>
+                            <input type="text" id="novo-end-cidade">
+                        </div>
+                        <div class="campo">
+                            <label>Estado</label>
+                            <input type="text" id="novo-end-estado">
+                        </div>
+                        <div class="campo">
+                            <label>País</label>
+                            <input type="text" id="novo-end-pais" value="Brasil">
+                        </div>
+                    </div>
+
+                    <button type="button" class="btn-aplicar-cupom" onclick="adicionarNovoEnderecoCheckout()">Adicionar endereço</button>
+                </div>
+
                 <!-- RF0036: cartões salvos no perfil -->
                 <div class="bloco-pagamento">
                     <h3><i class="fa-regular fa-credit-card"></i> Cartões cadastrados</h3>
