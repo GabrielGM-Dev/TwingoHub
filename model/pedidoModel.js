@@ -66,10 +66,22 @@ async function buscarPedidoPorId(pedidoId) {
     if (pedidos.length === 0) return null;
 
     const pedido = pedidos[0];
-    const [itens] = await db.query('SELECT * FROM itens_pedido WHERE pedido_id = ?', [pedidoId]);
-    const [pagamentos] = await db.query('SELECT * FROM pagamentos WHERE pedido_id = ?', [pedidoId]);
 
-    return { ...pedido, itens, pagamentos };
+    const [itens] = await db.query('SELECT * FROM itens_pedido WHERE pedido_id = ?', [pedidoId]);
+
+    // Pagamentos, já trazendo os dados do cartão quando aplicável (bandeira + final4)
+    const [pagamentos] = await db.query(`
+        SELECT p.*, c.bandeira, c.numero_final4
+        FROM pagamentos p
+        LEFT JOIN cartoes c ON c.id = p.cartao_id
+        WHERE p.pedido_id = ?
+    `, [pedidoId]);
+
+    // Endereço de entrega completo
+    const [enderecos] = await db.query('SELECT * FROM enderecos_entrega WHERE id = ?', [pedido.endereco_entrega_id]);
+    const endereco = enderecos.length > 0 ? enderecos[0] : null;
+
+    return { ...pedido, itens, pagamentos, endereco };
 }
 
 module.exports = { criarPedido, buscarPedidosPorCliente, buscarPedidoPorId };

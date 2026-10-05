@@ -45,91 +45,50 @@
                 <i class="fa-solid fa-check"></i>
             </div>
             <h2>Pedido realizado com sucesso!</h2>
-            <p>Seu pedido <strong>#1005</strong> foi recebido e está sendo processado.</p>
+            <p>Seu pedido <strong id="confirmacao-numero-pedido">#—</strong> foi registrado.</p>
         </section>
 
         <section class="status-atual-bloco">
             <div class="status-atual-info">
                 <span class="status-label">Status atual</span>
-                <span class="status-badge status-pendente status-grande">Em Processamento</span>
+                <span class="status-badge status-pendente status-grande" id="confirmacao-status">Em Processamento</span>
             </div>
             <p class="status-explicacao">
                 <i class="fa-solid fa-circle-info"></i>
-                Estamos validando a forma de pagamento e a disponibilidade dos itens. Você será notificado assim que o pedido for aprovado.
+                Seu pedido foi registrado com sucesso e está em processamento. As próximas etapas (aprovação do pagamento, transporte e entrega) serão disponibilizadas em versões futuras do sistema.
             </p>
-        </section>
-
-        <section class="linha-do-tempo">
-            <h3>Acompanhe seu pedido</h3>
-
-            <div class="timeline">
-                <div class="timeline-item concluido">
-                    <div class="timeline-marcador"><i class="fa-solid fa-check"></i></div>
-                    <div class="timeline-texto">
-                        <span class="timeline-titulo">Em Processamento</span>
-                        <span class="timeline-data">21/08/2026 às 14:32</span>
-                    </div>
-                </div>
-
-                <div class="timeline-item">
-                    <div class="timeline-marcador"><i class="fa-solid fa-hourglass-half"></i></div>
-                    <div class="timeline-texto">
-                        <span class="timeline-titulo">Aprovada</span>
-                        <span class="timeline-data">Aguardando validação do pagamento</span>
-                    </div>
-                </div>
-
-                <div class="timeline-item">
-                    <div class="timeline-marcador"><i class="fa-solid fa-truck"></i></div>
-                    <div class="timeline-texto">
-                        <span class="timeline-titulo">Em Transporte</span>
-                        <span class="timeline-data">—</span>
-                    </div>
-                </div>
-
-                <div class="timeline-item">
-                    <div class="timeline-marcador"><i class="fa-solid fa-box-open"></i></div>
-                    <div class="timeline-texto">
-                        <span class="timeline-titulo">Entregue</span>
-                        <span class="timeline-data">—</span>
-                    </div>
-                </div>
-            </div>
         </section>
 
         <section class="resumo-pedido-final">
             <h3>Resumo do pedido</h3>
 
-            <div class="item-resumo-final">
-                <span>2x Pastilha de Freio Dianteira</span>
-                <span>R$ 179,80</span>
-            </div>
-            <div class="item-resumo-final">
-                <span>1x Amortecedor Traseiro</span>
-                <span>R$ 249,90</span>
-            </div>
-            <div class="item-resumo-final">
-                <span>3x Filtro de Óleo</span>
-                <span>R$ 103,50</span>
+            <div id="confirmacao-itens">
+                <!-- Preenchido dinamicamente por confirmacao.js -->
             </div>
 
             <div class="resumo-linha">
-                <span>Frete</span>
-                <span>R$ 24,90</span>
+                <span>Subtotal</span>
+                <span id="confirmacao-subtotal">R$ 0,00</span>
             </div>
             <div class="resumo-linha">
-                <span>Cupons aplicados</span>
-                <span>— R$ 34,50</span>
+                <span>Frete</span>
+                <span id="confirmacao-frete">R$ 0,00</span>
+            </div>
+            <div class="resumo-linha">
+                <span>Desconto (cupons)</span>
+                <span id="confirmacao-desconto">— R$ 0,00</span>
             </div>
             <div class="resumo-linha resumo-total">
                 <span>Total pago</span>
-                <span>R$ 523,60</span>
+                <span id="confirmacao-total">R$ 0,00</span>
             </div>
 
             <div class="entrega-info">
-                <p><i class="fa-solid fa-location-dot"></i> <strong>Entrega:</strong> Rua das Flores, 123 — Jardim Paulista, São Paulo/SP</p>
-                <p><i class="fa-regular fa-credit-card"></i> <strong>Pagamento:</strong> Cupom de troca (R$ 34,50) + Visa •••• 4321 (R$ 150,00) + Mastercard •••• 8890 (R$ 339,10)</p>
+                <p><i class="fa-solid fa-location-dot"></i> <strong>Entrega:</strong> <span id="confirmacao-endereco"></span></p>
+                <p><i class="fa-regular fa-credit-card"></i> <strong>Pagamento:</strong> <span id="confirmacao-pagamentos"></span></p>
             </div>
+
+            <p id="confirmacao-cupom-troca" class="aviso-regra" style="display: none;"></p>
         </section>
 
         <div class="confirmacao-acoes">
@@ -143,5 +102,6 @@
         <p>2026 TwingoHub.</p>
     </footer>
 
+    <script src="/js/confirmacao.js"></script>
 </body>
 </html>

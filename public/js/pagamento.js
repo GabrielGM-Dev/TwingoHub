@@ -213,4 +213,17 @@ async function finalizarCompra() {
         document.getElementById('novo-end-estado').value = '';
     }
 
+    if (resposta.ok) {
+    limparCarrinhoLocal();
+
+    let url = '/confirmacao?pedidoId=' + resultado.pedidoId;
+    if (resultado.cupomTrocaGerado) {
+        url += '&novoCupom=' + resultado.cupomTrocaGerado.codigo + '&novoCupomValor=' + resultado.cupomTrocaGerado.valor;
+    }
+
+        window.location.href = url;
+    } else {
+        erroEl.textContent = resultado.erro;
+    }
+
 }
