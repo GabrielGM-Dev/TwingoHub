@@ -16,6 +16,10 @@ document.addEventListener('DOMContentLoaded', async function () {
         return;
     }
 
+    // Cupons que o cliente já aplicou na tela do carrinho (cuponsLocal.js)
+    cuponsAplicados = obterCuponsLocal(idClienteAtual);
+    renderizarCuponsAplicados();
+
     // O subtotal aparece já de início, antes de qualquer chamada ao servidor
     renderizarResumo();
 
@@ -226,11 +230,25 @@ async function aplicarCupom() {
         return;
     }
 
-    const resposta = await fetch('/api/cupons/' + encodeURIComponent(codigo) + '?clienteId=' + idClienteAtual);
-    const dados = await resposta.json();
+    let dados;
+    try {
+        const resposta = await fetch('/api/cupons/' + encodeURIComponent(codigo) + '?clienteId=' + idClienteAtual);
 
-    if (!resposta.ok) {
-        erroEl.textContent = dados.erro;
+        const tipoConteudo = resposta.headers.get('content-type') || '';
+        if (!tipoConteudo.includes('application/json')) {
+            erroEl.textContent = 'Rota de cupons não encontrada no servidor (HTTP ' + resposta.status + '). Confira o registro de cupomRoutes no app.js.';
+            return;
+        }
+
+        dados = await resposta.json();
+
+        if (!resposta.ok) {
+            erroEl.textContent = dados.erro;
+            return;
+        }
+    } catch (erro) {
+        console.error(erro);
+        erroEl.textContent = 'Erro ao consultar o cupom: ' + erro.message;
         return;
     }
 
@@ -248,6 +266,7 @@ async function aplicarCupom() {
     }
 
     cuponsAplicados.push({ codigo: dados.codigo, tipo: dados.tipo, valor: Number(dados.valor) });
+    salvarCuponsLocal(idClienteAtual, cuponsAplicados);
 
     input.value = '';
     renderizarCuponsAplicados();
@@ -256,6 +275,8 @@ async function aplicarCupom() {
 
 function removerCupom(codigo) {
     cuponsAplicados = cuponsAplicados.filter(c => c.codigo !== codigo);
+    salvarCuponsLocal(idClienteAtual, cuponsAplicados);
+
     renderizarCuponsAplicados();
     renderizarResumo();
 }
@@ -386,6 +407,7 @@ async function finalizarCompra() {
 
     if (resposta.ok) {
         limparCarrinhoLocal();
+        limparCuponsLocal(idClienteAtual);
 
         let url = '/confirmacao?pedidoId=' + resultado.pedidoId;
         if (resultado.cupomTrocaGerado) {

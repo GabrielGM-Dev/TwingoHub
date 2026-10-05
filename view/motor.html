@@ -3,10 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TwingoHub</title>
+    <title>Motor TwingoHub</title>
     <link rel="stylesheet" href="/css/style.css">
     <link rel="stylesheet" href="/css/home.css">
     <link rel="stylesheet" href="/css/filtroCat.css">
+    <link rel="stylesheet" href="/css/loja.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 </head>
 <body>
@@ -55,6 +56,7 @@
     <aside class="barra-lateral">
         <h2 class="categoria">Motor</h2>
 
+        <!-- Subcategorias ainda não existem no banco: filtro apenas visual por enquanto -->
         <div class="filtro-grupo">
             <h3>Subcategoria</h3>
             <ul class="lista-filtro">
@@ -69,143 +71,26 @@
             </ul>
         </div>
 
+        <!-- Faixa de preço é escolha única (a API aceita um precoMin/precoMax por vez): por isso radio -->
         <div class="filtro-grupo">
             <h3>Faixa de preço</h3>
             <ul class="lista-filtro">
-                <li><label><input type="checkbox"> Até R$ 50</label></li>
-                <li><label><input type="checkbox"> R$ 50 a R$ 150</label></li>
-                <li><label><input type="checkbox"> Acima de R$ 150</label></li>
+                <li><label><input type="radio" name="faixa-preco" value="0-50"> Até R$ 50</label></li>
+                <li><label><input type="radio" name="faixa-preco" value="50-150"> R$ 50 a R$ 150</label></li>
+                <li><label><input type="radio" name="faixa-preco" value="150-"> Acima de R$ 150</label></li>
+                <li><label><input type="radio" name="faixa-preco" value="" checked> Todas as faixas</label></li>
             </ul>
         </div>
 
-        <button type="button" class="btn-aplicar-filtro">Aplicar filtros</button>
+        <button type="button" class="btn-aplicar-filtro" id="btn-aplicar-filtro">Aplicar filtros</button>
     </aside>
 
     <section class="destaques">
         <h2>Motor</h2>
-        <div class="produtos-grid">
-
-            <div class="produto-card">
-                <a href="/produto-detalhes" class="produto-link">
-                    <img src="/images/kitCorreia.png" alt="Correia Dentada">
-                    <h3>Correia Dentada</h3>
-                    <p class="produto-categoria">Motor</p>
-                    <p class="produto-preco">R$ 89,90</p>
-                 </a>
-                <button class="btn-comprar">Adicionar</button>
-            </div>
-
-            <div class="produto-card">
-                <a href="/produto-detalhes" class="produto-link">
-                    <img src="/images/kitCorreia.png" alt="Correia Dentada">
-                    <h3>Correia Dentada</h3>
-                    <p class="produto-categoria">Motor</p>
-                    <p class="produto-preco">R$ 89,90</p>
-                 </a>
-                <button class="btn-comprar">Adicionar</button>
-            </div>
-
-            <div class="produto-card">
-                <a href="/produto-detalhes" class="produto-link">
-                    <img src="/images/kitCorreia.png" alt="Correia Dentada">
-                    <h3>Correia Dentada</h3>
-                    <p class="produto-categoria">Motor</p>
-                    <p class="produto-preco">R$ 89,90</p>
-                 </a>
-                <button class="btn-comprar">Adicionar</button>
-            </div>
-
-            <div class="produto-card">
-                <a href="/produto-detalhes" class="produto-link">
-                    <img src="/images/kitCorreia.png" alt="Correia Dentada">
-                    <h3>Correia Dentada</h3>
-                    <p class="produto-categoria">Motor</p>
-                    <p class="produto-preco">R$ 89,90</p>
-                 </a>
-                <button class="btn-comprar">Adicionar</button>
-            </div>
-
-            <div class="produto-card">
-                <a href="/produto-detalhes" class="produto-link">
-                    <img src="/images/kitCorreia.png" alt="Correia Dentada">
-                    <h3>Correia Dentada</h3>
-                    <p class="produto-categoria">Motor</p>
-                    <p class="produto-preco">R$ 89,90</p>
-                 </a>
-                <button class="btn-comprar">Adicionar</button>
-            </div>
-
-            <div class="produto-card">
-                <a href="/produto-detalhes" class="produto-link">
-                    <img src="/images/kitCorreia.png" alt="Correia Dentada">
-                    <h3>Correia Dentada</h3>
-                    <p class="produto-categoria">Motor</p>
-                    <p class="produto-preco">R$ 89,90</p>
-                 </a>
-                <button class="btn-comprar">Adicionar</button>
-            </div>
-
-            <div class="produto-card">
-                <a href="/produto-detalhes" class="produto-link">
-                    <img src="/images/kitCorreia.png" alt="Correia Dentada">
-                    <h3>Correia Dentada</h3>
-                    <p class="produto-categoria">Motor</p>
-                    <p class="produto-preco">R$ 89,90</p>
-                 </a>
-                <button class="btn-comprar">Adicionar</button>
-            </div>
-
-            <div class="produto-card">
-                <a href="/produto-detalhes" class="produto-link">
-                    <img src="/images/kitCorreia.png" alt="Correia Dentada">
-                    <h3>Correia Dentada</h3>
-                    <p class="produto-categoria">Motor</p>
-                    <p class="produto-preco">R$ 89,90</p>
-                 </a>
-                <button class="btn-comprar">Adicionar</button>
-            </div>
-
-            <div class="produto-card">
-                <a href="/produto-detalhes" class="produto-link">
-                    <img src="/images/kitCorreia.png" alt="Correia Dentada">
-                    <h3>Correia Dentada</h3>
-                    <p class="produto-categoria">Motor</p>
-                    <p class="produto-preco">R$ 89,90</p>
-                 </a>
-                <button class="btn-comprar">Adicionar</button>
-            </div>
-
-            <div class="produto-card">
-                <a href="/produto-detalhes" class="produto-link">
-                    <img src="/images/kitCorreia.png" alt="Correia Dentada">
-                    <h3>Correia Dentada</h3>
-                    <p class="produto-categoria">Motor</p>
-                    <p class="produto-preco">R$ 89,90</p>
-                 </a>
-                <button class="btn-comprar">Adicionar</button>
-            </div>
-
-            <div class="produto-card">
-                <a href="/produto-detalhes" class="produto-link">
-                    <img src="/images/kitCorreia.png" alt="Correia Dentada">
-                    <h3>Correia Dentada</h3>
-                    <p class="produto-categoria">Motor</p>
-                    <p class="produto-preco">R$ 89,90</p>
-                 </a>
-                <button class="btn-comprar">Adicionar</button>
-            </div>
-
-            <div class="produto-card">
-                <a href="/produto-detalhes" class="produto-link">
-                    <img src="/images/kitCorreia.png" alt="Correia Dentada">
-                    <h3>Correia Dentada</h3>
-                    <p class="produto-categoria">Motor</p>
-                    <p class="produto-preco">R$ 89,90</p>
-                 </a>
-                <button class="btn-comprar">Adicionar</button>
-            </div>
-
+        <div class="produtos-grid" id="grid-produtos">
+            <!-- Preenchido dinamicamente por motor.js -->
         </div>
+        <p id="sem-produtos" class="sem-produtos" style="display: none;">Nenhum produto encontrado com esses filtros.</p>
     </section>
 
 </div>
@@ -214,5 +99,7 @@
         <p>2026 TwingoHub.</p>
     </footer>
 
+    <script src="/js/loja.js"></script>
+    <script src="/js/motor.js"></script>
 </body>
 </html>
