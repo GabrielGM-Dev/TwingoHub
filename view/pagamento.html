@@ -160,14 +160,32 @@
                     <button type="button" class="btn-aplicar-cupom" onclick="adicionarNovoCartao()">Adicionar cartão</button>
                 </div>
 
+                <!-- RF0037 / RN0033 / RN0035 / RN0036: cupons -->
+                <div class="bloco-pagamento">
+                    <h3><i class="fa-solid fa-tag"></i> Cupons</h3>
+
+                    <div class="campo-cupom-pagamento">
+                        <label>Código do cupom (promocional ou de troca)</label>
+                        <div class="cupom-linha">
+                            <input type="text" id="input-cupom" placeholder="Ex: TWINGO10">
+                            <button type="button" class="btn-aplicar-cupom" onclick="aplicarCupom()">Aplicar</button>
+                        </div>
+                        <p class="aviso-regra">
+                            <i class="fa-solid fa-circle-info"></i>
+                            Apenas um cupom promocional pode ser usado por compra.
+                        </p>
+                        <p id="erro-cupom" class="mensagem-erro"></p>
+                    </div>
+
+                    <div class="cupons-aplicados" id="cupons-aplicados">
+                        <!-- Preenchido dinamicamente por pagamento.js -->
+                    </div>
+                </div>
+
             </section>
 
             <aside class="pagamento-resumo">
                 <h3>Resumo do pagamento</h3>
-
-                <div id="resumo-itens">
-                    <!-- Preenchido dinamicamente por pagamento.js -->
-                </div>
 
                 <div class="resumo-linha">
                     <span>Subtotal</span>
@@ -177,10 +195,16 @@
                     <span>Frete</span>
                     <span id="resumo-frete">R$ 0,00</span>
                 </div>
+                <div class="resumo-linha">
+                    <span>Cupons aplicados</span>
+                    <span id="resumo-desconto">— R$ 0,00</span>
+                </div>
                 <div class="resumo-linha resumo-total">
-                    <span>Total</span>
+                    <span>Restante a pagar nos cartões</span>
                     <span id="resumo-total">R$ 0,00</span>
                 </div>
+
+                <p id="resumo-excedente" class="aviso-regra" style="display: none;"></p>
 
                 <p id="erro-pagamento" class="mensagem-erro"></p>
 

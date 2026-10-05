@@ -21,74 +21,70 @@ async function criarCupomTroca(clienteId, valor) {
     return codigo;
 }
 
-// RN0033/RN0035/RN0036: valida e processa os cupons informados no pagamento de um pedido
-async function validarEAplicarCupons(pagamentos, valorTotalCompra, clienteId) {
-    const pagamentosCupom = pagamentos.filter(p => p.tipo === 'cupom_promocional' || p.tipo === 'cupom_troca');
-    const pagamentosCartao = pagamentos.filter(p => p.tipo === 'cartao');
+// Só VALIDA (RN0033, RN0036). Não altera nada no banco.
+async function validarCupons(pagamentos, valorTotalCompra, clienteId) {
+    const pagamentosCupomInformados = pagamentos.filter(p => p.tipo === 'cupom_promocional' || p.tipo === 'cupom_troca');
+    const codigos = pagamentosCupomInformados.map(p => p.codigoCupom);
 
-    // RN0033: apenas 1 cupom promocional por compra
-    const promocionais = pagamentosCupom.filter(p => p.tipo === 'cupom_promocional');
-    if (promocionais.length > 1) {
-        return { erro: 'Apenas um cupom promocional pode ser usado por compra' };
+    if (new Set(codigos).size !== codigos.length) {
+        return { erro: 'O mesmo cupom não pode ser usado mais de uma vez' };
     }
 
-    // Busca e valida cada cupom informado
     const cuponsValidados = [];
-    for (const pagamento of pagamentosCupom) {
-        const cupom = await buscarCupomPorCodigo(pagamento.codigoCupom);
+    for (const codigo of codigos) {
+        const cupom = await buscarCupomPorCodigo(codigo);
 
-        if (!cupom) {
-            return { erro: `Cupom "${pagamento.codigoCupom}" não encontrado` };
-        }
-        if (cupom.utilizado) {
-            return { erro: `Cupom "${pagamento.codigoCupom}" já foi utilizado` };
-        }
-        if (cupom.tipo === 'troca' && cupom.cliente_id !== clienteId) {
-            return { erro: `Cupom "${pagamento.codigoCupom}" não pertence a este cliente` };
+        if (!cupom) return { erro: `Cupom "${codigo}" não encontrado` };
+        if (cupom.utilizado) return { erro: `Cupom "${codigo}" já foi utilizado` };
+        // Number() nos dois lados: o id do banco é número, mas o que vem do front pode ser texto
+        if (cupom.tipo === 'troca' && Number(cupom.cliente_id) !== Number(clienteId)) {
+            return { erro: `Cupom "${codigo}" não pertence a este cliente` };
         }
 
         cuponsValidados.push(cupom);
     }
 
+    // RN0033: o tipo vem do BANCO, não do que o front-end disse (o front poderia mentir)
+    if (cuponsValidados.filter(c => c.tipo === 'promocional').length > 1) {
+        return { erro: 'Apenas um cupom promocional pode ser usado por compra' };
+    }
+
     const somaCupons = cuponsValidados.reduce((soma, c) => soma + Number(c.valor), 0);
 
-    // RN0036: não permitir uso de cupons além do necessário
-    // (se dá pra cobrir a compra usando um subconjunto menor dos cupons escolhidos, está usando cupom desnecessário)
+    // RN0036: não permitir cupom desnecessário
     if (cuponsValidados.length > 1) {
-        for (let i = 0; i < cuponsValidados.length; i++) {
-            const somaSemEste = somaCupons - Number(cuponsValidados[i].valor);
-            if (somaSemEste >= valorTotalCompra) {
+        for (const cupom of cuponsValidados) {
+            if (somaCupons - Number(cupom.valor) >= valorTotalCompra) {
                 return { erro: 'Não é necessário usar todos os cupons selecionados para cobrir esta compra' };
             }
         }
     }
 
-    // Marca todos os cupons usados como utilizados
+    // RN0035: o desconto usa sempre o valor máximo dos cupons, limitado ao valor da compra
+    const desconto = Number(Math.min(somaCupons, valorTotalCompra).toFixed(2));
+    const excedente = somaCupons > valorTotalCompra ? Number((somaCupons - valorTotalCompra).toFixed(2)) : 0;
+
+    const pagamentosCupom = cuponsValidados.map(c => ({
+        tipo: c.tipo === 'troca' ? 'cupom_troca' : 'cupom_promocional',
+        codigoCupom: c.codigo,
+        valor: Number(c.valor),
+    }));
+
+    return { cuponsValidados, pagamentosCupom, desconto, excedente };
+}
+
+// Aplica os efeitos (marca como usado + gera cupom de troca do excedente, RN0036).
+// Chamada SÓ DEPOIS que o pedido foi criado com sucesso.
+async function consumirCupons(cuponsValidados, excedente, clienteId) {
     for (const cupom of cuponsValidados) {
         await marcarComoUtilizado(cupom.id, clienteId);
     }
 
-    // RN0036: se a soma dos cupons superar o valor da compra, gera um cupom de troca com a diferença
-    let cupomTrocaGerado = null;
-    let descontoEfetivo = somaCupons;
-
-    if (somaCupons > valorTotalCompra) {
-        const diferenca = Number((somaCupons - valorTotalCompra).toFixed(2));
-        const novoCodigoTroca = await criarCupomTroca(clienteId, diferenca);
-        cupomTrocaGerado = { codigo: novoCodigoTroca, valor: diferenca };
-        descontoEfetivo = valorTotalCompra; // o desconto nunca passa do valor da compra, o excedente virou cupom novo
+    if (excedente > 0) {
+        const codigo = await criarCupomTroca(clienteId, excedente);
+        return { codigo, valor: excedente };
     }
-
-    const pagamentosProcessados = [
-        ...pagamentosCartao,
-        ...cuponsValidados.map((cupom, i) => ({
-            tipo: pagamentosCupom[i].tipo,
-            codigoCupom: cupom.codigo,
-            valor: Number(cupom.valor),
-        })),
-    ];
-
-    return { pagamentosProcessados, desconto: descontoEfetivo, cupomTrocaGerado };
+    return null;
 }
 
-module.exports = { buscarCupomPorCodigo, marcarComoUtilizado, criarCupomTroca, validarEAplicarCupons };
+module.exports = { buscarCupomPorCodigo, validarCupons, consumirCupons };
