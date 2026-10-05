@@ -159,4 +159,58 @@ async function finalizarCompra() {
     } else {
         erroEl.textContent = resultado.erro;
     }
+
+    // RF0035: cadastra um endereço novo durante a compra e já incorpora ao perfil do cliente
+    async function adicionarNovoEnderecoCheckout() {
+        const dados = {
+            apelido: document.getElementById('novo-end-apelido').value,
+            tipoResidencia: document.getElementById('novo-end-tipo-residencia').value,
+            tipoLogradouro: document.getElementById('novo-end-tipo-logradouro').value,
+            logradouro: document.getElementById('novo-end-logradouro').value,
+            numero: document.getElementById('novo-end-numero').value,
+            bairro: document.getElementById('novo-end-bairro').value,
+            cep: document.getElementById('novo-end-cep').value,
+            cidade: document.getElementById('novo-end-cidade').value,
+            estado: document.getElementById('novo-end-estado').value,
+            pais: document.getElementById('novo-end-pais').value,
+            observacoes: '',
+        };
+
+        // RN0023: confere os campos obrigatórios antes de mandar pro servidor
+        const camposObrigatorios = ['apelido', 'logradouro', 'numero', 'bairro', 'cep', 'cidade', 'estado'];
+        const faltando = camposObrigatorios.find(campo => !dados[campo]);
+        if (faltando) {
+            alert('Preencha todos os campos obrigatórios do novo endereço.');
+            return;
+        }
+
+        const resposta = await fetch('/api/perfil/' + idClienteAtual + '/endereco', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(dados),
+        });
+
+        if (!resposta.ok) {
+            alert('Erro ao cadastrar o novo endereço.');
+            return;
+        }
+
+        // Recarrega a lista de endereços (agora já incorporada ao perfil) e seleciona o recém-criado
+        const perfilAtualizado = await (await fetch('/api/perfil/' + idClienteAtual)).json();
+        perfilCliente = perfilAtualizado;
+        renderizarEnderecos(perfilCliente.enderecos);
+
+        const novoEndereco = perfilCliente.enderecos[perfilCliente.enderecos.length - 1];
+        document.getElementById('select-endereco-entrega').value = novoEndereco.id;
+
+        // Limpa o formulário
+        document.getElementById('novo-end-apelido').value = '';
+        document.getElementById('novo-end-logradouro').value = '';
+        document.getElementById('novo-end-numero').value = '';
+        document.getElementById('novo-end-bairro').value = '';
+        document.getElementById('novo-end-cep').value = '';
+        document.getElementById('novo-end-cidade').value = '';
+        document.getElementById('novo-end-estado').value = '';
+    }
+
 }

@@ -1,4 +1,4 @@
-const db = require('./db') || require('../config/db');
+const db = require('../config/db');
 
 // RF0034: calcula o frete com base na quantidade de itens e no endereço de entrega
 async function calcularFrete(itens, enderecoEntregaId) {

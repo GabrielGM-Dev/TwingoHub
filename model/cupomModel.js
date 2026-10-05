@@ -1,20 +1,23 @@
 const db = require('../config/db');
+const logModel = require('./logModel');
 
 async function buscarCupomPorCodigo(codigo) {
     const [linhas] = await db.query('SELECT * FROM cupons WHERE codigo = ?', [codigo]);
     return linhas.length > 0 ? linhas[0] : null;
 }
 
-async function marcarComoUtilizado(cupomId) {
+async function marcarComoUtilizado(cupomId, clienteId) {
     await db.query('UPDATE cupons SET utilizado = TRUE WHERE id = ?', [cupomId]);
+    await logModel.registrarLog(`cliente-${clienteId}`, 'UTILIZAR_CUPOM', 'cupons', cupomId, { utilizado: true });
 }
 
 async function criarCupomTroca(clienteId, valor) {
     const codigo = 'TROCA-' + Date.now().toString().slice(-6);
-    await db.query(
+    const [resultado] = await db.query(
         'INSERT INTO cupons (codigo, tipo, valor, cliente_id) VALUES (?, "troca", ?, ?)',
         [codigo, valor, clienteId]
     );
+    await logModel.registrarLog(`cliente-${clienteId}`, 'GERAR_CUPOM_TROCA', 'cupons', resultado.insertId, { codigo, valor });
     return codigo;
 }
 
@@ -62,7 +65,7 @@ async function validarEAplicarCupons(pagamentos, valorTotalCompra, clienteId) {
 
     // Marca todos os cupons usados como utilizados
     for (const cupom of cuponsValidados) {
-        await marcarComoUtilizado(cupom.id);
+        await marcarComoUtilizado(cupom.id, clienteId);
     }
 
     // RN0036: se a soma dos cupons superar o valor da compra, gera um cupom de troca com a diferença
