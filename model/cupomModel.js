@@ -87,4 +87,14 @@ async function consumirCupons(cuponsValidados, excedente, clienteId) {
     return null;
 }
 
-module.exports = { buscarCupomPorCodigo, validarCupons, consumirCupons };
+async function criarCupomPromocional(codigo, valor) {
+    const [resultado] = await db.query(
+        'INSERT INTO cupons (codigo, tipo, valor, cliente_id) VALUES (?, "promocional", ?, NULL)',
+        [codigo, valor]
+    );
+    // RNF0012: toda escrita é registrada
+    await logModel.registrarLog('admin', 'CRIAR_CUPOM', 'cupons', resultado.insertId, { codigo, valor });
+    return resultado.insertId;
+}
+
+module.exports = { buscarCupomPorCodigo, validarCupons, consumirCupons, criarCupomPromocional };
