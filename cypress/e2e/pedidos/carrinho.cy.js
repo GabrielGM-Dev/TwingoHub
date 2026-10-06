@@ -5,7 +5,6 @@ const formatarBRL = (valor) =>
 describe("Carrinho de Compra", () => {
   let clienteId = null;
 
-  // Itens que ficam no carrinho reservam estoque para os outros testes: limpa ao final de cada um
   afterEach(() => {
     if (clienteId) {
       cy.limparCarrinhoViaApi(clienteId);
@@ -69,7 +68,6 @@ describe("Carrinho de Compra", () => {
         cy.visitarLoja("/carrinho", cliente.id);
         cy.get(".item-carrinho").should("have.length", 2);
 
-        // O campo dispara a alteração quando perde o foco (evento change)
         cy.get(".item-carrinho").eq(0).find(".item-quantidade input").clear().type("3").blur();
 
         cy.wait("@alterarQuantidade").its("response.statusCode").should("eq", 200);
@@ -147,7 +145,6 @@ describe("Carrinho de Compra", () => {
   });
 
   it("CT05 - RN0031 - Não deve permitir adicionar um item indisponível (sem estoque)", () => {
-    // Produto com estoque 0 do próprio seed (o Filtro de Óleo)
     cy.request("/api/produtos?estoque=zerado").then(({ body }) => {
       expect(body.length, "precisa existir um produto ativo com estoque 0 no banco").to.be.greaterThan(0);
       const semEstoque = body[0];
