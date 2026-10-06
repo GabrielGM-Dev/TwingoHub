@@ -8,7 +8,6 @@ describe("Log de Operações (RNF0012)", () => {
         const itens = [{ produto: p1, quantidade: 1 }];
 
         cy.calcularCompraViaApi(enderecoId, itens).then(({ valorCompra }) => {
-          // Cupom com o valor exato da compra: o pedido é pago só com ele
           cy.criarCupomViaApi(valorCompra).then((codigoCupom) => {
             cy.request("POST", "/api/pedidos", {
               clienteId: cliente.id,
