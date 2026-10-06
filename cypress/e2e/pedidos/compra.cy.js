@@ -334,8 +334,6 @@ describe("Compra e Pagamento", () => {
                 const pagamentoCartao = body.pagamentos.find((p) => p.tipo === "cartao");
                 expect(Number(pagamentoCartao.valor)).to.eq(restanteNoCartao);
               });
-
-              // O cupom foi consumido: não pode ser usado de novo
               cy.request({
                 url: `/api/cupons/${codigoCupom}?clienteId=${cliente.id}`,
                 failOnStatusCode: false,
@@ -390,12 +388,8 @@ describe("Compra e Pagamento", () => {
           cy.criarCupomViaApi(arredondar(valorCompra + excedente)).then((codigoCupom) => {
             cy.get("#input-cupom").type(codigoCupom);
             cy.contains("button", "Aplicar").click();
-
-            // A tela já avisa que sobra valor e que ele vira cupom de troca
             cy.get("#resumo-excedente").should("be.visible").and("contain", "cupom de troca");
             cy.get("#resumo-total").should("contain", formatarBRL(0));
-
-            // Pagamento só com cupom, sem cartão
             finalizarCompra().then(({ response }) => {
               expect(response.statusCode).to.eq(201);
               expect(response.body.status).to.eq("EM_PROCESSAMENTO");
