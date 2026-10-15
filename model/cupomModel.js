@@ -97,4 +97,21 @@ async function criarCupomPromocional(codigo, valor) {
     return resultado.insertId;
 }
 
-module.exports = { buscarCupomPorCodigo, validarCupons, consumirCupons, criarCupomPromocional };
+async function listarCupons({ tipo, utilizado, codigo } = {}) {
+    let sql = `SELECT c.id, c.codigo, c.tipo, c.valor, c.utilizado, c.criado_em, c.cliente_id, cl.nome AS cliente_nome
+               FROM cupons c
+               LEFT JOIN clientes cl ON cl.id = c.cliente_id
+               WHERE 1 = 1`;
+    const parametros = [];
+
+    if (tipo) { sql += ' AND c.tipo = ?'; parametros.push(tipo); }
+    if (utilizado !== undefined) { sql += ' AND c.utilizado = ?'; parametros.push(utilizado ? 1 : 0); }
+    if (codigo) { sql += ' AND c.codigo LIKE ?'; parametros.push(`%${codigo}%`); }
+
+    sql += ' ORDER BY c.id DESC LIMIT 200';
+
+    const [linhas] = await db.query(sql, parametros);
+    return linhas;
+}
+
+module.exports = { buscarCupomPorCodigo, validarCupons, consumirCupons, criarCupomPromocional, listarCupons };

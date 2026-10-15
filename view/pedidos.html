@@ -47,6 +47,22 @@
         <p>Acompanhe e gerencie os pedidos da loja</p>
       </header>
 
+      <div class="barra-filtros">
+        <label for="filtro-status">Status</label>
+        <select id="filtro-status">
+          <option value="">Todos</option>
+          <option value="EM_PROCESSAMENTO">Em processamento</option>
+          <option value="APROVADA">Aprovada</option>
+          <option value="REPROVADA">Reprovada</option>
+          <option value="EM_TRANSPORTE">Em transporte</option>
+          <option value="ENTREGUE">Entregue</option>
+          <option value="EM_TROCA">Em troca</option>
+          <option value="TROCA_AUTORIZADA">Troca autorizada</option>
+          <option value="TROCADO">Trocado</option>
+          <option value="CANCELADA">Cancelada</option>
+        </select>
+      </div>
+
       <section class="tabela-container">
         <table class="tabela-clientes">
           <thead>
@@ -60,66 +76,12 @@
             </tr>
           </thead>
           <tbody id="corpo-tabela-pedidos">
-            <tr>
-              <td>#1001</td>
-              <td>Maria Oliveira</td>
-              <td>12/08/2026</td>
-              <td>R$ 249,90</td>
-              <td>
-                <span class="status-badge status-entregue">Entregue</span>
-              </td>
-              <td class="acoes">
-                <button class="btn-icone" onclick="abrirDetalhes(this)">
-                  ver
-                </button>
-              </td>
-            </tr>
-            <tr>
-              <td>#1002</td>
-              <td>João Pereira</td>
-              <td>14/08/2026</td>
-              <td>R$ 89,90</td>
-              <td>
-                <span class="status-badge status-enviado">Em transito</span>
-              </td>
-              <td class="acoes">
-                <button class="btn-icone" onclick="abrirDetalhes(this)">
-                  ver
-                </button>
-              </td>
-            </tr>
-            <tr>
-              <td>#1003</td>
-              <td>Carla Souza</td>
-              <td>16/08/2026</td>
-              <td>R$ 164,40</td>
-              <td>
-                <span class="status-badge status-pendente"
-                  >Em processamento</span
-                >
-              </td>
-              <td class="acoes">
-                <button class="btn-icone" onclick="abrirDetalhes(this)">
-                  ver
-                </button>
-              </td>
-            </tr>
-            <tr>
-              <td>#1004</td>
-              <td>Maria Oliveira</td>
-              <td>17/08/2026</td>
-              <td>R$ 34,50</td>
-              <td>
-                <span class="status-badge status-cancelado">Troca negada</span>
-              </td>
-              <td class="acoes">
-                <button class="btn-icone" onclick="abrirDetalhes(this)">
-                  ver
-                </button>
-              </td>
-            </tr>
+            <!-- Preenchido por pedidos.js -->
           </tbody>
         </table>
+        <p class="sem-resultados" id="sem-resultados-pedidos" style="display: none">
+          Nenhum pedido encontrado.
+        </p>
       </section>
     </main>
 
@@ -131,18 +93,41 @@
           <p><strong>Cliente:</strong> <span id="modal-cliente"></span></p>
           <p><strong>Data:</strong> <span id="modal-data"></span></p>
           <p><strong>Total:</strong> <span id="modal-total"></span></p>
+          <p><strong>Status atual:</strong> <span id="modal-status-atual"></span></p>
+          <p id="modal-motivo-linha" style="display: none">
+            <strong>Motivo:</strong> <span id="modal-motivo"></span>
+          </p>
+          <p><strong>Itens:</strong> <span id="modal-itens"></span></p>
+          <p><strong>Pagamento:</strong> <span id="modal-pagamentos"></span></p>
         </div>
 
-        <div class="campo">
-          <div class="campo">
-            <button type="button" class="btn-salvar" onclick="fecharModal()">
-              Em transporte
-            </button>
-            <button type="button" class="btn-salvar" onclick="fecharModal()">
-              Confirmar entrega
-            </button>
-          </div>
+        <!-- RN0037 e RN0038: valida a forma de pagamento e aprova ou reprova -->
+        <div class="acao-troca" id="acao-validar">
+          <button type="button" class="btn-salvar btn-largura-total" onclick="validarPagamento()">
+            Validar pagamento
+          </button>
         </div>
+
+        <!-- RF0039 e RN0039 -->
+        <div class="acao-troca" id="acao-despachar">
+          <button type="button" class="btn-salvar btn-largura-total" onclick="despacharPedido()">
+            Em transporte
+          </button>
+        </div>
+
+        <!-- RF0040 e RN0040 -->
+        <div class="acao-troca" id="acao-entregar">
+          <button type="button" class="btn-salvar btn-largura-total" onclick="entregarPedido()">
+            Confirmar entrega
+          </button>
+        </div>
+
+        <p class="aviso-cupom" id="acao-nenhuma" style="display: none">
+          Nenhuma ação disponível para este status.
+        </p>
+
+        <p class="mensagem-erro" id="modal-erro"></p>
+        <p class="mensagem-ok" id="modal-resultado"></p>
 
         <div class="modal-botoes">
           <button type="button" class="btn-cancelar" onclick="fecharModal()">

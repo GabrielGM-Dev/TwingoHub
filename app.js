@@ -26,6 +26,9 @@ app.use("/", pedidoRoutes);
 const cupomRoutes = require('./routes/cupomRoutes');
 app.use('/', cupomRoutes);
 
+app.use('/', require('./routes/pedidoStatusRoutes'));
+app.use('/', require('./routes/trocaRoutes'));
+
 app.get("/", (req, res) => {
   res.send("Hello World!");
 });
