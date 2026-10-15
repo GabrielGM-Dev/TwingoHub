@@ -291,6 +291,11 @@ async function atualizarEnderecoCobranca(req, res) {
 
 async function atualizarCobranca(req, res) {
     try {
+        const erroEndereco = validarEndereco(req.body, 'cobrança');
+        if (erroEndereco) {
+            return res.status(400).json({ erro: erroEndereco });
+        }
+
         await clienteModel.atualizarCobranca(req.params.id, req.body);
         res.json({ sucesso: true });
     } catch (erro) {
@@ -337,7 +342,6 @@ module.exports = {
     inativarCliente,
     reativarCliente,
     atualizarEndereco,
-    atualizarEnderecoCobranca,
     atualizarCobranca,
     atualizarCartao
 };

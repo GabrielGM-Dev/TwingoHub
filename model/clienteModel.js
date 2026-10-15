@@ -44,20 +44,6 @@ async function criarClienteCompleto(dados) {
       ],
     );
 
-    async function atualizarCobranca(clienteId, endereco) {
-      await db.query(
-        `UPDATE endereco_cobranca
-        SET tipo_residencia = ?, tipo_logradouro = ?, logradouro = ?, numero = ?,
-            bairro = ?, cep = ?, cidade = ?, estado = ?, pais = ?, observacoes = ?
-        WHERE cliente_id = ?`,
-        [
-            endereco.tipoResidencia, endereco.tipoLogradouro, endereco.logradouro, endereco.numero,
-            endereco.bairro, endereco.cep, endereco.cidade, endereco.estado, endereco.pais,
-            endereco.observacoes, clienteId
-        ]
-      );
-    }
-
     for (const endereco of dados.entregas) {
       await conexao.query(
         `INSERT INTO enderecos_entrega
@@ -295,32 +281,32 @@ async function atualizarEndereco(enderecoId, clienteId, endereco) {
     );
 }
 
-async function atualizarEnderecoCobranca(enderecoId, clienteId, endereco) {
-    await db.query(
-        `UPDATE endereco_cobranca
-        SET apelido = ?, tipo_residencia = ?, tipo_logradouro = ?, logradouro = ?,
-            numero = ?, bairro = ?, cep = ?, cidade = ?, estado = ?, pais = ?, observacoes = ?
-        WHERE id = ? AND cliente_id = ?`,
-        [
-            endereco.apelido, endereco.tipoResidencia, endereco.tipoLogradouro, endereco.logradouro,
-            endereco.numero, endereco.bairro, endereco.cep, endereco.cidade, endereco.estado,
-            endereco.pais, endereco.observacoes, enderecoId, clienteId
-        ]
-    );
-}
-
+// RN0021: o cliente tem exatamente um endereço de cobrança. Se ainda não existe, cria; se existe, atualiza.
 async function atualizarCobranca(clienteId, endereco) {
-    await db.query(
-        `UPDATE endereco_cobranca
-        SET tipo_residencia = ?, tipo_logradouro = ?, logradouro = ?, numero = ?,
-            bairro = ?, cep = ?, cidade = ?, estado = ?, pais = ?, observacoes = ?
-        WHERE cliente_id = ?`,
-        [
-            endereco.tipoResidencia, endereco.tipoLogradouro, endereco.logradouro, endereco.numero,
-            endereco.bairro, endereco.cep, endereco.cidade, endereco.estado, endereco.pais,
-            endereco.observacoes, clienteId
-        ]
-    );
+    const [existentes] = await db.query('SELECT id FROM endereco_cobranca WHERE cliente_id = ?', [clienteId]);
+
+    const valores = [
+        endereco.tipoResidencia, endereco.tipoLogradouro, endereco.logradouro, endereco.numero,
+        endereco.bairro, endereco.cep, endereco.cidade, endereco.estado, endereco.pais,
+        endereco.observacoes,
+    ];
+
+    if (existentes.length > 0) {
+        await db.query(
+            `UPDATE endereco_cobranca
+             SET tipo_residencia = ?, tipo_logradouro = ?, logradouro = ?, numero = ?,
+                 bairro = ?, cep = ?, cidade = ?, estado = ?, pais = ?, observacoes = ?
+             WHERE cliente_id = ?`,
+            [...valores, clienteId]
+        );
+    } else {
+        await db.query(
+            `INSERT INTO endereco_cobranca
+                (tipo_residencia, tipo_logradouro, logradouro, numero, bairro, cep, cidade, estado, pais, observacoes, cliente_id)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            [...valores, clienteId]
+        );
+    }
 }
 
 async function atualizarCartao(cartaoId, clienteId, cartao) {
@@ -357,7 +343,6 @@ module.exports = {
   inativarCliente,
   reativarCliente,
   atualizarEndereco,
-  atualizarEnderecoCobranca,
   atualizarCobranca,
   atualizarCartao
 };

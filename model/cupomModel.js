@@ -114,4 +114,19 @@ async function listarCupons({ tipo, utilizado, codigo } = {}) {
     return linhas;
 }
 
-module.exports = { buscarCupomPorCodigo, validarCupons, consumirCupons, criarCupomPromocional, listarCupons };
+
+/*listar cupons do cliente logado*/
+
+async function listar(clienteId) {
+    const [resultado] = await db.query(`
+    SELECT c.id, c.codigo, c.tipo, c.valor, c.utilizado
+    FROM
+        cupons c
+    WHERE
+        c.cliente_id = ?
+    `, [clienteId]);
+
+    return resultado;
+}
+
+module.exports = { buscarCupomPorCodigo, validarCupons, consumirCupons, criarCupomPromocional, listarCupons, listar };

@@ -39,6 +39,7 @@ async function carregarPerfil() {
   renderizarEnderecos(perfilAtual.enderecos);
   renderizarEnderecoCobranca(perfilAtual);
   renderizarCartoes(perfilAtual.cartoes);
+  carregarCupons();
 }
 
 function renderizarEnderecos(enderecos) {
@@ -80,6 +81,10 @@ function renderizarEnderecoCobranca(perfil) {
       '<p class="sem-dados">Nenhum endereço de cobrança cadastrado.</p>';
     return;
   }
+
+  document.getElementById("btn-adicionar-cobranca").style.display = cobranca
+  ? "none"
+  : "";
 
   const item = document.createElement("div");
   item.className = "item-endereco-cartao";
@@ -231,6 +236,9 @@ function abrirEdicaoEndereco(id) {
   const endereco = perfilAtual.enderecos.find((e) => e.id === id);
   if (!endereco) return;
 
+  editandoCobranca = false;
+  document.querySelector(".campo:has(#novo-apelido)").style.display = "";
+
   idEnderecoEditando = id;
   document.getElementById("modal-endereco-titulo").textContent =
     "Editar endereço de entrega";
@@ -268,14 +276,16 @@ async function salvarEndereco() {
     observacoes: document.getElementById("novo-observacoes").value,
   };
 
+    let resposta;
+
   if (editandoCobranca) {
-    await fetch("/api/perfil/" + idCliente + "/cobranca", {
+    resposta = await fetch("/api/perfil/" + idCliente + "/cobranca", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(dados),
     });
   } else if (idEnderecoEditando) {
-    await fetch(
+    resposta = await fetch(
       "/api/perfil/" + idCliente + "/endereco/" + idEnderecoEditando,
       {
         method: "PUT",
@@ -284,11 +294,17 @@ async function salvarEndereco() {
       },
     );
   } else {
-    await fetch("/api/perfil/" + idCliente + "/endereco", {
+    resposta = await fetch("/api/perfil/" + idCliente + "/endereco", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(dados),
     });
+  }
+
+  if (!resposta.ok) {
+    const erro = await resposta.json();
+    alert(erro.erro);
+    return;
   }
 
   fecharModal("modal-endereco");
@@ -377,6 +393,85 @@ async function removerCartao(id) {
     method: "DELETE",
   });
   carregarPerfil();
+}
+
+async function carregarCupons() {
+  const container = document.getElementById("lista-cupons");
+  container.innerHTML = "";
+
+  let cupons;
+  try {
+    const resposta = await fetch("/api/cupons/cliente/" + idCliente);
+    if (!resposta.ok) throw new Error("Erro " + resposta.status);
+    cupons = await resposta.json();
+  } catch (erro) {
+    console.error(erro);
+    container.innerHTML =
+      '<p class="sem-dados">Não foi possível carregar os cupons.</p>';
+    return;
+  }
+
+  if (cupons.length === 0) {
+    container.innerHTML =
+      '<p class="sem-dados">Você ainda não tem cupons de troca.</p>';
+    return;
+  }
+
+  cupons.forEach(function (cupom) {
+    const valor = Number(cupom.valor).toLocaleString("pt-BR", {
+      style: "currency",
+      currency: "BRL",
+    });
+    const data = new Date(cupom.criado_em).toLocaleDateString("pt-BR");
+
+    const item = document.createElement("div");
+    item.className = "item-endereco-cartao";
+
+    const info = document.createElement("div");
+
+    const titulo = document.createElement("span");
+    titulo.className = "item-apelido";
+    titulo.textContent = cupom.codigo;
+
+    const tag = document.createElement("span");
+    tag.className =
+      "tag-cupom " +
+      (cupom.utilizado ? "tag-cupom-utilizado" : "tag-cupom-disponivel");
+    tag.textContent = cupom.utilizado ? "Utilizado" : "Disponível";
+    titulo.appendChild(tag);
+
+    const detalhe = document.createElement("span");
+    detalhe.className = "item-detalhe";
+    detalhe.textContent = `Cupom de troca de ${valor} — gerado em ${data}`;
+
+    info.appendChild(titulo);
+    info.appendChild(detalhe);
+    item.appendChild(info);
+    container.appendChild(item);
+  });
+}
+
+function abrirNovaCobranca() {
+  idEnderecoEditando = null;
+  editandoCobranca = true;
+
+  document.getElementById("modal-endereco-titulo").textContent =
+    "Novo endereço de cobrança";
+  document.querySelector(".campo:has(#novo-apelido)").style.display = "none";
+
+  document.getElementById("novo-apelido").value = "";
+  document.getElementById("novo-tipo-residencia").value = "casa";
+  document.getElementById("novo-tipo-logradouro").value = "rua";
+  document.getElementById("novo-logradouro").value = "";
+  document.getElementById("novo-numero").value = "";
+  document.getElementById("novo-bairro").value = "";
+  document.getElementById("novo-cep").value = "";
+  document.getElementById("novo-cidade").value = "";
+  document.getElementById("novo-estado").value = "";
+  document.getElementById("novo-pais").value = "Brasil";
+  document.getElementById("novo-observacoes").value = "";
+
+  abrirModal("modal-endereco");
 }
 
 function abrirModal(idModal) {
