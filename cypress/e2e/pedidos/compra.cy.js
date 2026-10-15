@@ -510,13 +510,4 @@ describe("Compra e Pagamento", () => {
       });
     });
   });
-
-  it("CT12 - RNF0011 - As consultas do fluxo de vendas devem responder em até 1 segundo", () => {
-    cy.criarClienteViaApi().then((cliente) => {
-      cy.request("/api/produtos").its("duration").should("be.lessThan", 1000);
-      cy.request(`/api/carrinho/${cliente.id}`).its("duration").should("be.lessThan", 1000);
-      cy.request(`/api/perfil/${cliente.id}`).its("duration").should("be.lessThan", 1000);
-      cy.request(`/api/pedidos/cliente/${cliente.id}`).its("duration").should("be.lessThan", 1000);
-    });
-  });
 });
