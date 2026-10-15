@@ -90,7 +90,7 @@
         <section class="perfil-secao">
             <div class="perfil-secao-topo">
                 <h3><i class="fa-solid fa-location-dot"></i> Endereços de cobrança</h3>
-                <button type="button" class="btn-adicionar" onclick="abrirNovoEndereco()">+ Adicionar endereço</button>
+                <button type="button" class="btn-adicionar" id="btn-adicionar-cobranca" onclick="abrirNovaCobranca()" style="display: none;">+ Adicionar endereço</button>
             </div>
 
             <div class="lista-cartoes-enderecos" id="lista-endereco-cobranca">
@@ -114,6 +114,15 @@
             </div>
 
             <div class="lista-cartoes-enderecos" id="lista-cartoes">
+            </div>
+        </section>
+
+        <section class="perfil-secao">
+            <div class="perfil-secao-topo">
+                <h3><i class="fa-solid fa-tag"></i> Cupons de troca</h3>
+            </div>
+
+            <div class="lista-cartoes-enderecos" id="lista-cupons">
             </div>
         </section>
 
