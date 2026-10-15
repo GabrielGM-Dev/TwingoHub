@@ -47,6 +47,16 @@
         <p>Gerencie as solicitações de troca dos clientes</p>
       </header>
 
+      <div class="barra-filtros">
+        <label for="filtro-status">Status</label>
+        <select id="filtro-status">
+          <option value="">Todas</option>
+          <option value="EM_TROCA">Em troca</option>
+          <option value="TROCA_AUTORIZADA">Troca autorizada</option>
+          <option value="TROCADO">Trocado</option>
+        </select>
+      </div>
+
       <section class="tabela-container">
         <table class="tabela-clientes">
           <thead>
@@ -59,51 +69,13 @@
               <th>Ações</th>
             </tr>
           </thead>
-          <tbody>
-            <tr>
-              <td>#T001</td>
-              <td>#1004</td>
-              <td>Maria Oliveira</td>
-              <td>Filtro de Óleo</td>
-              <td>
-                <span class="status-badge status-pendente">Em Troca</span>
-              </td>
-              <td class="acoes">
-                <button class="btn-icone" onclick="abrirDetalhes(this)">
-                  ver
-                </button>
-              </td>
-            </tr>
-            <tr>
-              <td>#T002</td>
-              <td>#1002</td>
-              <td>João Pereira</td>
-              <td>Pastilha de Freio Dianteira</td>
-              <td>
-                <span class="status-badge status-enviado"
-                  >Troca Autorizada</span
-                >
-              </td>
-              <td class="acoes">
-                <button class="btn-icone" onclick="abrirDetalhes(this)">
-                  ver
-                </button>
-              </td>
-            </tr>
-            <tr>
-              <td>#T003</td>
-              <td>#1001</td>
-              <td>Carla Souza</td>
-              <td>Amortecedor Traseiro</td>
-              <td><span class="status-badge status-entregue">Trocado</span></td>
-              <td class="acoes">
-                <button class="btn-icone" onclick="abrirDetalhes(this)">
-                  ver
-                </button>
-              </td>
-            </tr>
+          <tbody id="corpo-tabela-trocas">
+            <!-- Preenchido por trocas.js -->
           </tbody>
         </table>
+        <p class="sem-resultados" id="sem-resultados-trocas" style="display: none">
+          Nenhuma solicitação de troca encontrada.
+        </p>
       </section>
     </main>
 
@@ -112,43 +84,42 @@
         <h2>Troca <span id="modal-numero-troca"></span></h2>
 
         <div class="detalhe-pedido">
-          <p>
-            <strong>Pedido origem:</strong>
-            <span id="modal-pedido-origem"></span>
-          </p>
+          <p><strong>Pedido origem:</strong> <span id="modal-pedido-origem"></span></p>
           <p><strong>Cliente:</strong> <span id="modal-cliente"></span></p>
           <p><strong>Item:</strong> <span id="modal-item"></span></p>
-          <p>
-            <strong>Status atual:</strong> <span id="modal-status-atual"></span>
+          <p><strong>Valor:</strong> <span id="modal-valor"></span></p>
+          <p><strong>Motivo:</strong> <span id="modal-motivo"></span></p>
+          <p id="modal-observacoes-linha" style="display: none">
+            <strong>Observações:</strong> <span id="modal-observacoes"></span>
           </p>
+          <p><strong>Status atual:</strong> <span id="modal-status-atual"></span></p>
         </div>
 
-        <!-- autorizar a troca -->
+        <!-- RF0042: autorizar a troca (o cliente é notificado, RN0046) -->
         <div class="acao-troca" id="acao-autorizar">
-          <button
-            type="button"
-            class="btn-salvar btn-largura-total"
-            onclick="autorizarTroca()"
-          >
+          <button type="button" class="btn-salvar btn-largura-total" onclick="autorizarTroca()">
             Autorizar troca
           </button>
         </div>
 
-        <!-- confirmar que os itens chegaram de volta -->
+        <!-- RF0044: confirmar que os itens chegaram e informar se voltam ao estoque -->
         <div class="acao-troca" id="acao-confirmar">
-          <button
-            type="button"
-            class="btn-salvar btn-largura-total"
-            onclick="confirmarRecebimento()"
-          >
+          <label class="checkbox-preferencial">
+            <input type="checkbox" id="retorna-estoque" />
+            Os itens retornam ao estoque
+          </label>
+          <button type="button" class="btn-salvar btn-largura-total" onclick="confirmarRecebimento()">
             Confirmar recebimento
           </button>
         </div>
 
-        <!-- já finalizado -->
+        <!-- Troca concluída: mostra o cupom gerado (RF0045) -->
         <div class="acao-troca" id="acao-finalizado">
-          <p class="aviso-cupom">Troca concluída. Cupom de troca disponível</p>
+          <p class="aviso-cupom" id="resumo-finalizado"></p>
         </div>
+
+        <p class="mensagem-erro" id="modal-erro"></p>
+        <p class="mensagem-ok" id="modal-resultado"></p>
 
         <div class="modal-botoes">
           <button type="button" class="btn-cancelar" onclick="fecharModal()">

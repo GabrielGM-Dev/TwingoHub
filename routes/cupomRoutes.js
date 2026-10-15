@@ -45,4 +45,20 @@ router.post('/api/cupons', async (req, res) => {
     }
 });
 
+// Lista para a tela de cupons do admin
+router.get('/api/admin/cupons', async (req, res) => {
+    try {
+        const tipo = ['promocional', 'troca'].includes(req.query.tipo) ? req.query.tipo : undefined;
+
+        let utilizado;
+        if (req.query.status === 'utilizado') utilizado = true;
+        if (req.query.status === 'disponivel') utilizado = false;
+
+        res.json(await cupomModel.listarCupons({ tipo, utilizado, codigo: req.query.codigo }));
+    } catch (erro) {
+        console.error(erro);
+        res.status(500).json({ erro: 'Erro ao listar cupons' });
+    }
+});
+
 module.exports = router;
