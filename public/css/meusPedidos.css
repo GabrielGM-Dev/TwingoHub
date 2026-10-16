@@ -191,3 +191,51 @@
     font-weight: 600;
     cursor: pointer;
 }
+
+.mensagem-erro {
+    color:var(--cor-atencao);
+    font-size: 13px;
+    min-height:18px;
+    margin: 8px 0;
+}
+.area-notificacoes {
+    margin-bottom: 20px;
+}
+.notificacao {background-color: var(--cor-secundaria);
+    border-left: 4px solid var(--cor-principal);
+    padding: 10px 14px;
+    border-radius: 6px;
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+.pedido-motivo {
+    font-size: 13px;
+    color: var(--cor-atencao);
+    margin: 6px 0 0;
+}
+.tag-troca-item {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 1px 8px;
+    border-radius: 10px;
+    font-size: 11px;
+    background-color: var(--cor-realce);
+    color: var(--cor-texto);
+}
+.secao-trocas {
+    margin-top: 32px;
+}
+.linha-troca {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid #e5e5e5;
+    font-size: 14px;
+}
+.btn-cancelar-pedido {
+    border: 1px solid var(--cor-atencao);
+    color: var(--cor-atencao); background: none;
+    padding: 8px 14px;
+    border-radius: 6px; cursor: pointer;
+}

@@ -30,26 +30,38 @@
     </header>
 
     <main class="pedidos-cliente-container">
+
+        <!-- RN0046: avisos, por exemplo quando uma troca é autorizada -->
+        <div class="area-notificacoes" id="area-notificacoes"></div>
+
         <h2 class="pedidos-cliente-titulo">Meus Pedidos</h2>
 
         <div class="lista-pedidos-cliente" id="lista-pedidos-cliente">
-            <!-- Preenchido dinamicamente por meusPedidos.js -->
+            <!-- Preenchido por meusPedidos.js -->
         </div>
 
+        <section class="secao-trocas">
+            <h2 class="pedidos-cliente-titulo">Minhas solicitações de troca</h2>
+            <div id="lista-trocas">
+                <!-- Preenchido por meusPedidos.js -->
+            </div>
+        </section>
     </main>
 
-    <!-- Modal de troca (RF0041) -->
+    <!-- Modal de troca (RF0041, RN0041, RN0043) -->
     <div class="modal-overlay" id="modal-troca">
         <div class="modal-caixa">
             <h2>Solicitar troca<span id="modal-troca-numero"></span></h2>
             <p class="modal-troca-aviso">Selecione o(s) item(ns) que deseja trocar:</p>
 
-            <div class="modal-troca-itens">
-                <label class="item-selecionavel">
-                    <input type="checkbox">
-                    <span>Amortecedor Traseiro R$ 249,90</span>
-                </label>
+            <div class="modal-troca-itens" id="modal-troca-itens">
+                <!-- Preenchido por meusPedidos.js -->
             </div>
+
+            <p class="aviso-regra">
+                <i class="fa-solid fa-circle-info"></i>
+                Ao selecionar todos os itens, a troca é da compra inteira.
+            </p>
 
             <div class="campo">
                 <label for="motivo-troca">Motivo da troca</label>
@@ -66,12 +78,18 @@
                 <textarea id="obs-troca" rows="3"></textarea>
             </div>
 
+            <p class="mensagem-erro" id="erro-troca"></p>
+
             <div class="modal-botoes">
                 <button type="button" class="btn-cancelar" onclick="fecharModalTroca()">Cancelar</button>
-                <button type="button" class="btn-salvar" onclick="fecharModalTroca()">Confirmar solicitação</button>
+                <button type="button" class="btn-salvar" onclick="confirmarTroca()">Confirmar solicitação</button>
             </div>
         </div>
     </div>
+
+    <footer class="rodape">
+        <p>2026 TwingoHub.</p>
+    </footer>
 
     <script src="/js/meusPedidos.js"></script>
 </body>
