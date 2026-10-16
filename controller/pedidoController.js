@@ -3,6 +3,7 @@ const freteModel = require('../model/freteModel');
 const cupomModel = require('../model/cupomModel');
 const logModel = require('../model/logModel');
 const carrinhoModel = require('../model/carrinhoModel');
+const validacaoAutomatica = require('../model/validacaoAutomatica');
 
 async function criarPedido(req, res) {
     try {
@@ -77,6 +78,7 @@ async function criarPedido(req, res) {
         });
 
         res.status(201).json({ ...resultado, cupomTrocaGerado });
+        validacaoAutomatica.agendar(resultado.pedidoId);
 
     } catch (erro) {
         console.error(erro);

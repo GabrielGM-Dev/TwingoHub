@@ -147,22 +147,50 @@ function entregar(pedidoId) {
 }
 
 // Cancelamento pelo cliente: só antes da validação do pagamento (nada foi baixado do estoque ainda)
+// Cancelamento pelo cliente: até o despacho (EM_PROCESSAMENTO ou APROVADA).
+// Pedido APROVADA já teve baixa no estoque (RN0028): os itens voltam ao estoque.
 async function cancelar(pedidoId, clienteId) {
-    const [pedidos] = await db.query('SELECT cliente_id FROM pedidos WHERE id = ?', [pedidoId]);
+    const conexao = await db.getConnection();
 
-    if (pedidos.length === 0) {
-        throw erroNegocio(404, 'Pedido não encontrado');
-    }
-    if (Number(pedidos[0].cliente_id) !== Number(clienteId)) {
-        throw erroNegocio(403, 'Este pedido não pertence a este cliente');
-    }
+    try {
+        await conexao.beginTransaction();
 
-    const [resultado] = await db.query(
-        'UPDATE pedidos SET status = ?, motivo_status = ? WHERE id = ? AND status = ?',
-        [PEDIDO.CANCELADA, 'Cancelado pelo cliente', pedidoId, PEDIDO.EM_PROCESSAMENTO]
-    );
-    if (resultado.affectedRows === 0) {
-        throw erroNegocio(409, 'Só é possível cancelar pedidos EM PROCESSAMENTO');
+        const [pedidos] = await conexao.query('SELECT cliente_id, status FROM pedidos WHERE id = ? FOR UPDATE', [pedidoId]);
+
+        if (pedidos.length === 0) {
+            throw erroNegocio(404, 'Pedido não encontrado');
+        }
+        if (Number(pedidos[0].cliente_id) !== Number(clienteId)) {
+            throw erroNegocio(403, 'Este pedido não pertence a este cliente');
+        }
+
+        const statusAnterior = pedidos[0].status;
+        if (statusAnterior !== PEDIDO.EM_PROCESSAMENTO && statusAnterior !== PEDIDO.APROVADA) {
+            throw erroNegocio(409, 'Só é possível cancelar pedidos EM PROCESSAMENTO ou APROVADOS, antes do despacho');
+        }
+
+        if (statusAnterior === PEDIDO.APROVADA) {
+            const [itens] = await conexao.query('SELECT produto_id, quantidade FROM itens_pedido WHERE pedido_id = ?', [pedidoId]);
+
+            for (const item of itens) {
+                await conexao.query(
+                    'UPDATE produtos SET quantidade_estoque = quantidade_estoque + ? WHERE id = ?',
+                    [item.quantidade, item.produto_id]
+                );
+            }
+        }
+
+        await conexao.query(
+            'UPDATE pedidos SET status = ?, motivo_status = ? WHERE id = ?',
+            [PEDIDO.CANCELADA, 'Cancelado pelo cliente', pedidoId]
+        );
+
+        await conexao.commit();
+    } catch (erro) {
+        await conexao.rollback();
+        throw erro;
+    } finally {
+        conexao.release();
     }
 
     await logModel.registrarLog(`cliente-${clienteId}`, 'CANCELAR_PEDIDO', 'pedidos', pedidoId, { status: PEDIDO.CANCELADA });
