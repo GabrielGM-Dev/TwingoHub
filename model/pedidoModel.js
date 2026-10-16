@@ -45,14 +45,17 @@ async function criarPedido(dados) {
 
 async function buscarPedidosPorCliente(clienteId) {
     const [pedidos] = await db.query(
-        `SELECT id, status, subtotal, frete, desconto, total, criado_em
+        `SELECT id, status, motivo_status, subtotal, frete, desconto, total, criado_em
         FROM pedidos WHERE cliente_id = ? ORDER BY criado_em DESC`,
         [clienteId]
     );
 
     for (const pedido of pedidos) {
         const [itens] = await db.query(
-            `SELECT produto_id, nome_produto, quantidade, preco_unitario FROM itens_pedido WHERE pedido_id = ?`,
+            `SELECT i.id, i.produto_id, i.nome_produto, i.quantidade, i.preco_unitario, t.status AS troca_status
+             FROM itens_pedido i
+             LEFT JOIN trocas t ON t.item_pedido_id = i.id
+             WHERE i.pedido_id = ?`,
             [pedido.id]
         );
         pedido.itens = itens;
