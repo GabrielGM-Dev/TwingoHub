@@ -90,9 +90,13 @@ describe("Jornada Completa da Troca", () => {
           cy.get("#acao-confirmar").should("be.visible");
           cy.pausa();
 
-          // ---------- 6. O cliente vê o aviso da autorização (RN0046) ----------
+          // ---------- 6. O cliente vê o aviso na tela de Notificações (RN0046) ----------
+          cy.visitarComId("/notificacoes", cliente.id);
+          cy.get(".notificacao-item").should("have.length", 1).and("contain", "foi autorizada");
+          cy.pausa();
+
+          // E o pedido aparece como Troca Autorizada em Meus Pedidos
           cy.visitarComId("/pedidos-cliente", cliente.id);
-          cy.get("#area-notificacoes").should("contain", "foi autorizada");
           cy.get(".pedido-card").should("contain", "Troca Autorizada");
           cy.pausa();
 
