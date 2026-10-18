@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notificações TwingoHub</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/home.css">
+    <link rel="stylesheet" href="/css/notificacoes.css">
+</head>
+<body>
+
+    <header class="topo">
+        <div class="topo-container">
+            <h1 class="logo">TwingoHub</h1>
+            <nav class="menu">
+                <a href="/home">Início</a>
+            </nav>
+            <div class="topo-acoes">
+                <a href="/notificacoes" class="icone-acao" title="Notificações">
+                    <i class="fa-solid fa-bell"></i>
+                </a>
+                <a href="/carrinho" class="icone-acao" title="Carrinho">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                </a>
+                <a href="/perfil" class="icone-acao" title="Meu perfil">
+                    <i class="fa-solid fa-user"></i>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="notificacoes-container">
+        <div class="notificacoes-cabecalho">
+            <div>
+                <h2 class="notificacoes-titulo">Notificações</h2>
+                <p class="notificacoes-subtitulo" id="total-notificacoes"></p>
+            </div>
+            <a href="/pedidos-cliente" class="btn-ir-pedidos" id="link-meus-pedidos">
+                <i class="fa-solid fa-receipt"></i> Meus pedidos
+            </a>
+        </div>
+
+        <p class="mensagem-erro" id="erro-notificacoes"></p>
+
+        <div class="lista-notificacoes" id="lista-notificacoes">
+            <!-- Preenchido por notificacoes.js -->
+        </div>
+
+        <div class="sem-notificacoes" id="sem-notificacoes" style="display: none">
+            <i class="fa-regular fa-bell-slash"></i>
+            <p>Você ainda não tem notificações.</p>
+            <span>Os avisos sobre as suas trocas, como a autorização de uma solicitação, aparecem aqui.</span>
+        </div>
+    </main>
+
+    <footer class="rodape">
+        <p>2026 TwingoHub.</p>
+    </footer>
+
+    <script src="/js/notificacoes.js"></script>
+</body>
+</html>

@@ -1,5 +1,5 @@
 // Meus Pedidos (cliente): histórico (RF0025), solicitar troca (RF0041, RN0041, RN0043),
-// cancelar compra, solicitações de troca e notificações (RN0046).
+// cancelar compra e solicitações de troca. As notificações (RN0046) têm tela própria: /notificacoes.
 // O cliente vem de ?id= na URL, como nas outras telas (se não vier, usa o cliente 1).
 
 const STATUS_PEDIDO = {
@@ -31,7 +31,7 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 
 function atualizarTudo() {
-    return Promise.all([carregarHistorico(), carregarTrocas(), carregarNotificacoes()]);
+    return Promise.all([carregarHistorico(), carregarTrocas()]);
 }
 
 function criarElemento(tag, classe, texto) {
@@ -333,25 +333,4 @@ async function carregarTrocas() {
         linha.appendChild(criarElemento('strong', '', situacao));
         container.appendChild(linha);
     });
-}
-
-// ---------- Notificações (RN0046) ----------
-
-async function carregarNotificacoes() {
-    const container = document.getElementById('area-notificacoes');
-    container.innerHTML = '';
-
-    try {
-        const resposta = await fetch('/api/notificacoes/cliente/' + encodeURIComponent(idCliente));
-        if (!resposta.ok) return;
-
-        const notificacoes = await resposta.json();
-
-        notificacoes.slice(0, 5).forEach(function (notificacao) {
-            const data = new Date(notificacao.criado_em).toLocaleDateString('pt-BR');
-            container.appendChild(criarElemento('div', 'notificacao', `${notificacao.mensagem} (${data})`));
-        });
-    } catch (erro) {
-        console.error(erro);
-    }
 }

@@ -80,4 +80,8 @@ router.put(
   clienteController.atualizarCartao,
 );
 
+router.get("/notificacoes", (req, res) => {
+  res.sendFile(path.join(__dirname, "..", "view", "notificacoes.html"));
+});
+
 module.exports = router;
