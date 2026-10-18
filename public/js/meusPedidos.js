@@ -49,6 +49,16 @@ function dadosDoStatus(status) {
     return STATUS_PEDIDO[status] || { texto: status, classe: 'status-pendente' };
 }
 
+// Cada unidade do item é uma troca própria. O servidor devolve, por item, as solicitações
+// (cada uma com a quantidade que cobre); aqui elas viram "um status por unidade".
+function statusPorUnidade(item) {
+    return (item.trocas || []).flatMap((troca) => Array(Number(troca.quantidade)).fill(troca.status));
+}
+
+function unidadesDisponiveis(item) {
+    return item.quantidade - statusPorUnidade(item).length;
+}
+
 // ---------- Histórico ----------
 
 async function carregarHistorico() {
@@ -106,9 +116,15 @@ function renderizarPedidos() {
             if (posicao > 0) itensEl.appendChild(document.createTextNode(', '));
             itensEl.appendChild(document.createTextNode(`${item.quantidade}x ${item.nome_produto}`));
 
-            if (item.troca_status) {
-                itensEl.appendChild(criarElemento('span', 'tag-troca-item', STATUS_TROCA[item.troca_status] || item.troca_status));
-            }
+            // Uma etiqueta por situação, com a quantidade de unidades: "2× Em troca"
+            const contagem = {};
+            statusPorUnidade(item).forEach(function (status) {
+                contagem[status] = (contagem[status] || 0) + 1;
+            });
+
+            Object.keys(contagem).forEach(function (status) {
+                itensEl.appendChild(criarElemento('span', 'tag-troca-item', `${contagem[status]}× ${STATUS_TROCA[status] || status}`));
+            });
         });
 
         resumo.appendChild(itensEl);
@@ -127,8 +143,8 @@ function renderizarPedidos() {
         detalhes.href = '/confirmacao?pedidoId=' + pedido.id;
         acoes.appendChild(detalhes);
 
-        // RN0043: só pedidos ENTREGUES aceitam troca; itens que já têm troca não entram de novo
-        const temItemTrocavel = pedido.itens.some((item) => !item.troca_status);
+        // RN0043: só pedidos ENTREGUES aceitam troca; unidades que já têm troca não entram de novo
+        const temItemTrocavel = pedido.itens.some((item) => unidadesDisponiveis(item) > 0);
         if (pedido.status === 'ENTREGUE' && temItemTrocavel) {
             const botaoTroca = criarElemento('button', 'btn-solicitar-troca');
             botaoTroca.type = 'button';
@@ -183,21 +199,31 @@ function abrirModalTroca(pedidoId) {
     lista.innerHTML = '';
 
     pedidoDaTroca.itens.forEach(function (item) {
-        const rotulo = criarElemento('label', 'item-selecionavel');
+        const jaSolicitadas = statusPorUnidade(item);
+        const disponiveis = item.quantidade - jaSolicitadas.length;
 
-        const caixa = document.createElement('input');
-        caixa.type = 'checkbox';
-        caixa.value = item.id;
-        caixa.disabled = !!item.troca_status;
-        rotulo.appendChild(caixa);
+        // Uma linha para CADA unidade: o cliente escolhe quais quer trocar.
+        // As unidades que já estão em troca ficam no fim, desabilitadas, com a situação de cada uma.
+        for (let unidade = 0; unidade < item.quantidade; unidade++) {
+            const jaEmTroca = unidade >= disponiveis;
 
-        let texto = `${item.quantidade}x ${item.nome_produto} — ${formatarValor(item.quantidade * Number(item.preco_unitario))}`;
-        if (item.troca_status) {
-            texto += ` (${STATUS_TROCA[item.troca_status] || item.troca_status})`;
+            const rotulo = criarElemento('label', 'item-selecionavel');
+
+            const caixa = document.createElement('input');
+            caixa.type = 'checkbox';
+            caixa.value = item.id;
+            caixa.disabled = jaEmTroca;
+            rotulo.appendChild(caixa);
+
+            let texto = `1x ${item.nome_produto} — ${formatarValor(item.preco_unitario)}`;
+            if (jaEmTroca) {
+                const status = jaSolicitadas[unidade - disponiveis];
+                texto += ` (${STATUS_TROCA[status] || status})`;
+            }
+            rotulo.appendChild(criarElemento('span', '', texto));
+
+            lista.appendChild(rotulo);
         }
-        rotulo.appendChild(criarElemento('span', '', texto));
-
-        lista.appendChild(rotulo);
     });
 
     document.getElementById('modal-troca').classList.add('aberto');

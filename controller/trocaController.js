@@ -3,14 +3,15 @@ const trocaModel = require('../model/trocaModel');
 const { TROCA } = require('../model/statusPedido');
 const { inteiroPositivo, responderErro } = require('../utils/respostas');
 
-// POST /api/pedidos/:id/trocas   body: { clienteId, itens: [idDoItemDoPedido], motivo, observacoes }   (RF0041)
+// POST /api/pedidos/:id/trocas   body: { clienteId, itens: [idDoItemDoPedido, ...], motivo, observacoes }   (RF0041; um id por UNIDADE, repetido se forem várias do mesmo item)
 async function solicitar(req, res) {
     try {
         const pedidoId = inteiroPositivo(req.params.id);
         const clienteId = inteiroPositivo(req.body.clienteId);
         const motivo = String(req.body.motivo || '').trim();
         const observacoes = String(req.body.observacoes || '').trim() || null;
-        const itens = Array.isArray(req.body.itens) ? [...new Set(req.body.itens.map((id) => inteiroPositivo(id)))] : [];
+        // Cada entrada é UMA unidade: o mesmo id repetido = várias unidades do mesmo item (RN0041)
+        const itens = Array.isArray(req.body.itens) ? req.body.itens.map((id) => inteiroPositivo(id)) : [];
 
         if (!pedidoId || !clienteId) {
             return res.status(400).json({ erro: 'Pedido e cliente são obrigatórios' });
