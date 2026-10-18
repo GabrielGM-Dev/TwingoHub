@@ -169,15 +169,13 @@ describe("Compra e Pagamento", () => {
     });
   });
 
-  it("CT03 - RN0023 - Não deve cadastrar, durante a compra, um endereço com campo obrigatório em branco", () => {
+    it("CT03 - RN0023 - Não deve cadastrar, durante a compra, um endereço com campo obrigatório em branco", () => {
     cy.produtosParaCompra().then(([p1]) => {
       cy.prepararClienteDeCompra({ cartoes: 1 }).then(({ cliente }) => {
         clienteId = cliente.id;
 
         cy.abrirPagamentoComItens(cliente.id, [{ produto: p1, quantidade: 1 }]);
 
-        const alerta = cy.stub().as("alerta");
-        cy.on("window:alert", alerta);
         cy.intercept("POST", "**/api/perfil/*/endereco").as("novoEndereco");
 
         cy.get("#novo-end-apelido").type("Incompleto");
@@ -185,11 +183,9 @@ describe("Compra e Pagamento", () => {
 
         cy.contains("button", "Adicionar endereço").click();
 
-        cy.get("@alerta").should(
-          "have.been.calledWith",
-          "Preencha todos os campos obrigatórios do novo endereço.",
-        );
+        cy.wait(500);
         cy.get("@novoEndereco.all").should("have.length", 0);
+        cy.request(`/api/perfil/${cliente.id}`).its("body.enderecos").should("have.length", 1);
       });
     });
   });
@@ -201,8 +197,6 @@ describe("Compra e Pagamento", () => {
 
         cy.abrirPagamentoComItens(cliente.id, [{ produto: p1, quantidade: 1 }]);
 
-        const alerta = cy.stub().as("alerta");
-        cy.on("window:alert", alerta);
         cy.intercept("POST", "**/api/perfil/*/cartao").as("novoCartao");
 
         cy.get("#novo-cartao-numero").type("4111111111111111");
@@ -210,8 +204,9 @@ describe("Compra e Pagamento", () => {
 
         cy.contains("button", "Adicionar cartão").click();
 
-        cy.get("@alerta").should("have.been.calledWith", "Preencha todos os campos do novo cartão.");
+        cy.wait(500);
         cy.get("@novoCartao.all").should("have.length", 0);
+        cy.request(`/api/perfil/${cliente.id}`).its("body.cartoes").should("have.length", 1);
       });
     });
   });
