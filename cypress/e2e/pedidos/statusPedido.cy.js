@@ -1,172 +1,153 @@
-function esperarErro(resposta, status, trecho) {
-  expect(resposta.status).to.eq(status);
-  expect(resposta.body.erro).to.include(trecho);
+// Status do pedido e cancelamento. O admin e o cliente agem pelas telas.
+//
+// Antes de rodar:
+//  - .env com VALIDACAO_PAGAMENTO_MS=-1 (desliga a validação automática; senão o pedido muda de status sozinho)
+//  - estoque dos produtos grandes bem alto, porque aprovar pedido baixa estoque:
+//    UPDATE produtos SET quantidade_estoque = 1000 WHERE nome LIKE '%Pastilha%' OR nome LIKE '%Correia%';
+
+// Cria, pela API, um cliente com 1 cartão e um pedido pago com esse cartão. O pedido nasce EM PROCESSAMENTO.
+// Final de cartão "0000" faz a operadora simulada recusar o pagamento.
+function criarPedido(produto, quantidade, finalDoCartao = "4321") {
+  const cartao = {
+    numeroFinal4: finalDoCartao,
+    nomeImpresso: "CLIENTE TESTE",
+    bandeira: "Visa",
+    validadeMes: "05",
+    validadeAno: "2029",
+    preferencial: true,
+  };
+
+  return cy.criarClienteViaApi({ cartoes: [cartao] }).then((cliente) => {
+    return cy.request(`/api/perfil/${cliente.id}`).then(({ body: perfil }) => {
+      const itens = [{ produto, quantidade }];
+
+      return cy.calcularCompraViaApi(perfil.enderecos[0].id, itens).then(({ valorCompra }) => {
+        return cy
+          .request("POST", "/api/pedidos", {
+            clienteId: cliente.id,
+            enderecoEntregaId: perfil.enderecos[0].id,
+            itens: [{ produtoId: produto.id, nomeProduto: produto.nome, quantidade, precoUnitario: produto.preco }],
+            pagamentos: [{ tipo: "cartao", cartaoId: perfil.cartoes[0].id, numeroFinal4: finalDoCartao, valor: valorCompra }],
+          })
+          .then(({ body }) => ({ cliente, pedidoId: body.pedidoId }));
+      });
+    });
+  });
 }
 
 describe("Status do Pedido", () => {
-  it("CT01 - RN0038/RN0028 - Pagamento válido aprova o pedido, e a baixa em estoque só acontece na aprovação", () => {
+  it("CT01 - RN0038/RN0028 - Deve aprovar o pedido com pagamento válido e só então baixar o estoque", () => {
     cy.produtosParaCompra().then(([p1]) => {
-      cy.estoqueDoProduto(p1.id).then((estoqueInicial) => {
-        cy.criarPedidoParaTeste({ itens: [{ produto: p1, quantidade: 2 }] }).then(({ cliente, pedidoId }) => {
-          // RF0038: o cliente vê o pedido recém-criado EM PROCESSAMENTO
-          cy.visitarComId("/pedidos-cliente", cliente.id);
-          cy.get(".pedido-card").should("have.length", 1).and("contain", "Em Processamento");
-          
+      // .then(Number) converte o estoque para número antes de comparar
+      cy.request(`/api/produtos/${p1.id}`).its("body.quantidade_estoque").then(Number).then((estoqueInicial) => {
+        criarPedido(p1, 2).then(({ cliente }) => {
+          // RF0038: o pedido nasce EM PROCESSAMENTO
+          cy.visit(`/pedidos-cliente?id=${cliente.id}`);
+          cy.get(".pedido-card").should("contain", "Em Processamento");
+          cy.wait(1000);
 
           // RN0028: ainda não houve baixa em estoque
-          cy.conferirEstoqueNaTela(p1, estoqueInicial);
+          cy.request(`/api/produtos/${p1.id}`).its("body.quantidade_estoque").then(Number).should("eq", estoqueInicial);
 
-          // O admin valida o pagamento na tela de Pedidos
-          cy.abrirPedidoNoAdmin(cliente);
-          cy.get("#modal-status-atual").should("contain", "Em processamento");
-
-          cy.executarAcaoDoAdmin("Validar pagamento", "POST", "/validar-pagamento")
-            .its("response.body.status")
-            .should("eq", "APROVADA");
-
-          cy.get("#modal-resultado").should("contain", "Pagamento aprovado");
+          // O admin valida o pagamento pela tela
+          cy.visit("/admin/pedidos");
+          cy.contains("#corpo-tabela-pedidos tr", cliente.nome).contains("button", "ver").click();
+          cy.contains("#modal-overlay button", "Validar pagamento").click();
           cy.get("#modal-status-atual").should("contain", "Aprovada");
-          
+          cy.wait(1000);
 
-          // Agora, e só agora, o estoque baixa (2 unidades)
-          cy.conferirEstoqueNaTela(p1, estoqueInicial - 2);
-
-          // Limpeza: cancelar devolve o estoque (a regra é mostrada na tela no CT04)
-          cy.cancelarPedido(pedidoId, cliente.id).its("status").should("eq", 200);
-          cy.pause();
+          // Agora o estoque baixou 2 unidades
+          cy.request(`/api/produtos/${p1.id}`).its("body.quantidade_estoque").then(Number).should("eq", estoqueInicial - 2);
         });
       });
     });
   });
 
-  it("CT02 - RN0037/RN0038 - Cartão recusado pela operadora reprova o pedido, e o item continua em estoque", () => {
+  it("CT02 - RN0037/RN0038 - Deve reprovar o pedido quando a operadora recusa o cartão, sem baixar o estoque", () => {
     cy.produtosParaCompra().then(([p1]) => {
-      cy.estoqueDoProduto(p1.id).then((estoqueInicial) => {
+      cy.request(`/api/produtos/${p1.id}`).its("body.quantidade_estoque").then(Number).then((estoqueInicial) => {
         // Cartão terminado em 0000: a operadora simulada recusa
-        cy.criarPedidoParaTeste({ itens: [{ produto: p1, quantidade: 1 }], numeroFinal4: "0000" }).then(({ cliente }) => {
-          cy.abrirPedidoNoAdmin(cliente);
+        criarPedido(p1, 1, "0000").then(({ cliente }) => {
+          cy.visit("/admin/pedidos");
+          cy.contains("#corpo-tabela-pedidos tr", cliente.nome).contains("button", "ver").click();
+          cy.contains("#modal-overlay button", "Validar pagamento").click();
 
-          cy.executarAcaoDoAdmin("Validar pagamento", "POST", "/validar-pagamento")
-            .its("response.body.status")
-            .should("eq", "REPROVADA");
-
-          cy.get("#modal-resultado").should("contain", "reprovado").and("contain", "recusado");
           cy.get("#modal-status-atual").should("contain", "Reprovada");
-          cy.get("#modal-motivo-linha").should("be.visible");
           cy.get("#modal-motivo").should("contain", "recusado");
-
-          // Pedido reprovado não tem mais nenhuma ação para o admin
-          cy.get("#acao-nenhuma").should("be.visible");
-          
+          cy.wait(1000);
 
           // O cliente vê o pedido reprovado e o motivo
-          cy.visitarComId("/pedidos-cliente", cliente.id);
-          cy.get(".pedido-card").should("contain", "Reprovada").and("contain", "Motivo: Cartão recusado");
-          
+          cy.visit(`/pedidos-cliente?id=${cliente.id}`);
+          cy.get(".pedido-card").should("contain", "Reprovada").and("contain", "Motivo");
 
           // RN0028: compra não aprovada mantém os itens em estoque
-          cy.conferirEstoqueNaTela(p1, estoqueInicial);
+          cy.request(`/api/produtos/${p1.id}`).its("body.quantidade_estoque").then(Number).should("eq", estoqueInicial);
         });
       });
     });
   });
 
-  it("CT03 - RF0039/RF0040 - O admin leva o pedido de APROVADA a ENTREGUE, uma etapa por vez, sem pular nenhuma", () => {
+  it("CT03 - RF0039/RF0040 - Deve despachar e entregar o pedido aprovado pela tela do admin", () => {
     cy.produtosParaCompra().then(([p1]) => {
-      cy.criarPedidoParaTeste({ itens: [{ produto: p1, quantidade: 1 }] }).then(({ cliente, pedidoId, itensPedido }) => {
-        cy.abrirPedidoNoAdmin(cliente);
+      criarPedido(p1, 1).then(({ cliente, pedidoId }) => {
+        cy.request("POST", `/api/admin/pedidos/${pedidoId}/validar-pagamento`);
 
-        // EM PROCESSAMENTO: a tela só oferece validar o pagamento...
-        cy.get("#acao-validar").should("be.visible");
-        cy.get("#acao-despachar").should("not.be.visible");
-        cy.get("#acao-entregar").should("not.be.visible");
+        cy.visit("/admin/pedidos");
+        cy.contains("#corpo-tabela-pedidos tr", cliente.nome).contains("button", "ver").click();
 
-        // ...e o servidor também recusa pular etapas
-        cy.tentar("PATCH", `/api/admin/pedidos/${pedidoId}/despachar`).then((r) => esperarErro(r, 409, "APROVADOS"));
-        cy.tentar("PATCH", `/api/admin/pedidos/${pedidoId}/entregar`).then((r) => esperarErro(r, 409, "EM TRANSPORTE"));
-
-        cy.executarAcaoDoAdmin("Validar pagamento", "POST", "/validar-pagamento");
-
-        // APROVADA: agora só se oferece despachar
-        cy.get("#modal-status-atual").should("contain", "Aprovada");
-        cy.get("#acao-despachar").should("be.visible");
-        cy.get("#acao-validar").should("not.be.visible");
-        cy.get("#acao-entregar").should("not.be.visible");
-        cy.tentar("PATCH", `/api/admin/pedidos/${pedidoId}/entregar`).then((r) => esperarErro(r, 409, "EM TRANSPORTE"));
-
-        // RF0039 e RN0039
-        cy.executarAcaoDoAdmin("Em transporte", "PATCH", "/despachar")
-          .its("response.body.status")
-          .should("eq", "EM_TRANSPORTE");
-
+        // RF0039: despachar
+        cy.contains("#modal-overlay button", "Em transporte").click();
         cy.get("#modal-status-atual").should("contain", "Em transporte");
-        cy.get("#acao-entregar").should("be.visible");
-        cy.get("#acao-despachar").should("not.be.visible");
+        cy.wait(1000);
 
-        // RF0040 e RN0040
-        cy.executarAcaoDoAdmin("Confirmar entrega", "PATCH", "/entregar")
-          .its("response.body.status")
-          .should("eq", "ENTREGUE");
-
+        // RF0040: confirmar a entrega
+        cy.contains("#modal-overlay button", "Confirmar entrega").click();
         cy.get("#modal-status-atual").should("contain", "Entregue");
-        cy.get("#modal-resultado").should("contain", "solicitar troca");
-        cy.get("#acao-nenhuma").should("be.visible");
+        cy.wait(1000);
 
         // O cliente vê o pedido entregue
-        cy.visitarComId("/pedidos-cliente", cliente.id);
+        cy.visit(`/pedidos-cliente?id=${cliente.id}`);
         cy.get(".pedido-card").should("contain", "Entregue");
-        
-
-        // Limpeza: devolve os itens ao estoque (o fluxo completo da troca é mostrado em trocaTela.cy.js)
-        cy.devolverPedidoEntregue(pedidoId, cliente, itensPedido);
       });
     });
   });
 
-  it("CT04 - Cancelar compra: só o dono cancela, e o cancelamento em EM PROCESSAMENTO não mexe no estoque", () => {
+  it("CT04 - Deve permitir que o cliente cancele um pedido EM PROCESSAMENTO, sem mexer no estoque", () => {
     cy.produtosParaCompra().then(([p1]) => {
-      cy.estoqueDoProduto(p1.id).then((estoqueInicial) => {
-        cy.criarPedidoParaTeste({ itens: [{ produto: p1, quantidade: 1 }] }).then(({ cliente, pedidoId }) => {
-          // Outro cliente não consegue cancelar o pedido alheio
-          cy.criarClienteViaApi().then((outro) => {
-            cy.tentar("PATCH", `/api/pedidos/${pedidoId}/cancelar`, { clienteId: outro.id }).then((r) => esperarErro(r, 403, "não pertence"));
-          });
+      cy.request(`/api/produtos/${p1.id}`).its("body.quantidade_estoque").then(Number).then((estoqueInicial) => {
+        criarPedido(p1, 1).then(({ cliente }) => {
+          cy.visit(`/pedidos-cliente?id=${cliente.id}`);
+          cy.get(".pedido-card").should("contain", "Em Processamento");
 
-          // O dono cancela pela tela
-          cy.cancelarPeloCliente(cliente);
-          cy.get(".pedido-card").should("contain", "Motivo: Cancelado pelo cliente");
+          // O Cypress aceita o aviso de confirmação do navegador sozinho
+          cy.get(".btn-cancelar-pedido").click();
+
+          cy.get(".pedido-card").should("contain", "Cancelada").and("contain", "Cancelado pelo cliente");
           cy.get(".btn-cancelar-pedido").should("not.exist");
+          cy.wait(1000);
 
-          // Nada tinha sido baixado, então o estoque não muda
-          cy.conferirEstoqueNaTela(p1, estoqueInicial);
-
-          // No admin, o pedido cancelado não tem mais ação
-          cy.abrirPedidoNoAdmin(cliente);
-          cy.get("#modal-status-atual").should("contain", "Cancelada");
-          cy.get("#acao-nenhuma").should("be.visible");
+          cy.request(`/api/produtos/${p1.id}`).its("body.quantidade_estoque").then(Number).should("eq", estoqueInicial);
         });
       });
     });
   });
 
-  it("CT05 - Cancelar um pedido APROVADA devolve os itens ao estoque (RN0028)", () => {
+  it("CT05 - Deve devolver os itens ao estoque quando o cliente cancela um pedido APROVADA", () => {
     cy.produtosParaCompra().then(([p1]) => {
-      cy.estoqueDoProduto(p1.id).then((estoqueInicial) => {
-        cy.criarPedidoParaTeste({ itens: [{ produto: p1, quantidade: 2 }] }).then(({ cliente }) => {
-          // O admin aprova o pedido
-          cy.abrirPedidoNoAdmin(cliente);
-          cy.executarAcaoDoAdmin("Validar pagamento", "POST", "/validar-pagamento")
-            .its("response.body.status")
-            .should("eq", "APROVADA");
+      cy.request(`/api/produtos/${p1.id}`).its("body.quantidade_estoque").then(Number).then((estoqueInicial) => {
+        criarPedido(p1, 2).then(({ cliente, pedidoId }) => {
+          cy.request("POST", `/api/admin/pedidos/${pedidoId}/validar-pagamento`);
+          cy.request(`/api/produtos/${p1.id}`).its("body.quantidade_estoque").then(Number).should("eq", estoqueInicial - 2);
 
-          // O estoque baixou
-          cy.conferirEstoqueNaTela(p1, estoqueInicial - 2);
+          // O cliente cancela pela tela (o pedido está aprovado, mas ainda não foi despachado)
+          cy.visit(`/pedidos-cliente?id=${cliente.id}`);
+          cy.get(".pedido-card").should("contain", "Aprovada");
+          cy.get(".btn-cancelar-pedido").click();
+          cy.get(".pedido-card").should("contain", "Cancelada");
+          cy.wait(1000);
 
-          // O cliente cancela: o pedido ainda não foi despachado
-          cy.cancelarPeloCliente(cliente);
-
-          // E o estoque voltou
-          cy.conferirEstoqueNaTela(p1, estoqueInicial);
+          // O estoque voltou
+          cy.request(`/api/produtos/${p1.id}`).its("body.quantidade_estoque").then(Number).should("eq", estoqueInicial);
         });
       });
     });

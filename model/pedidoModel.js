@@ -52,12 +52,20 @@ async function buscarPedidosPorCliente(clienteId) {
 
     for (const pedido of pedidos) {
         const [itens] = await db.query(
-            `SELECT i.id, i.produto_id, i.nome_produto, i.quantidade, i.preco_unitario, t.status AS troca_status
-             FROM itens_pedido i
-             LEFT JOIN trocas t ON t.item_pedido_id = i.id
-             WHERE i.pedido_id = ?`,
+            'SELECT id, produto_id, nome_produto, quantidade, preco_unitario FROM itens_pedido WHERE pedido_id = ?',
             [pedido.id]
         );
+
+        // Cada item traz as suas solicitações de troca (uma por unidade escolhida)
+        const [trocas] = await db.query(
+            'SELECT id, item_pedido_id, status, quantidade FROM trocas WHERE pedido_id = ? AND item_pedido_id IS NOT NULL ORDER BY id',
+            [pedido.id]
+        );
+
+        for (const item of itens) {
+            item.trocas = trocas.filter((troca) => troca.item_pedido_id === item.id);
+        }
+
         pedido.itens = itens;
     }
 
