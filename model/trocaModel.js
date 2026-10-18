@@ -29,8 +29,11 @@ async function travarTroca(conexao, trocaId, statusEsperado, mensagemSeStatusErr
 
 // RF0041: o cliente solicita a troca de itens de um pedido seu.
 // RN0043: só pedidos ENTREGUES aceitam troca.
-// RN0041: cada item selecionado gera uma solicitação EM_TROCA; se o cliente seleciona TODOS os itens,
-// é a troca da compra inteira: uma única solicitação e o pedido também passa a EM_TROCA.
+// RN0041: cada UNIDADE selecionada gera uma solicitação EM_TROCA própria, mesmo quando é o mesmo item
+// (5x Correia Dentada = 5 unidades que o cliente escolhe e troca uma a uma). Cada entrada de itensPedidoIds é UMA
+// unidade: o mesmo id repetido significa várias unidades daquele item.
+// Se o cliente seleciona TODAS as unidades do pedido de uma vez, é a troca da compra inteira:
+// uma única solicitação e o pedido também passa a EM_TROCA.
 async function solicitarTroca({ pedidoId, clienteId, itensPedidoIds, motivo, observacoes }) {
     const conexao = await db.getConnection();
     let resultado;
@@ -55,36 +58,59 @@ async function solicitarTroca({ pedidoId, clienteId, itensPedidoIds, motivo, obs
             [pedidoId]
         );
 
-        const selecionados = itens.filter((item) => itensPedidoIds.includes(item.id));
-        if (selecionados.length !== itensPedidoIds.length) {
-            throw erroNegocio(400, 'Há itens selecionados que não pertencem a este pedido');
+        // Quantas unidades de cada item o cliente selecionou
+        const pedidas = new Map();
+        for (const id of itensPedidoIds) {
+            pedidas.set(id, (pedidas.get(id) || 0) + 1);
         }
 
-        const [jaSolicitados] = await conexao.query('SELECT id FROM trocas WHERE item_pedido_id IN (?)', [itensPedidoIds]);
-        if (jaSolicitados.length > 0) {
-            throw erroNegocio(409, 'Um ou mais itens já têm solicitação de troca');
+        // Unidades de cada item que já têm solicitação de troca
+        const [jaSolicitadas] = await conexao.query(
+            `SELECT item_pedido_id, SUM(quantidade) AS unidades
+             FROM trocas WHERE pedido_id = ? AND item_pedido_id IS NOT NULL
+             GROUP BY item_pedido_id`,
+            [pedidoId]
+        );
+        const unidadesEmTroca = new Map(jaSolicitadas.map((linha) => [linha.item_pedido_id, Number(linha.unidades)]));
+
+        for (const [itemId, quantidadePedida] of pedidas) {
+            const item = itens.find((candidato) => candidato.id === itemId);
+
+            if (!item) {
+                throw erroNegocio(400, 'Há itens selecionados que não pertencem a este pedido');
+            }
+            if (quantidadePedida > item.quantidade - (unidadesEmTroca.get(itemId) || 0)) {
+                throw erroNegocio(409, 'Um ou mais itens já têm solicitação de troca para as unidades selecionadas');
+            }
         }
 
-        const compraInteira = selecionados.length === itens.length;
+        const totalDeUnidades = itens.reduce((soma, item) => soma + item.quantidade, 0);
+        const unidadesJaEmTroca = [...unidadesEmTroca.values()].reduce((soma, unidades) => soma + unidades, 0);
+
+        // RN0041: todas as unidades do pedido, de uma só vez, é a troca da compra inteira
+        const compraInteira = unidadesJaEmTroca === 0 && itensPedidoIds.length === totalDeUnidades;
         const trocaIds = [];
 
         if (compraInteira) {
             const valor = itens.reduce((soma, item) => soma + valorDoItem(item.preco_unitario, item.quantidade), 0);
 
             const [inserida] = await conexao.query(
-                `INSERT INTO trocas (pedido_id, item_pedido_id, cliente_id, status, motivo, observacoes, valor)
-                 VALUES (?, NULL, ?, ?, ?, ?, ?)`,
-                [pedidoId, clienteId, TROCA.EM_TROCA, motivo, observacoes, Number(valor.toFixed(2))]
+                `INSERT INTO trocas (pedido_id, item_pedido_id, quantidade, cliente_id, status, motivo, observacoes, valor)
+                 VALUES (?, NULL, ?, ?, ?, ?, ?, ?)`,
+                [pedidoId, totalDeUnidades, clienteId, TROCA.EM_TROCA, motivo, observacoes, Number(valor.toFixed(2))]
             );
             trocaIds.push(inserida.insertId);
 
             await conexao.query('UPDATE pedidos SET status = ? WHERE id = ?', [PEDIDO.EM_TROCA, pedidoId]);
         } else {
-            for (const item of selecionados) {
+            // Uma solicitação para CADA unidade escolhida
+            for (const itemId of itensPedidoIds) {
+                const item = itens.find((candidato) => candidato.id === itemId);
+
                 const [inserida] = await conexao.query(
-                    `INSERT INTO trocas (pedido_id, item_pedido_id, cliente_id, status, motivo, observacoes, valor)
-                     VALUES (?, ?, ?, ?, ?, ?, ?)`,
-                    [pedidoId, item.id, clienteId, TROCA.EM_TROCA, motivo, observacoes, valorDoItem(item.preco_unitario, item.quantidade)]
+                    `INSERT INTO trocas (pedido_id, item_pedido_id, quantidade, cliente_id, status, motivo, observacoes, valor)
+                     VALUES (?, ?, 1, ?, ?, ?, ?, ?)`,
+                    [pedidoId, item.id, clienteId, TROCA.EM_TROCA, motivo, observacoes, valorDoItem(item.preco_unitario, 1)]
                 );
                 trocaIds.push(inserida.insertId);
             }
@@ -111,7 +137,7 @@ async function listarTrocas({ clienteId, status } = {}) {
     let sql = `SELECT t.id, t.pedido_id, t.item_pedido_id, t.cliente_id, cl.nome AS cliente_nome,
                       t.status, t.motivo, t.observacoes, t.valor, t.retorna_estoque, t.cupom_codigo, t.criado_em,
                       (t.item_pedido_id IS NULL) AS compra_inteira,
-                      COALESCE(i.nome_produto, 'Compra inteira') AS descricao, i.quantidade
+                      COALESCE(i.nome_produto, 'Compra inteira') AS descricao, t.quantidade
                FROM trocas t
                JOIN clientes cl ON cl.id = t.cliente_id
                LEFT JOIN itens_pedido i ON i.id = t.item_pedido_id
@@ -181,10 +207,15 @@ async function confirmarRecebimento(trocaId, retornaEstoque) {
 
         troca = await travarTroca(conexao, trocaId, TROCA.TROCA_AUTORIZADA, 'Só solicitações com troca AUTORIZADA podem ter o recebimento confirmado');
 
-        const [linhasItens] = troca.item_pedido_id !== null
-            ? await conexao.query('SELECT produto_id, quantidade FROM itens_pedido WHERE id = ?', [troca.item_pedido_id])
-            : await conexao.query('SELECT produto_id, quantidade FROM itens_pedido WHERE pedido_id = ?', [troca.pedido_id]);
-        itens = linhasItens;
+        if (troca.item_pedido_id !== null) {
+            // Troca por unidade: volta ao estoque só a quantidade que ESTA solicitação cobre
+            const [linhas] = await conexao.query('SELECT produto_id FROM itens_pedido WHERE id = ?', [troca.item_pedido_id]);
+            itens = linhas.map((linha) => ({ produto_id: linha.produto_id, quantidade: troca.quantidade }));
+        } else {
+            // Troca da compra inteira: voltam todas as unidades de todos os itens
+            const [linhas] = await conexao.query('SELECT produto_id, quantidade FROM itens_pedido WHERE pedido_id = ?', [troca.pedido_id]);
+            itens = linhas;
+        }
 
         if (retornaEstoque) {
             for (const item of itens) {
