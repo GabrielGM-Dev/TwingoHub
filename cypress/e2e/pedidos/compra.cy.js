@@ -2,9 +2,6 @@ const arredondar = (valor) => Math.round(valor * 100) / 100;
 const formatarBRL = (valor) =>
   Number(valor).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
-// Critério de frete adotado (RF0034), o mesmo do freteModel.js:
-// R$ 15,00 de base + R$ 5,00 por item além dos 2 primeiros + R$ 10,00 se o endereço não for de SP.
-// Subtotal a partir de R$ 300,00 tem frete grátis.
 function freteEsperado({ quantidadeItens, subtotal, estado }) {
   if (subtotal >= 300) return 0;
 
@@ -31,13 +28,11 @@ function enderecoEntrega(apelido, cidade, estado) {
   };
 }
 
-// Marca o cartão na tela de pagamento e informa quanto será pago nele
 function pagarComCartao(cartaoId, valor) {
   cy.get(`.checkbox-cartao[value="${cartaoId}"]`).check();
   cy.get(`.valor-cartao[data-cartao-id="${cartaoId}"]`).clear().type(valor.toFixed(2));
 }
 
-// Clica em "Finalizar compra" e devolve a resposta de POST /api/pedidos
 function finalizarCompra() {
   cy.intercept("POST", "**/api/pedidos").as("criarPedido");
   cy.get(".btn-finalizar-pagamento").click();
@@ -92,12 +87,10 @@ describe("Compra e Pagamento", () => {
               expect(body.pagamentos[0].tipo).to.eq("cartao");
             });
 
-            // A compra esvazia o carrinho
             cy.request(`/api/carrinho/${cliente.id}`).then(({ body }) => {
               expect(body.itens).to.have.length(0);
             });
 
-            // E aparece no histórico do cliente
             cy.visitarComId("/pedidos-cliente", cliente.id);
             cy.get(".pedido-card")
               .should("have.length", 1)
@@ -135,7 +128,7 @@ describe("Compra e Pagamento", () => {
           expect(response.statusCode).to.eq(200);
           const novoEnderecoId = response.body.id;
 
-          // O endereço novo já fica selecionado e o frete é recalculado para ele (RF0034)
+
           cy.wait("@calcularFrete");
           cy.get("#select-endereco-entrega").find(":selected").should("contain", "Trabalho");
 
@@ -162,7 +155,6 @@ describe("Compra e Pagamento", () => {
                 expect(body.endereco_entrega_id).to.eq(novoEnderecoId);
               });
 
-              // Endereço e cartão ficaram incorporados ao perfil do cliente
               cy.request(`/api/perfil/${cliente.id}`).then(({ body }) => {
                 expect(body.enderecos).to.have.length(2);
                 expect(body.enderecos.map((e) => e.apelido)).to.include("Trabalho");
@@ -430,7 +422,6 @@ describe("Compra e Pagamento", () => {
         ];
 
         cy.calcularCompraViaApi(enderecoId, itens).then(({ valorCompra }) => {
-          // 1) Uma compra com cupom acima do valor gera, no sistema, um cupom de TROCA de R$ 10,00 para o cliente
           cy.criarCupomViaApi(arredondar(valorCompra + 10)).then((primeiro) => {
             cy.request("POST", "/api/pedidos", {
               clienteId: cliente.id,
@@ -440,7 +431,6 @@ describe("Compra e Pagamento", () => {
             }).then(({ body }) => {
               const troca = body.cupomTrocaGerado.codigo;
 
-              // 2) O cupom promocional grande já cobre a compra sozinho: usar o de troca junto é desnecessário
               cy.criarCupomViaApi(arredondar(valorCompra + 50)).then((grande) => {
                 cy.request({
                   method: "POST",
@@ -460,11 +450,9 @@ describe("Compra e Pagamento", () => {
                   expect(resposta.body.erro).to.include("Não é necessário usar todos os cupons");
                 });
 
-                // Compra recusada: nenhum dos dois cupons foi gasto
                 cy.request(`/api/cupons/${grande}?clienteId=${cliente.id}`).its("status").should("eq", 200);
                 cy.request(`/api/cupons/${troca}?clienteId=${cliente.id}`).its("status").should("eq", 200);
 
-                // E só existe o pedido da etapa 1
                 cy.request(`/api/pedidos/cliente/${cliente.id}`).its("body").should("have.length", 1);
               });
             });
