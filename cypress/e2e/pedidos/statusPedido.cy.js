@@ -1,8 +1,3 @@
-// Status do pedido (RN0037, RN0038, RN0028, RF0039, RF0040) e cancelamento, ACONTECENDO NA TELA:
-// o admin valida o pagamento e avança o pedido na tela de Pedidos, o cliente cancela em Meus Pedidos,
-// e o estoque aparece mudando na tela de Produtos do admin.
-// Cada teste termina com o estoque como estava. Rode com VALIDACAO_PAGAMENTO_MS=-1 no .env.
-
 function esperarErro(resposta, status, trecho) {
   expect(resposta.status).to.eq(status);
   expect(resposta.body.erro).to.include(trecho);
@@ -16,7 +11,7 @@ describe("Status do Pedido", () => {
           // RF0038: o cliente vê o pedido recém-criado EM PROCESSAMENTO
           cy.visitarComId("/pedidos-cliente", cliente.id);
           cy.get(".pedido-card").should("have.length", 1).and("contain", "Em Processamento");
-          cy.pausa();
+          
 
           // RN0028: ainda não houve baixa em estoque
           cy.conferirEstoqueNaTela(p1, estoqueInicial);
@@ -31,13 +26,14 @@ describe("Status do Pedido", () => {
 
           cy.get("#modal-resultado").should("contain", "Pagamento aprovado");
           cy.get("#modal-status-atual").should("contain", "Aprovada");
-          cy.pausa();
+          
 
           // Agora, e só agora, o estoque baixa (2 unidades)
           cy.conferirEstoqueNaTela(p1, estoqueInicial - 2);
 
           // Limpeza: cancelar devolve o estoque (a regra é mostrada na tela no CT04)
           cy.cancelarPedido(pedidoId, cliente.id).its("status").should("eq", 200);
+          cy.pause();
         });
       });
     });
@@ -61,12 +57,12 @@ describe("Status do Pedido", () => {
 
           // Pedido reprovado não tem mais nenhuma ação para o admin
           cy.get("#acao-nenhuma").should("be.visible");
-          cy.pausa();
+          
 
           // O cliente vê o pedido reprovado e o motivo
           cy.visitarComId("/pedidos-cliente", cliente.id);
           cy.get(".pedido-card").should("contain", "Reprovada").and("contain", "Motivo: Cartão recusado");
-          cy.pausa();
+          
 
           // RN0028: compra não aprovada mantém os itens em estoque
           cy.conferirEstoqueNaTela(p1, estoqueInicial);
@@ -119,7 +115,7 @@ describe("Status do Pedido", () => {
         // O cliente vê o pedido entregue
         cy.visitarComId("/pedidos-cliente", cliente.id);
         cy.get(".pedido-card").should("contain", "Entregue");
-        cy.pausa();
+        
 
         // Limpeza: devolve os itens ao estoque (o fluxo completo da troca é mostrado em trocaTela.cy.js)
         cy.devolverPedidoEntregue(pedidoId, cliente, itensPedido);
