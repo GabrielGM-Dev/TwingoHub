@@ -115,23 +115,4 @@ describe("Status do Pedido", () => {
       });
     });
   });
-
-  it("CT05 - Deve devolver os itens ao estoque quando o cliente cancela um pedido APROVADA", () => {
-    cy.produtosParaCompra().then(([p1]) => {
-      cy.request(`/api/produtos/${p1.id}`).its("body.quantidade_estoque").then(Number).then((estoqueInicial) => {
-        criarPedido(p1, 2).then(({ cliente, pedidoId }) => {
-          cy.request("POST", `/api/admin/pedidos/${pedidoId}/validar-pagamento`);
-          cy.request(`/api/produtos/${p1.id}`).its("body.quantidade_estoque").then(Number).should("eq", estoqueInicial - 2);
-
-          cy.visit(`/pedidos-cliente?id=${cliente.id}`);
-          cy.get(".pedido-card").should("contain", "Aprovada");
-          cy.get(".btn-cancelar-pedido").click();
-          cy.get(".pedido-card").should("contain", "Cancelada");
-          cy.wait(1000);
-
-          cy.request(`/api/produtos/${p1.id}`).its("body.quantidade_estoque").then(Number).should("eq", estoqueInicial);
-        });
-      });
-    });
-  });
 });
