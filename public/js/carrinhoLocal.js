@@ -1,8 +1,3 @@
-// ---- PONTE TEMPORÁRIA ----
-// Até o carrinho de verdade existir, guardamos os itens escolhidos no localStorage.
-// Quando o Carrinho for implementado de verdade, essas mesmas funções podem ser
-// reaproveitadas — só troque QUEM chama adicionarAoCarrinhoLocal().
-
 function adicionarAoCarrinhoLocal(produto, quantidade) {
     const carrinho = obterCarrinhoLocal();
 
