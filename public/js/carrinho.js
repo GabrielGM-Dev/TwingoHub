@@ -1,11 +1,7 @@
-// Carrinho: tudo vem de GET /api/carrinho/:clienteId (itens, prazo, subtotal, frete e total)
 let temporizador = null;
 let carrinhoTemItens = false;
-
-// Cupons aplicados neste carrinho: [{ codigo, tipo: 'promocional' | 'troca', valor }]
-// Ficam no localStorage (cuponsLocal.js) para a tela de pagamento receber os mesmos cupons.
 let cuponsAplicados = [];
-let valorCompraAtual = 0; // subtotal + frete (quando já há endereço selecionado)
+let valorCompraAtual = 0;
 
 document.addEventListener('DOMContentLoaded', async function () {
     cuponsAplicados = obterCuponsLocal(obterClienteId());
@@ -18,8 +14,6 @@ document.addEventListener('DOMContentLoaded', async function () {
         if (evento.key === 'Enter') aplicarCupom();
     });
 
-    // Leva o MESMO cliente do carrinho para a tela de pagamento
-    // (sem isso o pagamento abre com o cliente 1 por padrão: endereços, cartões e cupons de outro cliente)
     document.getElementById('btn-finalizar').href = '/pagamento?id=' + obterClienteId();
 
     document.getElementById('btn-finalizar').addEventListener('click', function (evento) {
@@ -33,7 +27,6 @@ document.addEventListener('DOMContentLoaded', async function () {
     await carregarCarrinho();
 });
 
-// RF0035: endereços de entrega do cliente (já existentes em /api/perfil/:id)
 async function carregarEnderecos() {
     const select = document.getElementById('endereco-frete');
 
@@ -278,9 +271,6 @@ function renderizarTotais() {
     }
 }
 
-// PONTE com o checkout: o pagamento.js lê o carrinho de localStorage['carrinho_twingohub'] (ver carrinhoLocal.js).
-// Aqui gravamos nesse mesmo formato o carrinho REAL (do banco), para o checkout enxergar os mesmos itens.
-// Quando o pagamento passar a ler GET /api/carrinho/:clienteId direto, esta função pode ser apagada.
 function espelharParaCheckout(itens) {
     try {
         const formatoLocal = itens.map(item => ({
@@ -320,7 +310,7 @@ function iniciarTemporizador(segundos) {
 
         if (restante <= 0) {
             pararTemporizador();
-            carregarCarrinho(); // o servidor remove os itens vencidos e devolve o aviso
+            carregarCarrinho(); 
             return;
         }
         restante--;

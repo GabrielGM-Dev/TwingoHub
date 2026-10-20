@@ -19,8 +19,6 @@ function responderErro(res, erro, mensagemPadrao) {
     res.status(500).json({ erro: mensagemPadrao });
 }
 
-// GET /api/carrinho/:clienteId            -> itens
-// GET /api/carrinho/:clienteId?enderecoId -> itens + frete + total
 async function exibirCarrinho(req, res) {
     try {
         const clienteId = inteiroPositivo(req.params.clienteId);
