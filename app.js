@@ -29,6 +29,10 @@ app.use('/', cupomRoutes);
 app.use('/', require('./routes/pedidoStatusRoutes'));
 app.use('/', require('./routes/trocaRoutes'));
 
+app.use('/', require('./routes/pedidoStatusRoutes'));
+app.use('/', require('./routes/trocaRoutes'));
+app.use('/', require('./routes/graficoRoutes'));
+
 app.get("/", (req, res) => {
   res.send("Hello World!");
 });

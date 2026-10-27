@@ -13,11 +13,10 @@ const CORES_CATEGORIA = {
 const CORES_RESERVA = ['#007442', '#ed2b00', '#230271', '#ffb400', '#0a3d91', '#8a6d00', '#c2185b', '#00838f'];
 
 let grafico = null;
-let usuarioId = null; // quem está acessando (vem de ?id= na URL, como o cliente nas outras telas)
+let perfil = null; // perfil de quem acessa: vem do login simulado (guardado no navegador) ou de ?perfil= na URL
 
 document.addEventListener('DOMContentLoaded', async function () {
-    usuarioId = obterUsuarioId();
-    manterUsuarioNoMenu();
+    perfil = obterPerfil();
 
     // padrão inicial: o mês atual e os 2 anteriores
     const hoje = new Date();
@@ -76,7 +75,7 @@ async function carregarCategorias() {
     const erroEl = document.getElementById('erro-periodo');
 
     try {
-        const resposta = await fetch('/api/admin/vendas/categorias?' + parametroUsuario());
+        const resposta = await fetch('/api/admin/vendas/categorias?' + parametroPerfil());
 
         if (resposta.status === 401 || resposta.status === 403) {
             mostrarAcessoNegado();
@@ -86,6 +85,12 @@ async function carregarCategorias() {
 
         const categorias = await resposta.json();
         container.innerHTML = '';
+
+        // Sem categorias, não há o que comparar: avisa em vez de deixar a área vazia
+        if (!Array.isArray(categorias) || categorias.length === 0) {
+            erroEl.textContent = 'Nenhuma categoria cadastrada no sistema.';
+            return false;
+        }
 
         categorias.forEach(function (categoria, posicao) {
             const rotulo = document.createElement('label');
@@ -104,7 +109,8 @@ async function carregarCategorias() {
         return true;
     } catch (erro) {
         console.error(erro);
-        erroEl.textContent = 'Não foi possível carregar as categorias.';
+        // O motivo (por exemplo, "Erro 500") ajuda a achar a causa no terminal do servidor
+        erroEl.textContent = 'Não foi possível carregar as categorias (' + erro.message + ').';
         return false;
     }
 }
@@ -156,7 +162,7 @@ async function gerarGrafico() {
     const endereco = '/api/admin/vendas/historico?inicio=' + encodeURIComponent(inicioTexto)
         + '&fim=' + encodeURIComponent(fimTexto)
         + '&categorias=' + categoriasMarcadas.join(',')
-        + '&' + parametroUsuario();
+        + '&' + parametroPerfil();
 
     try {
         const comecou = performance.now();
@@ -207,33 +213,23 @@ function desenharGrafico(dados) {
 
 // ---- Perfil de acesso (sem login) ----
 
-// O usuário vem de ?id= na URL. Se a URL não trouxer, usa o último id informado neste navegador,
-// para o link "Dashboard" das outras telas do admin continuar funcionando.
-function obterUsuarioId() {
-    const daUrl = new URLSearchParams(window.location.search).get('id');
+// O perfil guardado pelo login simulado fica no navegador. Se a URL trouxer ?perfil=, ele vale e é guardado.
+function obterPerfil() {
+    const daUrl = new URLSearchParams(window.location.search).get('perfil');
 
     try {
         if (daUrl) {
-            localStorage.setItem('twingohub_usuario', daUrl);
+            localStorage.setItem('twingohub_perfil', daUrl);
             return daUrl;
         }
-        return localStorage.getItem('twingohub_usuario');
+        return localStorage.getItem('twingohub_perfil');
     } catch (erro) {
         return daUrl;
     }
 }
 
-function parametroUsuario() {
-    return usuarioId ? 'usuarioId=' + encodeURIComponent(usuarioId) : '';
-}
-
-// O link "Dashboard" do menu leva o usuário junto
-function manterUsuarioNoMenu() {
-    if (!usuarioId) return;
-
-    document.querySelectorAll('.sidebar-item[href="/admin/dashboard"]').forEach(function (link) {
-        link.href = '/admin/dashboard?id=' + encodeURIComponent(usuarioId);
-    });
+function parametroPerfil() {
+    return perfil ? 'perfil=' + encodeURIComponent(perfil) : '';
 }
 
 // Quem não é administrador não vê o gráfico, só o aviso

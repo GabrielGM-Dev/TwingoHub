@@ -1,31 +1,21 @@
 // utils/autorizacao.js
 // Trava de acesso do gráfico: só o perfil administrador passa.
-// Sem login, o usuário vem em ?usuarioId= (ou no cabeçalho x-usuario-id), e o perfil é lido do banco.
-const usuarioModel = require('../model/usuarioModel');
-const { inteiroPositivo } = require('./respostas');
+// Não há login real: o perfil vem do login simulado da tela (guardado no navegador) e chega aqui em ?perfil=
+// (ou no cabeçalho x-perfil). O servidor só libera a consulta quando o perfil informado é "administrador".
+function exigirAdministrador(req, res, next) {
+    const perfil = String(req.query.perfil || req.headers['x-perfil'] || '').trim().toLowerCase();
 
-async function exigirAdministrador(req, res, next) {
-    try {
-        const usuarioId = inteiroPositivo(req.query.usuarioId || req.headers['x-usuario-id']);
-
-        // 401: ninguém foi informado
-        if (!usuarioId) {
-            return res.status(401).json({ erro: 'Informe o usuário para acessar o gráfico.' });
-        }
-
-        const usuario = await usuarioModel.buscarPerfil(usuarioId);
-
-        // 403: o usuário não existe, está inativo ou não é administrador
-        if (!usuario || !usuario.ativo || usuario.perfil !== 'administrador') {
-            return res.status(403).json({ erro: 'Acesso restrito ao perfil administrador.' });
-        }
-
-        req.usuario = usuario;
-        next();
-    } catch (erro) {
-        console.error(erro);
-        res.status(500).json({ erro: 'Erro ao verificar o perfil do usuário.' });
+    // 401: nenhum perfil foi informado
+    if (!perfil) {
+        return res.status(401).json({ erro: 'Informe o perfil do usuário para acessar o gráfico.' });
     }
+
+    // 403: o perfil informado não é administrador
+    if (perfil !== 'administrador') {
+        return res.status(403).json({ erro: 'Acesso restrito ao perfil administrador.' });
+    }
+
+    next();
 }
 
 module.exports = { exigirAdministrador };
