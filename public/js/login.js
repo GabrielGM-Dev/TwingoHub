@@ -1,7 +1,14 @@
+// Login SIMULADO (sem banco): o usuário 1 é o cliente e o usuário 2 é o administrador.
+// O perfil fica guardado no navegador, e o gráfico de vendas só abre para o perfil administrador.
 document.addEventListener('DOMContentLoaded', function () {
 
     const form = document.getElementById('form-login');
     const mensagemErro = document.getElementById('mensagem-erro');
+
+    const USUARIOS = {
+        '1': { senha: '1', perfil: 'cliente', destino: '/home' },
+        '2': { senha: '2', perfil: 'administrador', destino: '/admin/dashboard' }
+    };
 
     form.addEventListener('submit', function (evento) {
 
@@ -10,30 +17,22 @@ document.addEventListener('DOMContentLoaded', function () {
         const email = document.getElementById('Email').value;
         const senha = document.getElementById('Senha').value;
 
-        const usuarioMock = {
-            email: "1",
-            senha: "1"
-        };
+        const usuario = Object.prototype.hasOwnProperty.call(USUARIOS, email) ? USUARIOS[email] : null;
 
-        if (email === usuarioMock.email && senha === usuarioMock.senha) {
-            mensagemErro.textContent = "";
-            window.location.href = "/home";
-        } else {
+        if (!usuario || usuario.senha !== senha) {
             mensagemErro.textContent = "Email ou senha incorretos.";
+            return;
         }
 
-        const usuarioMock2 = {
-            email: "2",
-            senha: "2"
-        };
+        mensagemErro.textContent = "";
 
-        if (email === usuarioMock2.email && senha === usuarioMock2.senha) {
-            mensagemErro.textContent = "";
-            window.location.href = "/admin/dashboard";
-        } else {
-            mensagemErro.textContent = "Email ou senha incorretos.";
+        try {
+            localStorage.setItem('twingohub_perfil', usuario.perfil);
+        } catch (erro) {
+            // sem localStorage o login segue, mas o gráfico ficará restrito
         }
 
+        window.location.href = usuario.destino;
     });
 
 });
