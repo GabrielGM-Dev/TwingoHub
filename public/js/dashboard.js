@@ -13,6 +13,7 @@ const CORES_CATEGORIA = {
 const CORES_RESERVA = ['#007442', '#ed2b00', '#230271', '#ffb400', '#0a3d91', '#8a6d00', '#c2185b', '#00838f'];
 
 let grafico = null;
+let ultimosDados = null; // o que o gráfico está mostrando agora: é isso que a exportação grava na planilha
 let perfil = null; // perfil de quem acessa: vem do login simulado (guardado no navegador) ou de ?perfil= na URL
 
 document.addEventListener('DOMContentLoaded', async function () {
@@ -191,6 +192,7 @@ async function gerarGrafico() {
 
 // RN0071: um ponto por mês. RN0073: mês sem venda chega como 0 e a linha continua.
 function desenharGrafico(dados) {
+    ultimosDados = dados;
     grafico.data.labels = dados.meses.map(formatarMesAno);
 
     grafico.data.datasets = dados.categorias.map(function (categoria, posicao) {
@@ -209,6 +211,52 @@ function desenharGrafico(dados) {
     });
 
     grafico.update();
+}
+
+// ---- Exportação para planilha (RF0058) ----
+
+// Uma linha para cada mês e categoria: período, categoria e valor de vendas, na ordem em que o gráfico mostra
+function montarLinhasDaPlanilha(dados) {
+    const linhas = [['Período', 'Categoria', 'Valor de vendas (R$)']];
+
+    dados.meses.forEach(function (mes, posicaoDoMes) {
+        dados.categorias.forEach(function (categoria) {
+            linhas.push([formatarMesAno(mes), categoria.nome, categoria.valores[posicaoDoMes]]);
+        });
+    });
+
+    return linhas;
+}
+
+// Chamado pelo botão "Exportar para Excel". Grava um arquivo .xlsx com os dados do último gráfico gerado.
+function exportarDados() {
+    const erroEl = document.getElementById('erro-periodo');
+    erroEl.textContent = '';
+
+    if (!ultimosDados) {
+        erroEl.textContent = 'Gere o gráfico antes de exportar os dados.';
+        return;
+    }
+    if (typeof XLSX === 'undefined') {
+        erroEl.textContent = 'Não foi possível carregar o gerador de planilha. Verifique a conexão com a internet.';
+        return;
+    }
+
+    const linhas = montarLinhasDaPlanilha(ultimosDados);
+    const planilha = XLSX.utils.aoa_to_sheet(linhas);
+
+    // Valores em reais (continuam números no Excel, então dá para somar e fazer contas)
+    for (let linha = 2; linha <= linhas.length; linha++) {
+        planilha['C' + linha].z = '"R$" #,##0.00';
+    }
+    planilha['!cols'] = [{ wch: 12 }, { wch: 24 }, { wch: 22 }];
+
+    const pasta = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(pasta, planilha, 'Vendas por categoria');
+
+    const primeiro = ultimosDados.meses[0];
+    const ultimo = ultimosDados.meses[ultimosDados.meses.length - 1];
+    XLSX.writeFile(pasta, 'vendas-por-categoria_' + primeiro + '_a_' + ultimo + '.xlsx');
 }
 
 // ---- Perfil de acesso (sem login) ----
