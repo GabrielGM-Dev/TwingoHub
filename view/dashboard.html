@@ -7,6 +7,13 @@
 
     <link rel="stylesheet" href="/css/style.css" />
     <link rel="stylesheet" href="/css/dashboard.css" />
+    <style>
+      .tempo-consulta {
+        font-size: 13px;
+        color: #666;
+        margin: 6px 0;
+      }
+    </style>
   </head>
   <body class="admin-body">
     <aside class="sidebar">
@@ -82,6 +89,10 @@
           <button class="btn-filtrar" onclick="gerarGrafico()">
             Gerar gráfico
           </button>
+          <!-- RF0058: exporta para planilha os dados que o gráfico está mostrando -->
+          <button class="btn-exportar" onclick="exportarDados()">
+            Exportar para Excel
+          </button>
         </div>
 
         <p id="erro-periodo" class="erro-periodo"></p>
@@ -92,6 +103,7 @@
     </main>
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <script src="/js/dashboard.js"></script>
   </body>
 </html>

@@ -3,7 +3,7 @@
 // a consulta quando recebe perfil=administrador.
 //
 // Antes de rodar:
-//  - sql/migracao_grafico_vendas.sql e sql/massa_vendas_grafico.sql executados no Workbench
+//  - sql/banco_etapa_grafico.sql executado no Workbench (índices e massa de dados)
 //  - public/js/login.js atualizado (guarda o perfil)
 //  - .env com VALIDACAO_PAGAMENTO_MS=-1 e servidor reiniciado
 //
@@ -296,6 +296,44 @@ describe("Gráfico de Vendas por Categoria", () => {
         const milissegundos = Number(texto.match(/\d+/)[0]);
         expect(milissegundos, "tempo mostrado na tela").to.be.lessThan(1000);
       });
+    cy.wait(1000);
+  });
+
+  it("CT09 - RF0058 - Deve exportar para planilha os dados do gráfico (período, categoria e valor de vendas)", () => {
+    abrirDashboard();
+    selecionarCategorias([0, 1]);
+    consultar("2026-01", "2026-06");
+
+    cy.window().should((win) => {
+      const dados = win.Chart.getChart("grafico-pedidos").data;
+
+      expect(Array.from(dados.labels)).to.deep.eq(MESES);
+      expect(dados.datasets).to.have.length(2);
+    });
+
+    // Em vez de baixar o arquivo, o teste observa o que seria gravado na planilha
+    cy.window().then((win) => {
+      cy.stub(win.XLSX, "writeFile").as("gravarPlanilha");
+    });
+    cy.contains("button", "Exportar para Excel").click();
+    cy.get("@gravarPlanilha").should("have.been.calledOnce");
+
+    cy.window().then((win) => {
+      const [pasta, nomeDoArquivo] = win.XLSX.writeFile.firstCall.args;
+      const linhas = win.XLSX.utils.sheet_to_json(pasta.Sheets[pasta.SheetNames[0]], { header: 1 });
+      const categorias = win.Chart.getChart("grafico-pedidos").data.datasets;
+
+      expect(nomeDoArquivo).to.eq("vendas-por-categoria_2026-01_a_2026-06.xlsx");
+      expect(linhas[0]).to.deep.eq(["Período", "Categoria", "Valor de vendas (R$)"]);
+      expect(linhas).to.have.length(1 + 6 * 2);
+
+      // uma linha para cada mês e categoria, na ordem do gráfico
+      MESES.forEach((mes, m) => {
+        categorias.forEach((categoria, c) => {
+          expect(linhas[1 + m * 2 + c]).to.deep.eq([mes, categoria.label, ESPERADO[c][m]]);
+        });
+      });
+    });
     cy.wait(1000);
   });
 });
