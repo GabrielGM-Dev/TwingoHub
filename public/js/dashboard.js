@@ -1,7 +1,4 @@
-// Dashboard: histórico de vendas por categoria (RF0055), em gráfico de linhas (RNF0043).
-// Dados reais: GET /api/admin/vendas/categorias e GET /api/admin/vendas/historico (só administrador).
 
-// Paleta de cores (uma por categoria). Categorias com outros nomes usam a lista reserva.
 const CORES_CATEGORIA = {
     'Motor': '#007442',
     'Freios': '#ed2b00',
@@ -13,8 +10,8 @@ const CORES_CATEGORIA = {
 const CORES_RESERVA = ['#007442', '#ed2b00', '#230271', '#ffb400', '#0a3d91', '#8a6d00', '#c2185b', '#00838f'];
 
 let grafico = null;
-let ultimosDados = null; // o que o gráfico está mostrando agora: é isso que a exportação grava na planilha
-let perfil = null; // perfil de quem acessa: vem do login simulado (guardado no navegador) ou de ?perfil= na URL
+let ultimosDados = null; 
+let perfil = null; 
 
 document.addEventListener('DOMContentLoaded', async function () {
     perfil = obterPerfil();
@@ -44,11 +41,11 @@ function criarGrafico() {
             plugins: {
                 legend: {
                     display: true,
-                    position: 'bottom' // RNF0045 legenda na parte de baixo
+                    position: 'bottom' 
                 },
                 tooltip: {
                     callbacks: {
-                        // RNF0046 valor exato em R$ ao passar o cursor
+                        
                         label: function (contexto) {
                             return contexto.dataset.label + ': ' + formatarMoeda(contexto.parsed.y);
                         }
@@ -59,7 +56,7 @@ function criarGrafico() {
                 y: {
                     beginAtZero: true,
                     ticks: {
-                        // RNF0044 eixo vertical em formato monetário brasileiro
+                        
                         callback: function (valor) {
                             return formatarMoeda(valor);
                         }
@@ -70,7 +67,6 @@ function criarGrafico() {
     });
 }
 
-// As categorias vêm do banco. Se o usuário não for administrador, a tela mostra só o aviso de acesso restrito.
 async function carregarCategorias() {
     const container = document.getElementById('lista-categorias');
     const erroEl = document.getElementById('erro-periodo');
@@ -87,7 +83,6 @@ async function carregarCategorias() {
         const categorias = await resposta.json();
         container.innerHTML = '';
 
-        // Sem categorias, não há o que comparar: avisa em vez de deixar a área vazia
         if (!Array.isArray(categorias) || categorias.length === 0) {
             erroEl.textContent = 'Nenhuma categoria cadastrada no sistema.';
             return false;
@@ -100,7 +95,7 @@ async function carregarCategorias() {
             caixa.type = 'checkbox';
             caixa.className = 'cat-checkbox';
             caixa.value = categoria.id;
-            caixa.checked = posicao < 3; // começa com as três primeiras marcadas, já comparando categorias
+            caixa.checked = posicao < 3; 
 
             rotulo.appendChild(caixa);
             rotulo.appendChild(document.createTextNode(' ' + categoria.nome));
@@ -110,7 +105,6 @@ async function carregarCategorias() {
         return true;
     } catch (erro) {
         console.error(erro);
-        // O motivo (por exemplo, "Erro 500") ajuda a achar a causa no terminal do servidor
         erroEl.textContent = 'Não foi possível carregar as categorias (' + erro.message + ').';
         return false;
     }
@@ -182,7 +176,7 @@ async function gerarGrafico() {
 
         desenharGrafico(dados);
 
-        // RNF0011: mostra quanto a consulta levou (o limite é 1 segundo)
+        // RNF0011: mostra quanto a consulta levou
         tempoEl.textContent = 'Consulta concluída em ' + duracao + ' ms';
     } catch (erro) {
         console.error(erro);
@@ -213,9 +207,8 @@ function desenharGrafico(dados) {
     grafico.update();
 }
 
-// ---- Exportação para planilha (RF0058) ----
+// ---- Exportação para planilha  ----
 
-// Uma linha para cada mês e categoria: período, categoria e valor de vendas, na ordem em que o gráfico mostra
 function montarLinhasDaPlanilha(dados) {
     const linhas = [['Período', 'Categoria', 'Valor de vendas (R$)']];
 
@@ -228,7 +221,6 @@ function montarLinhasDaPlanilha(dados) {
     return linhas;
 }
 
-// Chamado pelo botão "Exportar para Excel". Grava um arquivo .xlsx com os dados do último gráfico gerado.
 function exportarDados() {
     const erroEl = document.getElementById('erro-periodo');
     erroEl.textContent = '';
@@ -245,7 +237,6 @@ function exportarDados() {
     const linhas = montarLinhasDaPlanilha(ultimosDados);
     const planilha = XLSX.utils.aoa_to_sheet(linhas);
 
-    // Valores em reais (continuam números no Excel, então dá para somar e fazer contas)
     for (let linha = 2; linha <= linhas.length; linha++) {
         planilha['C' + linha].z = '"R$" #,##0.00';
     }
@@ -261,7 +252,6 @@ function exportarDados() {
 
 // ---- Perfil de acesso (sem login) ----
 
-// O perfil guardado pelo login simulado fica no navegador. Se a URL trouxer ?perfil=, ele vale e é guardado.
 function obterPerfil() {
     const daUrl = new URLSearchParams(window.location.search).get('perfil');
 
@@ -280,7 +270,6 @@ function parametroPerfil() {
     return perfil ? 'perfil=' + encodeURIComponent(perfil) : '';
 }
 
-// Quem não é administrador não vê o gráfico, só o aviso
 function mostrarAcessoNegado() {
     document.getElementById('area-grafico').style.display = 'none';
     document.getElementById('acesso-negado').style.display = 'block';
@@ -300,7 +289,7 @@ function formatarMesAno(mesTexto) {
     return meses[Number(partes[1]) - 1] + '/' + partes[0].slice(-2);
 }
 
-// "2026-06" vira um número de meses (ano * 12 + mês), para comparar e somar meses sem se preocupar com a virada de ano
+// "2026-06" vira um número de meses (ano * 12 + mês)
 function indiceDoMes(mesTexto) {
     const partes = mesTexto.split('-');
     return Number(partes[0]) * 12 + (Number(partes[1]) - 1);

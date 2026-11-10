@@ -1,9 +1,7 @@
-// model/graficoModel.js
-// Histórico de vendas por categoria (RF0055). Só compras ENTREGUE entram no cálculo.
 const db = require('../config/db');
 const { PEDIDO } = require('./statusPedido');
 
-// Nomes das tabelas e colunas de categoria. Se o seu banco usar outros nomes, ajuste SÓ aqui.
+// Nomes das tabelas e colunas de categoria
 const CATEGORIA = { tabela: 'categorias', id: 'id', nome: 'nome' };
 const VINCULO = { tabela: 'produto_categoria', produto: 'produto_id', categoria: 'categoria_id' };
 
@@ -27,9 +25,6 @@ async function categoriasPorIds(ids) {
     return linhas;
 }
 
-// Valor total vendido em cada mês, por categoria: soma de (quantidade x preço unitário) dos itens.
-// O período é [inicioData, fimExclusivo), o que permite usar o índice de pedidos(status, criado_em).
-// Um produto em duas categorias entra no total das duas (cada linha do gráfico mostra a sua categoria).
 async function totaisPorMesECategoria({ inicioData, fimExclusivo, categoriaIds }) {
     const [linhas] = await db.query(
         `SELECT DATE_FORMAT(p.criado_em, '%Y-%m') AS mes,
