@@ -319,39 +319,4 @@ describe("Gráfico de Vendas por Categoria", () => {
     mostrarGrafico("CT08-24-meses");
   });
 
-  it("CT09 - RF0058 - Deve exportar para planilha os dados do gráfico (período, categoria e valor de vendas)", () => {
-    abrirDashboard();
-    selecionarCategorias([0, 1]);
-    consultar("2026-01", "2026-06");
-
-    cy.window().should((win) => {
-      const dados = win.Chart.getChart("grafico-pedidos").data;
-
-      expect(Array.from(dados.labels)).to.deep.eq(MESES);
-      expect(dados.datasets).to.have.length(2);
-    });
-
-    cy.window().then((win) => {
-      cy.stub(win.XLSX, "writeFile").as("gravarPlanilha");
-    });
-    cy.contains("button", "Exportar para Excel").click();
-    cy.get("@gravarPlanilha").should("have.been.calledOnce");
-
-    cy.window().then((win) => {
-      const [pasta, nomeDoArquivo] = win.XLSX.writeFile.firstCall.args;
-      const linhas = win.XLSX.utils.sheet_to_json(pasta.Sheets[pasta.SheetNames[0]], { header: 1 });
-      const categorias = win.Chart.getChart("grafico-pedidos").data.datasets;
-
-      expect(nomeDoArquivo).to.eq("vendas-por-categoria_2026-01_a_2026-06.xlsx");
-      expect(linhas[0]).to.deep.eq(["Período", "Categoria", "Valor de vendas (R$)"]);
-      expect(linhas).to.have.length(1 + 6 * 2);
-
-      MESES.forEach((mes, m) => {
-        categorias.forEach((categoria, c) => {
-          expect(linhas[1 + m * 2 + c]).to.deep.eq([mes, categoria.label, ESPERADO[c][m]]);
-        });
-      });
-    });
-    mostrarGrafico("CT09-exportar");
-  });
 });

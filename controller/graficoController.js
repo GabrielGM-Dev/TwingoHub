@@ -1,5 +1,5 @@
 // controller/graficoController.js
-// Histórico de vendas por categoria (RF0055, RNF0043). Acesso só do administrador (a trava fica na rota).
+
 const graficoModel = require('../model/graficoModel');
 const { indiceDoMes, mesDoIndice, listarMeses } = require('../utils/meses');
 const { inteiroPositivo, responderErro } = require('../utils/respostas');
