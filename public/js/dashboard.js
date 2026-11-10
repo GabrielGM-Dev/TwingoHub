@@ -100,7 +100,7 @@ async function carregarCategorias() {
             caixa.type = 'checkbox';
             caixa.className = 'cat-checkbox';
             caixa.value = categoria.id;
-            caixa.checked = posicao < 2; // começa com as duas primeiras marcadas
+            caixa.checked = posicao < 3; // começa com as três primeiras marcadas, já comparando categorias
 
             rotulo.appendChild(caixa);
             rotulo.appendChild(document.createTextNode(' ' + categoria.nome));
