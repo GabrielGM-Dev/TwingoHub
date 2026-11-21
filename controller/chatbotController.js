@@ -3,7 +3,7 @@
 // O cliente é identificado pelo id na tela (?id=), no mesmo estilo da tela "Meus pedidos".
 const chatbotModel = require('../model/chatbotModel');
 const gemini = require('../service/geminiService');
-const { montarInstrucao } = require('../service/promptChatbot');
+const { montarInstrucao, selecionarCatalogo } = require('../service/promptChatbot');
 
 const MAX_MENSAGEM = 500;
 const AVALIACOES = ['UTIL', 'NAO_UTIL'];
@@ -108,12 +108,14 @@ async function enviarMensagem(req, res) {
             chatbotModel.comprasDoCliente(cliente.id),
             chatbotModel.categoriasDoCliente(cliente.id),
             chatbotModel.catalogoDisponivel(),
-            chatbotModel.conversaDoCliente(cliente.id, 12),
+            chatbotModel.conversaDoCliente(cliente.id, 8),
             chatbotModel.paresAvaliados({ avaliacao: 'UTIL', clienteId: cliente.id, limite: 3 }),
             chatbotModel.paresAvaliados({ avaliacao: 'NAO_UTIL', clienteId: cliente.id, limite: 3 }),
         ]);
 
-        const instrucao = montarInstrucao({ cliente, preferencia, compras, categorias, catalogo, uteis, naoUteis });
+        // Só as peças mais relevantes vão no prompt (menos tokens); as citadas são procuradas no catálogo inteiro
+        const catalogoDoPrompt = selecionarCatalogo(catalogo, mensagem, categorias, preferencia && preferencia.categoriasInteresse);
+        const instrucao = montarInstrucao({ cliente, preferencia, compras, categorias, catalogo: catalogoDoPrompt, uteis, naoUteis });
 
         let resposta;
         try {

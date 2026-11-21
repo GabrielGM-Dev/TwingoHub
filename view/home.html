@@ -6,8 +6,8 @@
     <title>TwingoHub</title>
     <link rel="stylesheet" href="/css/style.css">
     <link rel="stylesheet" href="/css/home.css">
-    <link rel="stylesheet" href="/css/chatbot.css">
     <link rel="stylesheet" href="/css/loja.css">
+    <link rel="stylesheet" href="/css/chatbotWidget.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 </head>
 
@@ -74,57 +74,9 @@
         <p>2026 TwingoHub.</p>
     </footer>
 
-    <!-- Botão flutuante do chatbot -->
-    <button type="button" class="chatbot-botao" id="chatbot-abrir">
-        <i class="fa-solid fa-robot"></i>
-    </button>
-
-    <!-- Modal do chatbot -->
-    <div class="modal-overlay" id="modal-chatbot">
-        <div class="modal-caixa modal-chatbot-caixa">
-
-            <div class="chatbot-cabecalho">
-                <div class="chatbot-cabecalho-info">
-                    <i class="fa-solid fa-robot"></i>
-                    <div>
-                        <h2>Assistente TwingoHub</h2>
-                        <span class="chatbot-status"><span class="bolinha-online"></span> Online</span>
-                    </div>
-                </div>
-                <button type="button" class="chatbot-fechar" id="chatbot-fechar">×</button>
-            </div>
-
-            <div class="chatbot-mensagens">
-
-                <div class="mensagem mensagem-bot">
-                    Olá, Maria! Sou o assistente virtual do TwingoHub. Posso te ajudar a encontrar peças, tirar dúvidas ou dar sugestões com base no seu histórico. Como posso ajudar?
-                </div>
-
-                <div class="mensagem mensagem-usuario">
-                    Preciso de pastilha de freio pro meu Twingo
-                </div>
-
-                <div class="mensagem mensagem-bot">
-                    Encontrei a <strong>Pastilha de Freio Dianteira</strong> (R$ 89,90), compatível com o seu modelo. Ela é a mesma peça que você comprou em agosto — quer que eu adicione ao carrinho?
-                </div>
-
-                <div class="mensagem mensagem-bot">
-                    Baseado no seu histórico, também recomendo dar uma olhada em <strong>Fluido de Freio DOT 4</strong> — costuma ser trocado junto com a pastilha. 🔧
-                </div>
-
-            </div>
-
-            <div class="chatbot-input-area">
-                <input type="text" placeholder="Digite sua mensagem..." class="chatbot-input">
-                <button type="button" class="chatbot-enviar"><i class="fa-solid fa-paper-plane"></i></button>
-            </div>
-
-        </div>
-     
-    </div>
     <script src="/js/loja.js"></script>
     <script src="/js/home.js"></script>
-    <script src="/js/chatbot.js"></script>
+    <script src="/js/chatbotWidget.js"></script>
    
 
 </body>

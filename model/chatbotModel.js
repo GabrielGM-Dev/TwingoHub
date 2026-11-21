@@ -4,7 +4,7 @@ const db = require('../config/db');
 
 // Nomes de tabelas e colunas já existentes no projeto. Se o seu banco usar outros nomes, ajuste SÓ aqui.
 const CLIENTE = { tabela: 'clientes', id: 'id', nome: 'nome' };
-const PRODUTO = { tabela: 'produtos', id: 'id', nome: 'nome', preco: 'preco', estoque: 'quantidade_estoque' };
+const PRODUTO = { tabela: 'produtos', id: 'id', nome: 'nome', preco: 'valor_venda', estoque: 'quantidade_estoque', ativo: 'ativo' };
 const CATEGORIA = { tabela: 'categorias', id: 'id', nome: 'nome' };
 const VINCULO = { tabela: 'produto_categoria', produto: 'produto_id', categoria: 'categoria_id' };
 
@@ -75,8 +75,8 @@ async function categoriasDoCliente(clienteId, limite = 5) {
     return linhas;
 }
 
-// Peças com estoque, com as categorias de cada uma (é a lista que a IA pode recomendar)
-async function catalogoDisponivel(limite = 80) {
+// Peças ativas e com estoque, com as categorias de cada uma (é a lista que a IA pode recomendar)
+async function catalogoDisponivel(limite = 300) {
     const [linhas] = await db.query(
         `SELECT pr.${PRODUTO.id} AS id, pr.${PRODUTO.nome} AS nome, pr.${PRODUTO.preco} AS preco,
                 pr.${PRODUTO.estoque} AS estoque,
@@ -84,7 +84,7 @@ async function catalogoDisponivel(limite = 80) {
          FROM ${PRODUTO.tabela} pr
          LEFT JOIN ${VINCULO.tabela} vc ON vc.${VINCULO.produto} = pr.${PRODUTO.id}
          LEFT JOIN ${CATEGORIA.tabela} c ON c.${CATEGORIA.id} = vc.${VINCULO.categoria}
-         WHERE pr.${PRODUTO.estoque} > 0
+         WHERE pr.${PRODUTO.estoque} > 0 AND pr.${PRODUTO.ativo} = TRUE
          GROUP BY pr.${PRODUTO.id}, pr.${PRODUTO.nome}, pr.${PRODUTO.preco}, pr.${PRODUTO.estoque}
          ORDER BY pr.${PRODUTO.id}
          LIMIT ?`,
