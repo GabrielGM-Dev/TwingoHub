@@ -3,7 +3,7 @@
 // o erro sobe como ErroIA e o controller responde 503, sem derrubar navegação, carrinho ou checkout (DVP 7.2).
 const { GoogleGenAI } = require('@google/genai');
 
-const TEMPO_LIMITE_MS = Number(process.env.GEMINI_TIMEOUT_MS) || 25000;
+const TEMPO_LIMITE_MS = Number(process.env.GEMINI_TIMEOUT_MS) || 45000;
 const MODELO_PADRAO = 'gemini-flash-latest';
 
 class ErroIA extends Error {
@@ -20,7 +20,13 @@ function obterClienteIA() {
     if (!process.env.GEMINI_API_KEY) {
         throw new ErroIA('GEMINI_API_KEY não está definida no .env', 'sem_chave');
     }
-    if (!clienteIA) clienteIA = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+    if (!clienteIA) {
+        // v1beta é a versão onde ficam os apelidos (-latest) e os modelos mais novos; a v1 estável não os tem
+        clienteIA = new GoogleGenAI({
+            apiKey: process.env.GEMINI_API_KEY,
+            httpOptions: { apiVersion: process.env.GEMINI_API_VERSION || 'v1beta' },
+        });
+    }
     return clienteIA;
 }
 
@@ -46,15 +52,33 @@ function montarHistorico(conversa) {
     return historico;
 }
 
+// Nível de raciocínio do modelo. Os Gemini 3.x raciocinam em nível "high" por padrão, o que deixa a resposta lenta
+// e gasta tokens à toa em um chat de loja. "low" é suficiente. Use GEMINI_THINKING_LEVEL=off para não enviar nada.
+const NIVEL_RACIOCINIO = (process.env.GEMINI_THINKING_LEVEL || 'low').toLowerCase();
+let raciocinioSuportado = NIVEL_RACIOCINIO !== 'off'; // vira false se o modelo recusar o parâmetro
+
 async function chamarUmaVez({ instrucao, conversa, mensagem }) {
     const ai = obterClienteIA();
+    const config = { systemInstruction: instrucao, temperature: 0.4, maxOutputTokens: 1500 };
+    if (raciocinioSuportado) config.thinkingConfig = { thinkingLevel: NIVEL_RACIOCINIO };
+
     // Cria a sessão de chat com o histórico e as regras
     const chat = ai.chats.create({
         model: process.env.GEMINI_MODEL || MODELO_PADRAO,
-        config: { systemInstruction: instrucao, temperature: 0.4, maxOutputTokens: 800 },
+        config,
         history: montarHistorico(conversa),
     });
     const resposta = await comTempoLimite(chat.sendMessage({ message: mensagem }));
+
+    // Consumo de tokens desta chamada (aparece no terminal do Node)
+    const uso = resposta.usageMetadata;
+    if (uso) {
+        console.log(`[chatbot] tokens: entrada ${uso.promptTokenCount || 0}` +
+            `, saída ${uso.candidatesTokenCount || 0}` +
+            `, raciocínio ${uso.thoughtsTokenCount || 0}` +
+            `, em cache ${uso.cachedContentTokenCount || 0}`);
+    }
+
     const texto = (resposta.text || '').trim();
     if (!texto) throw new ErroIA('A IA devolveu uma resposta vazia', 'resposta_vazia');
     return texto;
@@ -72,6 +96,12 @@ async function responder(dados) {
     try {
         return await chamarUmaVez(dados);
     } catch (primeiroErro) {
+        const textoErro = String((primeiroErro && primeiroErro.message) || '');
+        if (raciocinioSuportado && /thinking/i.test(textoErro) && /400|INVALID_ARGUMENT/i.test(`${primeiroErro.status || ''} ${textoErro}`)) {
+            console.warn('[chatbot] O modelo não aceita thinkingLevel; seguindo sem ele.');
+            raciocinioSuportado = false;
+            return chamarUmaVez(dados).catch((e) => { throw traduzirErro(e); });
+        }
         const erro = traduzirErro(primeiroErro);
         if (erro.motivo === 'limite' || erro.motivo === 'indisponivel') {
             await new Promise((resolver) => setTimeout(resolver, 1500));

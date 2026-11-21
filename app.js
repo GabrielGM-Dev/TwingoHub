@@ -33,6 +33,8 @@ app.use('/', require('./routes/pedidoStatusRoutes'));
 app.use('/', require('./routes/trocaRoutes'));
 app.use('/', require('./routes/graficoRoutes'));
 
+app.use('/', require('./routes/chatbotRoutes'));
+
 app.get("/", (req, res) => {
   res.send("Hello World!");
 });

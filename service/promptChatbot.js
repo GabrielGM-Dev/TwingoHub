@@ -54,6 +54,42 @@ function blocoLicoes(uteis, naoUteis) {
     return partes.length ? partes.join('\n') : 'Ainda não há avaliações registradas.';
 }
 
+
+// ---------- Seleção do catálogo (economia de tokens + respostas melhores) ----------
+// Em vez de mandar o catálogo inteiro a cada pergunta, manda só as peças mais relevantes: as que têm palavras da
+// pergunta, as das categorias em que o cliente já comprou ou tem interesse, e depois completa até o limite.
+const PALAVRAS_COMUNS = new Set(['para', 'com', 'que', 'uma', 'uns', 'por', 'dos', 'das', 'nos', 'nas', 'meu', 'minha',
+    'seu', 'sua', 'qual', 'quais', 'quero', 'preciso', 'tem', 'tenho', 'como', 'mais', 'muito', 'sobre', 'peca', 'pecas',
+    'twingo', 'carro', 'comprar', 'gostaria', 'recomenda', 'recomendam', 'recomendo', 'trocar', 'troca']);
+
+function normalizar(texto) {
+    return String(texto || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+}
+
+function palavrasChave(texto) {
+    return normalizar(texto).split(/[^a-z0-9]+/).filter((p) => p.length >= 3 && !PALAVRAS_COMUNS.has(p));
+}
+
+function selecionarCatalogo(catalogo, mensagem, categoriasCliente = [], interesse = '', limite = 50) {
+    if (catalogo.length <= limite) return catalogo;
+
+    const palavras = palavrasChave(mensagem);
+    const categoriasBoas = new Set(categoriasCliente.map((c) => normalizar(c.nome)));
+    if (interesse) categoriasBoas.add(normalizar(interesse));
+
+    const pontuados = catalogo.map((peca, posicao) => {
+        const texto = normalizar(`${peca.nome} ${peca.categorias || ''}`);
+        let pontos = 0;
+        palavras.forEach((palavra) => { if (texto.includes(palavra)) pontos += 3; });
+        normalizar(peca.categorias || '').split(/,\s*/).forEach((cat) => { if (categoriasBoas.has(cat)) pontos += 1; });
+        return { peca, pontos, posicao };
+    });
+
+    // mais pontos primeiro; empate mantém a ordem original do catálogo
+    pontuados.sort((a, b) => b.pontos - a.pontos || a.posicao - b.posicao);
+    return pontuados.slice(0, limite).map((item) => item.peca);
+}
+
 function montarInstrucao({ cliente, preferencia, compras, categorias, catalogo, uteis = [], naoUteis = [] }) {
     return `Você é o assistente virtual da TwingoHub, loja de peças de reposição para o Renault Twingo dos anos 90.
 Você conversa com o cliente ${cliente.nome} e fala sempre em português do Brasil, de forma simpática, direta e curta
@@ -81,11 +117,11 @@ ${blocoPreferencias(preferencia)}
 HISTÓRICO DE COMPRAS DO CLIENTE (mais recentes primeiro)
 ${blocoCompras(compras, categorias)}
 
-LISTA DE PEÇAS COM ESTOQUE (nome | categorias | preço | estoque)
+LISTA DE PEÇAS COM ESTOQUE, as mais relevantes para esta conversa (nome | categorias | preço | estoque)
 ${blocoCatalogo(catalogo)}
 
 APRENDIZADO COM O FEEDBACK DESTE CLIENTE
 ${blocoLicoes(uteis, naoUteis)}`;
 }
 
-module.exports = { montarInstrucao, formatarMoeda };
+module.exports = { montarInstrucao, formatarMoeda, selecionarCatalogo };

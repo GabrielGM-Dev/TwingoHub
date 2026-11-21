@@ -1,12 +1,9 @@
 // routes/chatbotRoutes.js
-const path = require('path');
+// A tela do chat não tem rota própria: é o overlay do chatbotWidget.js, presente em qualquer página.
 const express = require('express');
 const router = express.Router();
 const chatbotController = require('../controller/chatbotController');
 const { exigirAdministrador } = require('../utils/autorizacao'); // criado na etapa do gráfico
-
-// Tela do chat: /chatbot?id=<id do cliente>
-router.get('/chatbot', (req, res) => res.sendFile(path.join(__dirname, '../view/chatbot.html')));
 
 // API do cliente
 router.get('/api/chatbot/contexto', chatbotController.contexto);
