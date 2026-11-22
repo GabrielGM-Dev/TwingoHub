@@ -52,7 +52,7 @@ async function exibirCarrinho(req, res) {
     }
 }
 
-// POST /api/carrinho/:clienteId/itens   body: { produtoId, quantidade }
+// POST /api/carrinho/:clienteId/itens   body: { produtoId, quantidade } 
 async function adicionarItem(req, res) {
     try {
         const clienteId = inteiroPositivo(req.params.clienteId);
