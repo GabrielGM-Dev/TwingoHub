@@ -3,7 +3,9 @@
 // o erro sobe como ErroIA e o controller responde 503, sem derrubar navegação, carrinho ou checkout (DVP 7.2).
 const { GoogleGenAI } = require('@google/genai');
 
-const TEMPO_LIMITE_MS = Number(process.env.GEMINI_TIMEOUT_MS) || 45000;
+// Tempo máximo de cada tentativa. Uma resposta normal leva poucos segundos; se passar disso, a conexão provavelmente
+// travou, e tentar de novo costuma resolver. São até 2 tentativas.
+const TEMPO_LIMITE_MS = Number(process.env.GEMINI_TIMEOUT_MS) || 25000;
 const MODELO_PADRAO = 'gemini-flash-latest';
 
 class ErroIA extends Error {
@@ -57,18 +59,20 @@ function montarHistorico(conversa) {
 const NIVEL_RACIOCINIO = (process.env.GEMINI_THINKING_LEVEL || 'low').toLowerCase();
 let raciocinioSuportado = NIVEL_RACIOCINIO !== 'off'; // vira false se o modelo recusar o parâmetro
 
-async function chamarUmaVez({ instrucao, conversa, mensagem }) {
+async function chamarUmaVez({ instrucao, conversa, mensagem }, modeloAlternativo) {
     const ai = obterClienteIA();
     const config = { systemInstruction: instrucao, temperature: 0.4, maxOutputTokens: 1500 };
     if (raciocinioSuportado) config.thinkingConfig = { thinkingLevel: NIVEL_RACIOCINIO };
 
     // Cria a sessão de chat com o histórico e as regras
     const chat = ai.chats.create({
-        model: process.env.GEMINI_MODEL || MODELO_PADRAO,
+        model: modeloAlternativo || process.env.GEMINI_MODEL || MODELO_PADRAO,
         config,
         history: montarHistorico(conversa),
     });
+    const inicio = Date.now();
     const resposta = await comTempoLimite(chat.sendMessage({ message: mensagem }));
+    const duracaoMs = Date.now() - inicio;
 
     // Consumo de tokens desta chamada (aparece no terminal do Node)
     const uso = resposta.usageMetadata;
@@ -76,7 +80,8 @@ async function chamarUmaVez({ instrucao, conversa, mensagem }) {
         console.log(`[chatbot] tokens: entrada ${uso.promptTokenCount || 0}` +
             `, saída ${uso.candidatesTokenCount || 0}` +
             `, raciocínio ${uso.thoughtsTokenCount || 0}` +
-            `, em cache ${uso.cachedContentTokenCount || 0}`);
+            `, em cache ${uso.cachedContentTokenCount || 0}` +
+            `, tempo ${duracaoMs} ms`);
     }
 
     const texto = (resposta.text || '').trim();
@@ -91,7 +96,7 @@ function traduzirErro(erro) {
     return new ErroIA(`Falha ao chamar a IA: ${erro && erro.message ? erro.message : erro}`, 'indisponivel');
 }
 
-// Tenta de novo uma vez quando a falha costuma ser passageira (limite por minuto, sobrecarga)
+// Tenta de novo uma vez quando a falha costuma ser passageira (limite por minuto, sobrecarga, conexão travada)
 async function responder(dados) {
     try {
         return await chamarUmaVez(dados);
@@ -103,10 +108,13 @@ async function responder(dados) {
             return chamarUmaVez(dados).catch((e) => { throw traduzirErro(e); });
         }
         const erro = traduzirErro(primeiroErro);
-        if (erro.motivo === 'limite' || erro.motivo === 'indisponivel') {
-            await new Promise((resolver) => setTimeout(resolver, 1500));
+        if (erro.motivo === 'limite' || erro.motivo === 'indisponivel' || erro.motivo === 'tempo') {
+            const reserva = process.env.GEMINI_MODEL_RESERVA;
+            console.warn(`[chatbot] Tentativa falhou (${erro.motivo}): ${String(erro.message).slice(0, 300)}`);
+            console.warn(`[chatbot] Tentando de novo${reserva ? ` com o modelo de reserva (${reserva})` : ''}.`);
+            await new Promise((resolver) => setTimeout(resolver, erro.motivo === 'tempo' ? 300 : 1500));
             try {
-                return await chamarUmaVez(dados);
+                return await chamarUmaVez(dados, reserva);
             } catch (segundoErro) {
                 throw traduzirErro(segundoErro);
             }
