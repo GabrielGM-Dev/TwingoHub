@@ -116,6 +116,15 @@ async function responder(dados) {
             try {
                 return await chamarUmaVez(dados, reserva);
             } catch (segundoErro) {
+                // Modelo de reserva inexistente ou descontinuado (404): vale mais tentar o principal de novo do que desistir
+                if (reserva && /404|NOT_FOUND|no longer available/i.test(String((segundoErro && segundoErro.message) || ''))) {
+                    console.warn(`[chatbot] O modelo de reserva (${reserva}) não está disponível. Corrija GEMINI_MODEL_RESERVA no .env. Tentando o modelo principal de novo.`);
+                    try {
+                        return await chamarUmaVez(dados);
+                    } catch (terceiroErro) {
+                        throw traduzirErro(terceiroErro);
+                    }
+                }
                 throw traduzirErro(segundoErro);
             }
         }

@@ -174,8 +174,48 @@ async function resumoDoFeedback() {
     return resumo;
 }
 
+// ---------- Dados para treinar o modelo de recomendação (scripts/treinarModelo.js) ----------
+// Uma linha por cliente e peça comprada (só pedidos ENTREGUE)
+async function comprasParaTreino() {
+    const [linhas] = await db.query(
+        `SELECT p.cliente_id AS clienteId, i.produto_id AS produtoId, SUM(i.quantidade) AS quantidade
+         FROM pedidos p
+         JOIN itens_pedido i ON i.pedido_id = p.id
+         WHERE p.status = ? AND i.produto_id IS NOT NULL
+         GROUP BY p.cliente_id, i.produto_id`,
+        [STATUS_COMPRA]
+    );
+    return linhas.map((l) => ({ clienteId: l.clienteId, produtoId: l.produtoId, quantidade: Number(l.quantidade) }));
+}
+
+// Categorias de cada peça: { "<produtoId>": ["Motor", "Freios"] }
+async function categoriasPorProduto() {
+    const [linhas] = await db.query(
+        `SELECT vc.${VINCULO.produto} AS produtoId, c.${CATEGORIA.nome} AS nome
+         FROM ${VINCULO.tabela} vc JOIN ${CATEGORIA.tabela} c ON c.${CATEGORIA.id} = vc.${VINCULO.categoria}`
+    );
+    const mapa = {};
+    linhas.forEach((l) => { (mapa[String(l.produtoId)] = mapa[String(l.produtoId)] || []).push(l.nome); });
+    return mapa;
+}
+
+async function produtosParaTreino() {
+    const [linhas] = await db.query(`SELECT ${PRODUTO.id} AS id, ${PRODUTO.nome} AS nome FROM ${PRODUTO.tabela}`);
+    return linhas;
+}
+
+// Toda avaliação já feita, com o texto da resposta avaliada
+async function feedbacksParaTreino() {
+    const [linhas] = await db.query(
+        `SELECT f.avaliacao, a.texto AS resposta
+         FROM chat_feedback f JOIN chat_mensagem a ON a.id = f.mensagem_id`
+    );
+    return linhas;
+}
+
 module.exports = {
     buscarCliente, buscarPreferencia, salvarPreferencia, comprasDoCliente, categoriasDoCliente,
     catalogoDisponivel, listarCategorias, salvarMensagem, conversaDoCliente, registrarFeedback,
     paresAvaliados, resumoDoFeedback,
+    comprasParaTreino, categoriasPorProduto, produtosParaTreino, feedbacksParaTreino,
 };
