@@ -87,4 +87,11 @@ describe("Chatbot de recomendação (RNF0044)", () => {
       cy.request({ url: "/api/chatbot/contexto?clienteId=99999999", ...opcoes }).its("status").should("eq", 404);
     });
   });
+  it("CT06 - O resumo do modelo treinado só responde ao administrador", () => {
+    cy.request({ url: "/api/admin/chatbot/modelo", failOnStatusCode: false }).its("status").should("eq", 401);
+    cy.request("/api/admin/chatbot/modelo?perfil=administrador").then((resposta) => {
+      expect(resposta.status).to.eq(200);
+      expect(resposta.body).to.have.property("treinado"); // true depois de rodar: node scripts/treinarModelo.js
+    });
+  });
 });

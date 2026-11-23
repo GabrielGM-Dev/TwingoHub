@@ -4,6 +4,7 @@
 const chatbotModel = require('../model/chatbotModel');
 const gemini = require('../service/geminiService');
 const { montarInstrucao, selecionarCatalogo } = require('../service/promptChatbot');
+const recomendador = require('../service/recomendador');
 
 const MAX_MENSAGEM = 500;
 const AVALIACOES = ['UTIL', 'NAO_UTIL'];
@@ -114,8 +115,22 @@ async function enviarMensagem(req, res) {
         ]);
 
         // Só as peças mais relevantes vão no prompt (menos tokens); as citadas são procuradas no catálogo inteiro
-        const catalogoDoPrompt = selecionarCatalogo(catalogo, mensagem, categorias, preferencia && preferencia.categoriasInteresse);
-        const instrucao = montarInstrucao({ cliente, preferencia, compras, categorias, catalogo: catalogoDoPrompt, uteis, naoUteis });
+        const catalogoRelevante = selecionarCatalogo(catalogo, mensagem, categorias, preferencia && preferencia.categoriasInteresse);
+
+        // Modelo treinado com vendas e feedback (scripts/treinarModelo.js). Sem o arquivo do modelo, segue sem ele.
+        const interesses = preferencia && preferencia.categoriasInteresse ? String(preferencia.categoriasInteresse).split(/,\s*/) : [];
+        const sugeridas = recomendador.recomendar(recomendador.carregarModelo(), {
+            comprasIds: compras.map((c) => c.produtoId), catalogo, categoriasInteresse: interesses, limite: 5,
+        });
+        // garante que as indicadas estejam na lista de peças que a IA pode citar
+        const idsNoPrompt = new Set(catalogoRelevante.map((p) => p.id));
+        const catalogoDoPrompt = catalogoRelevante.concat(sugeridas.filter((p) => !idsNoPrompt.has(p.id)));
+        const instrucao = montarInstrucao({ cliente, preferencia, compras, categorias, catalogo: catalogoDoPrompt, uteis, naoUteis, sugeridas });
+
+        // Para a apresentação: CHATBOT_DEBUG=1 no .env mostra no terminal exatamente o que o Gemini recebeu
+        if (process.env.CHATBOT_DEBUG === '1') {
+            console.log(`\n[chatbot][debug] ===== Instruções enviadas ao Gemini (cliente ${cliente.id}) =====\n${instrucao}\n[chatbot][debug] ===== Pergunta: ${mensagem}\n`);
+        }
 
         let resposta;
         try {
@@ -172,4 +187,9 @@ async function resumoDoFeedback(req, res) {
     }
 }
 
-module.exports = { contexto, salvarPreferencias, enviarMensagem, registrarFeedback, resumoDoFeedback, pecasCitadas };
+// GET /api/admin/chatbot/modelo  -> dados do último treino (para mostrar na apresentação)
+function infoDoModelo(req, res) {
+    res.json(recomendador.resumoDoModelo(recomendador.carregarModelo()));
+}
+
+module.exports = { infoDoModelo, contexto, salvarPreferencias, enviarMensagem, registrarFeedback, resumoDoFeedback, pecasCitadas };

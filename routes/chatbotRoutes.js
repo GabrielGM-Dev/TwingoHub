@@ -13,5 +13,6 @@ router.post('/api/chatbot/feedback', chatbotController.registrarFeedback);
 
 // Para a demonstração do feedback registrado (só administrador, como o gráfico)
 router.get('/api/admin/chatbot/feedback', exigirAdministrador, chatbotController.resumoDoFeedback);
+router.get('/api/admin/chatbot/modelo', exigirAdministrador, chatbotController.infoDoModelo);
 
 module.exports = router;
