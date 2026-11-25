@@ -12,14 +12,25 @@ async function listarProdutos(filtros) {
     `;
     const parametros = [];
 
-    // Filtro por categoria (nome da categoria)
-    if (filtros.categoria) {
+    // Filtro por categoria: aceita ids (categoriaIds) e/ou nomes (categoriaNomes).
+    // Com mais de uma categoria marcada, traz o produto que estiver em QUALQUER uma delas.
+    const temIds = Array.isArray(filtros.categoriaIds) && filtros.categoriaIds.length > 0;
+    const temNomes = Array.isArray(filtros.categoriaNomes) && filtros.categoriaNomes.length > 0;
+    if (temIds || temNomes) {
+        const condicoes = [];
+        if (temIds) {
+            condicoes.push(`pc2.categoria_id IN (${filtros.categoriaIds.map(() => '?').join(', ')})`);
+            parametros.push(...filtros.categoriaIds);
+        }
+        if (temNomes) {
+            condicoes.push(`c2.nome IN (${filtros.categoriaNomes.map(() => '?').join(', ')})`);
+            parametros.push(...filtros.categoriaNomes);
+        }
         sql += ` AND p.id IN (
             SELECT pc2.produto_id FROM produto_categoria pc2
             JOIN categorias c2 ON c2.id = pc2.categoria_id
-            WHERE c2.nome = ?
+            WHERE ${condicoes.join(' OR ')}
         )`;
-        parametros.push(filtros.categoria);
     }
 
     // Filtro por faixa de preço
@@ -60,6 +71,19 @@ async function listarProdutos(filtros) {
     return linhas;
 }
 
+// Lista as categorias com a quantidade de produtos ATIVOS em cada uma (usado no filtro da loja)
+async function listarCategorias() {
+    const [linhas] = await db.query(`
+        SELECT c.id, c.nome, COUNT(DISTINCT p.id) AS total_produtos
+        FROM categorias c
+        LEFT JOIN produto_categoria pc ON pc.categoria_id = c.id
+        LEFT JOIN produtos p ON p.id = pc.produto_id AND p.ativo = TRUE
+        GROUP BY c.id, c.nome
+        ORDER BY c.nome
+    `);
+    return linhas;
+}
+
 // Busca um produto específico, com todos os detalhes + lista de categorias.
 // Lista as colunas de propósito: valor_custo é dado interno e não pode sair na rota pública.
 async function buscarProdutoPorId(produtoId) {
@@ -89,4 +113,5 @@ async function buscarProdutoPorId(produtoId) {
 module.exports = {
     listarProdutos,
     buscarProdutoPorId,
+    listarCategorias,
 };

@@ -1,4 +1,4 @@
-// Funções compartilhadas pelas páginas da loja (home, motor, detalhes do produto e carrinho).
+// Funções compartilhadas pelas páginas da loja (home, categoria, detalhes do produto e carrinho).
 
 // Ainda não existe login de verdade (o login.js é um mock), então o cliente é definido assim:
 //   1) ?cliente=2 na URL (e fica salvo no navegador), 2) o que já estava salvo, 3) este cliente de teste.
@@ -101,3 +101,27 @@ function renderizarCards(container, produtos) {
         container.appendChild(card);
     });
 }
+
+// Menu "Categorias" do topo: troca os links fixos pelas categorias que existem no banco.
+// Se a API falhar, os links escritos no HTML continuam valendo.
+async function preencherMenuCategorias() {
+    const menus = document.querySelectorAll('.dropdown-conteudo');
+    if (menus.length === 0) return;
+
+    try {
+        const resposta = await fetch('/api/categorias');
+        if (!resposta.ok) return;
+        const categorias = await resposta.json();
+        if (!Array.isArray(categorias) || categorias.length === 0) return;
+
+        const links = categorias.map((categoria) =>
+            `<a href="/categoria?categorias=${encodeURIComponent(categoria.id)}">${escaparHtml(categoria.nome)}</a>`
+        ).join('') + '<a href="/categoria">Ver todas</a>';
+
+        menus.forEach((menu) => { menu.innerHTML = links; });
+    } catch (erro) {
+        console.error(erro);
+    }
+}
+
+document.addEventListener('DOMContentLoaded', preencherMenuCategorias);
