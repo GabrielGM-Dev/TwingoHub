@@ -48,8 +48,6 @@ describe("Chatbot de recomendação (RNF0044)", () => {
       cy.get(".twchat-msg-assistente .twchat-btn-nao-util").last().click();
       cy.get(".twchat-btn-nao-util.ativo").should("have.length", 1);
       cy.get(".twchat-btn-util.ativo").should("not.exist");
-
-      // a conversa e a avaliação continuam depois de recarregar a página
       cy.reload();
       cy.get("#twchat-abrir").click();
       cy.get(".twchat-btn-nao-util.ativo").should("have.length", 1);
@@ -68,7 +66,6 @@ describe("Chatbot de recomendação (RNF0044)", () => {
       cy.get("#twchat-enviar").click();
       cy.get(".twchat-msg-erro").should("contain", "indisponível");
       cy.get("#twchat-enviar").should("not.be.disabled");
-      // o resto da loja segue funcionando: um produto do catálogo continua sendo consultado
       cy.produtosParaCompra().then(([produto]) => {
         cy.request(`/api/produtos/${produto.id}`).its("status").should("eq", 200);
       });
@@ -87,11 +84,12 @@ describe("Chatbot de recomendação (RNF0044)", () => {
       cy.request({ url: "/api/chatbot/contexto?clienteId=99999999", ...opcoes }).its("status").should("eq", 404);
     });
   });
+
   it("CT06 - O resumo do modelo treinado só responde ao administrador", () => {
     cy.request({ url: "/api/admin/chatbot/modelo", failOnStatusCode: false }).its("status").should("eq", 401);
     cy.request("/api/admin/chatbot/modelo?perfil=administrador").then((resposta) => {
       expect(resposta.status).to.eq(200);
-      expect(resposta.body).to.have.property("treinado"); // true depois de rodar: node scripts/treinarModelo.js
+      expect(resposta.body).to.have.property("treinado"); 
     });
   });
 });
