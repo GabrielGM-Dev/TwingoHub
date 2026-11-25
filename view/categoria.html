@@ -87,7 +87,13 @@
 
     <section class="destaques">
         <h2 id="titulo-categoria">Todos os produtos</h2>
-        <p class="contador-produtos" id="contador-produtos"></p>
+        <div class="resumo-filtros">
+            <p class="contador-produtos" id="contador-produtos"></p>
+            <span class="etiqueta-busca" id="etiqueta-busca" style="display: none;">
+                Busca: <strong id="texto-busca"></strong>
+                <button type="button" id="btn-remover-busca" title="Remover busca" aria-label="Remover busca">&times;</button>
+            </span>
+        </div>
         <div class="produtos-grid" id="grid-produtos">
             <!-- Preenchido dinamicamente por categoria.js -->
         </div>

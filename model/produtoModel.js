@@ -58,6 +58,17 @@ async function listarProdutos(filtros) {
         parametros.push(`%${filtros.nome}%`);
     }
 
+    // Busca da loja (barra do topo): cada palavra digitada precisa aparecer no nome, na marca ou no código.
+    // Ex.: "vela ngk" acha "Vela de ignição" da marca NGK. Maiúsculas/acentos seguem o collation do banco.
+    if (Array.isArray(filtros.buscaTermos) && filtros.buscaTermos.length > 0) {
+        filtros.buscaTermos.forEach((termo) => {
+            // Escapa % e _ para o usuário não conseguir usar curingas do LIKE
+            const padrao = `%${termo.replace(/[\\%_]/g, '\\$&')}%`;
+            sql += ` AND (p.nome LIKE ? OR p.marca LIKE ? OR p.codigo LIKE ?)`;
+            parametros.push(padrao, padrao, padrao);
+        });
+    }
+
     // Por padrão, só mostra produtos ativos (a não ser que o admin peça explicitamente os inativos)
     if (filtros.status === 'inativo') {
         sql += ` AND p.ativo = FALSE`;

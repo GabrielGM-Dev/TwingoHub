@@ -1,10 +1,25 @@
 // Página de categoria da loja (/categoria): filtro por categoria e por faixa de preço.
 // As categorias vêm de GET /api/categorias e os produtos de GET /api/produtos?categorias=1,2&precoMin=..&precoMax=..
-// Os filtros ficam na URL (ex.: /categoria?categorias=1,3&preco=50-150), então dá para recarregar ou compartilhar o link.
+// A barra de busca do topo também cai aqui: /categoria?busca=vela (o termo se soma aos filtros da lateral).
+// Os filtros ficam na URL (ex.: /categoria?categorias=1,3&preco=50-150&busca=vela), então dá para recarregar ou compartilhar o link.
 // Links antigos/de menu também funcionam por nome: /categoria?nome=Motor
 // Funções reaproveitadas do loja.js: renderizarCards, escaparHtml.
 
 let categoriasDisponiveis = [];
+let termoBusca = '';
+
+// Chamada pelo loja.js quando o usuário busca pela barra do topo estando nesta página.
+// Busca nova pelo topo procura na loja inteira (desmarca categoria/preço); depois dá para refinar pela lateral.
+window.buscarNaPagina = function (termo) {
+    termoBusca = String(termo || '').trim();
+    if (termoBusca) desmarcarFiltrosLaterais();
+    aoMudarFiltro();
+};
+
+function desmarcarFiltrosLaterais() {
+    document.querySelectorAll('input[name="categoria"]').forEach((caixa) => { caixa.checked = false; });
+    document.querySelector('input[name="faixa-preco"][value=""]').checked = true;
+}
 
 document.addEventListener('DOMContentLoaded', async function () {
     await carregarCategorias();
@@ -16,6 +31,11 @@ document.addEventListener('DOMContentLoaded', async function () {
         radio.addEventListener('change', aoMudarFiltro);
     });
     document.getElementById('btn-limpar-filtro').addEventListener('click', limparFiltros);
+    // O "x" da etiqueta remove só a busca e mantém categoria/preço
+    document.getElementById('btn-remover-busca').addEventListener('click', function () {
+        termoBusca = '';
+        aoMudarFiltro();
+    });
 
     // Botão voltar/avançar do navegador: refaz o filtro com o que está na URL
     window.addEventListener('popstate', function () {
@@ -74,6 +94,8 @@ function aplicarFiltrosDaUrl() {
         caixa.checked = selecionados.has(caixa.value);
     });
 
+    termoBusca = (url.get('busca') || '').trim();
+
     const preco = url.get('preco') || '';
     const radio = document.querySelector(`input[name="faixa-preco"][value="${CSS.escape(preco)}"]`)
         || document.querySelector('input[name="faixa-preco"][value=""]');
@@ -88,8 +110,8 @@ function aoMudarFiltro() {
 }
 
 function limparFiltros() {
-    document.querySelectorAll('input[name="categoria"]').forEach((caixa) => { caixa.checked = false; });
-    document.querySelector('input[name="faixa-preco"][value=""]').checked = true;
+    desmarcarFiltrosLaterais();
+    termoBusca = '';
     aoMudarFiltro();
 }
 
@@ -108,6 +130,7 @@ function atualizarUrl() {
     const ids = idsSelecionados();
     if (ids.length > 0) url.set('categorias', ids.join(','));
     if (faixaSelecionada()) url.set('preco', faixaSelecionada());
+    if (termoBusca) url.set('busca', termoBusca);
 
     const novaUrl = window.location.pathname + (url.toString() ? '?' + url.toString() : '');
     history.pushState(null, '', novaUrl);
@@ -126,6 +149,7 @@ async function carregarProdutos() {
 
     const parametros = new URLSearchParams();
     if (ids.length > 0) parametros.set('categorias', ids.join(','));
+    if (termoBusca) parametros.set('busca', termoBusca);
 
     const faixa = faixaSelecionada();
     if (faixa) {
@@ -147,7 +171,9 @@ async function carregarProdutos() {
 
         if (produtos.length === 0) {
             grid.innerHTML = '';
-            semProdutos.textContent = 'Nenhum produto encontrado com esses filtros.';
+            semProdutos.textContent = termoBusca
+                ? `Nenhum produto encontrado para "${termoBusca}" com esses filtros.`
+                : 'Nenhum produto encontrado com esses filtros.';
             semProdutos.style.display = 'block';
             return;
         }
@@ -169,9 +195,19 @@ function atualizarTitulo(ids) {
         .filter((categoria) => ids.includes(String(categoria.id)))
         .map((categoria) => categoria.nome);
 
-    const titulo = nomes.length === 0 ? 'Todos os produtos' : nomes.join(', ');
+    const titulo = termoBusca
+        ? `Resultados para "${termoBusca}"`
+        : (nomes.length === 0 ? 'Todos os produtos' : nomes.join(', '));
     document.getElementById('titulo-categoria').textContent = titulo;
     document.title = titulo + ' | TwingoHub';
+
+    // Etiqueta com o termo buscado (o "x" remove só a busca e mantém os outros filtros)
+    const etiqueta = document.getElementById('etiqueta-busca');
+    etiqueta.style.display = termoBusca ? 'inline-flex' : 'none';
+    document.getElementById('texto-busca').textContent = termoBusca;
+
+    // Mantém a barra do topo sincronizada (ex.: depois de voltar/avançar no navegador)
+    document.querySelectorAll('.busca-input').forEach((campo) => { campo.value = termoBusca; });
 }
 
 function normalizar(texto) {

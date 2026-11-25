@@ -96,10 +96,37 @@
     color: #888;
 }
 
+.resumo-filtros {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: -8px 0 16px;
+}
+
 .contador-produtos {
     font-size: 13px;
     color: #777;
-    margin: -8px 0 16px;
+}
+
+.etiqueta-busca {
+    align-items: center;
+    gap: 6px;
+    background-color: var(--cor-secundaria);
+    color: var(--cor-texto);
+    border-radius: 999px;
+    padding: 4px 6px 4px 12px;
+    font-size: 13px;
+}
+
+.etiqueta-busca button {
+    border: none;
+    background: transparent;
+    color: var(--cor-texto);
+    font-size: 16px;
+    line-height: 1;
+    padding: 0 4px;
+    cursor: pointer;
 }
 
 /* auto-fill (em vez do auto-fit da home) para poucos resultados não esticarem o card na tela toda */

@@ -26,6 +26,12 @@ async function listarProdutos(req, res) {
             precoMax: req.query.precoMax,
             estoque: req.query.estoque,
             nome: req.query.nome,
+            // ?busca=vela ngk (barra de busca da loja): separa em palavras, no máximo 8, até 50 caracteres cada
+            buscaTermos: String(Array.isArray(req.query.busca) ? req.query.busca.join(' ') : (req.query.busca || ''))
+                .split(/\s+/)
+                .map((termo) => termo.slice(0, 50))
+                .filter(Boolean)
+                .slice(0, 8),
             status: req.query.status,
         };
 

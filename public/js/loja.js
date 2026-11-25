@@ -125,3 +125,45 @@ async function preencherMenuCategorias() {
 }
 
 document.addEventListener('DOMContentLoaded', preencherMenuCategorias);
+
+// Barra de busca do topo ("Buscar peças..."): Enter ou clique na lupa abre /categoria?busca=termo.
+// Na própria página de categoria, quem cuida da busca é o categoria.js (sem recarregar a página),
+// que registra a função window.buscarNaPagina.
+function iniciarBuscaTopo() {
+    document.querySelectorAll('.busca').forEach(function (caixa) {
+        const campo = caixa.querySelector('.busca-input');
+        const botao = caixa.querySelector('.busca-btn');
+        if (!campo) return;
+
+        campo.setAttribute('aria-label', 'Buscar peças');
+        if (botao) botao.setAttribute('aria-label', 'Buscar');
+
+        // Mostra o termo atual na barra quando a página foi aberta por uma busca
+        const termoDaUrl = new URLSearchParams(window.location.search).get('busca');
+        if (termoDaUrl) campo.value = termoDaUrl;
+
+        function buscar() {
+            const termo = campo.value.trim();
+
+            if (typeof window.buscarNaPagina === 'function') {
+                window.buscarNaPagina(termo);
+                return;
+            }
+            if (!termo) {
+                campo.focus();
+                return;
+            }
+            window.location.href = '/categoria?busca=' + encodeURIComponent(termo);
+        }
+
+        campo.addEventListener('keydown', function (evento) {
+            if (evento.key === 'Enter') {
+                evento.preventDefault();
+                buscar();
+            }
+        });
+        if (botao) botao.addEventListener('click', buscar);
+    });
+}
+
+document.addEventListener('DOMContentLoaded', iniciarBuscaTopo);
