@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Motor TwingoHub</title>
+    <title>Categorias TwingoHub</title>
     <link rel="stylesheet" href="/css/style.css">
     <link rel="stylesheet" href="/css/home.css">
     <link rel="stylesheet" href="/css/filtroCat.css">
@@ -22,13 +22,14 @@
 
             <div class="dropdown">
                 <a href="#" class="dropdown-titulo">Categorias ▾</a>
+                <!-- loja.js troca estes links pelas categorias do banco -->
                 <div class="dropdown-conteudo">
-                    <a href="#">Motor</a>
-                    <a href="#">Freios</a>
-                    <a href="#">Suspensão</a>
-                    <a href="#">Elétrica</a>
-                    <a href="#">Carroceria</a>
-                    <a href="#">Interior</a>
+                    <a href="/categoria?nome=Motor">Motor</a>
+                    <a href="/categoria?nome=Freios">Freios</a>
+                    <a href="/categoria?nome=Suspensão">Suspensão</a>
+                    <a href="/categoria?nome=Elétrica">Elétrica</a>
+                    <a href="/categoria?nome=Carroceria">Carroceria</a>
+                    <a href="/categoria?nome=Interior">Interior</a>
                 </div>
             </div>
         </nav>
@@ -60,20 +61,13 @@
     <div class="pagina-produtos">
 
     <aside class="barra-lateral">
-        <h2 class="categoria">Motor</h2>
+        <h2 class="categoria">Filtros</h2>
 
-        <!-- Subcategorias ainda não existem no banco: filtro apenas visual por enquanto -->
+        <!-- Categorias vêm do banco (GET /api/categorias). Marcar mais de uma traz produtos de qualquer uma delas. -->
         <div class="filtro-grupo">
-            <h3>Subcategoria</h3>
-            <ul class="lista-filtro">
-                <li><label><input type="checkbox"> Arrefecimento</label></li>
-                <li><label><input type="checkbox"> Mangueiras</label></li>
-                <li><label><input type="checkbox"> Coxins</label></li>
-                <li><label><input type="checkbox"> Correias</label></li>
-                <li><label><input type="checkbox"> Velas de ignição</label></li>
-                <li><label><input type="checkbox"> Juntas e vedações</label></li>
-                <li><label><input type="checkbox"> Bomba de óleo</label></li>
-                <li><label><input type="checkbox"> Sensores</label></li>
+            <h3>Categoria</h3>
+            <ul class="lista-filtro" id="lista-categorias">
+                <li class="filtro-carregando">Carregando...</li>
             </ul>
         </div>
 
@@ -88,13 +82,20 @@
             </ul>
         </div>
 
-        <button type="button" class="btn-aplicar-filtro" id="btn-aplicar-filtro">Aplicar filtros</button>
+        <button type="button" class="btn-limpar-filtro" id="btn-limpar-filtro">Limpar filtros</button>
     </aside>
 
     <section class="destaques">
-        <h2>Motor</h2>
+        <h2 id="titulo-categoria">Todos os produtos</h2>
+        <div class="resumo-filtros">
+            <p class="contador-produtos" id="contador-produtos"></p>
+            <span class="etiqueta-busca" id="etiqueta-busca" style="display: none;">
+                Busca: <strong id="texto-busca"></strong>
+                <button type="button" id="btn-remover-busca" title="Remover busca" aria-label="Remover busca">&times;</button>
+            </span>
+        </div>
         <div class="produtos-grid" id="grid-produtos">
-            <!-- Preenchido dinamicamente por motor.js -->
+            <!-- Preenchido dinamicamente por categoria.js -->
         </div>
         <p id="sem-produtos" class="sem-produtos" style="display: none;">Nenhum produto encontrado com esses filtros.</p>
     </section>
@@ -106,7 +107,7 @@
     </footer>
 
     <script src="/js/loja.js"></script>
-    <script src="/js/motor.js"></script>
+    <script src="/js/categoria.js"></script>
     <script src="/js/chatbotWidget.js"></script>
 </body>
 </html>
