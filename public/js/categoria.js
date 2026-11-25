@@ -153,9 +153,12 @@ async function carregarProdutos() {
 
     const faixa = faixaSelecionada();
     if (faixa) {
+        // Faixas sem sobreposição: o mínimo entra e o máximo fica de fora (ex.: "50-150" = R$ 50,00 até R$ 149,99).
+        // Assim uma peça de exatamente R$ 50,00 aparece só em "R$ 50,00 a R$ 149,99", e não em duas faixas.
+        // A API usa precoMax inclusivo (o admin também usa), por isso a loja manda o máximo menos 1 centavo.
         const [min, max] = faixa.split('-');
         if (min) parametros.set('precoMin', min);
-        if (max) parametros.set('precoMax', max);
+        if (max) parametros.set('precoMax', (Number(max) - 0.01).toFixed(2));
     }
 
     const numero = ++requisicaoAtual;

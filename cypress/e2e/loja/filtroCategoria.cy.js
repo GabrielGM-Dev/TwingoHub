@@ -78,4 +78,29 @@ describe("Filtro de produtos por categoria", () => {
       cy.get("#grid-produtos .produto-card").should("have.length", esperados.length);
     });
   });
+
+  it("CT06 - Faixas de preço não devem se sobrepor (o máximo de cada faixa fica de fora)", () => {
+    cy.intercept("GET", "/api/produtos?*").as("produtos");
+
+    cy.visit("/categoria?preco=0-50");
+    cy.wait("@produtos").its("request.url").should((url) => {
+      const query = new URL(url).searchParams;
+      expect(query.get("precoMin")).to.eq("0");
+      expect(query.get("precoMax")).to.eq("49.99");
+    });
+
+    cy.get('input[name="faixa-preco"][value="50-150"]').check();
+    cy.wait("@produtos").its("request.url").should((url) => {
+      const query = new URL(url).searchParams;
+      expect(query.get("precoMin")).to.eq("50");
+      expect(query.get("precoMax")).to.eq("149.99");
+    });
+
+    cy.get('input[name="faixa-preco"][value="150-"]').check();
+    cy.wait("@produtos").its("request.url").should((url) => {
+      const query = new URL(url).searchParams;
+      expect(query.get("precoMin")).to.eq("150");
+      expect(query.get("precoMax")).to.eq(null);
+    });
+  });
 });
