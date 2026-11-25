@@ -1,4 +1,4 @@
-// Funções compartilhadas pelas páginas da loja (home, motor, detalhes do produto e carrinho).
+// Funções compartilhadas pelas páginas da loja (home, categoria, detalhes do produto e carrinho).
 
 // Ainda não existe login de verdade (o login.js é um mock), então o cliente é definido assim:
 //   1) ?cliente=2 na URL (e fica salvo no navegador), 2) o que já estava salvo, 3) este cliente de teste.
@@ -101,3 +101,69 @@ function renderizarCards(container, produtos) {
         container.appendChild(card);
     });
 }
+
+// Menu "Categorias" do topo: troca os links fixos pelas categorias que existem no banco.
+// Se a API falhar, os links escritos no HTML continuam valendo.
+async function preencherMenuCategorias() {
+    const menus = document.querySelectorAll('.dropdown-conteudo');
+    if (menus.length === 0) return;
+
+    try {
+        const resposta = await fetch('/api/categorias');
+        if (!resposta.ok) return;
+        const categorias = await resposta.json();
+        if (!Array.isArray(categorias) || categorias.length === 0) return;
+
+        const links = categorias.map((categoria) =>
+            `<a href="/categoria?categorias=${encodeURIComponent(categoria.id)}">${escaparHtml(categoria.nome)}</a>`
+        ).join('') + '<a href="/categoria">Ver todas</a>';
+
+        menus.forEach((menu) => { menu.innerHTML = links; });
+    } catch (erro) {
+        console.error(erro);
+    }
+}
+
+document.addEventListener('DOMContentLoaded', preencherMenuCategorias);
+
+// Barra de busca do topo ("Buscar peças..."): Enter ou clique na lupa abre /categoria?busca=termo.
+// Na própria página de categoria, quem cuida da busca é o categoria.js (sem recarregar a página),
+// que registra a função window.buscarNaPagina.
+function iniciarBuscaTopo() {
+    document.querySelectorAll('.busca').forEach(function (caixa) {
+        const campo = caixa.querySelector('.busca-input');
+        const botao = caixa.querySelector('.busca-btn');
+        if (!campo) return;
+
+        campo.setAttribute('aria-label', 'Buscar peças');
+        if (botao) botao.setAttribute('aria-label', 'Buscar');
+
+        // Mostra o termo atual na barra quando a página foi aberta por uma busca
+        const termoDaUrl = new URLSearchParams(window.location.search).get('busca');
+        if (termoDaUrl) campo.value = termoDaUrl;
+
+        function buscar() {
+            const termo = campo.value.trim();
+
+            if (typeof window.buscarNaPagina === 'function') {
+                window.buscarNaPagina(termo);
+                return;
+            }
+            if (!termo) {
+                campo.focus();
+                return;
+            }
+            window.location.href = '/categoria?busca=' + encodeURIComponent(termo);
+        }
+
+        campo.addEventListener('keydown', function (evento) {
+            if (evento.key === 'Enter') {
+                evento.preventDefault();
+                buscar();
+            }
+        });
+        if (botao) botao.addEventListener('click', buscar);
+    });
+}
+
+document.addEventListener('DOMContentLoaded', iniciarBuscaTopo);
