@@ -12,14 +12,25 @@ async function listarProdutos(filtros) {
     `;
     const parametros = [];
 
-    // Filtro por categoria (nome da categoria)
-    if (filtros.categoria) {
+    // Filtro por categoria: aceita ids (categoriaIds) e/ou nomes (categoriaNomes).
+    // Com mais de uma categoria marcada, traz o produto que estiver em QUALQUER uma delas.
+    const temIds = Array.isArray(filtros.categoriaIds) && filtros.categoriaIds.length > 0;
+    const temNomes = Array.isArray(filtros.categoriaNomes) && filtros.categoriaNomes.length > 0;
+    if (temIds || temNomes) {
+        const condicoes = [];
+        if (temIds) {
+            condicoes.push(`pc2.categoria_id IN (${filtros.categoriaIds.map(() => '?').join(', ')})`);
+            parametros.push(...filtros.categoriaIds);
+        }
+        if (temNomes) {
+            condicoes.push(`c2.nome IN (${filtros.categoriaNomes.map(() => '?').join(', ')})`);
+            parametros.push(...filtros.categoriaNomes);
+        }
         sql += ` AND p.id IN (
             SELECT pc2.produto_id FROM produto_categoria pc2
             JOIN categorias c2 ON c2.id = pc2.categoria_id
-            WHERE c2.nome = ?
+            WHERE ${condicoes.join(' OR ')}
         )`;
-        parametros.push(filtros.categoria);
     }
 
     // Filtro por faixa de preço
@@ -47,6 +58,17 @@ async function listarProdutos(filtros) {
         parametros.push(`%${filtros.nome}%`);
     }
 
+    // Busca da loja (barra do topo): cada palavra digitada precisa aparecer no nome, na marca ou no código.
+    // Ex.: "vela ngk" acha "Vela de ignição" da marca NGK. Maiúsculas/acentos seguem o collation do banco.
+    if (Array.isArray(filtros.buscaTermos) && filtros.buscaTermos.length > 0) {
+        filtros.buscaTermos.forEach((termo) => {
+            // Escapa % e _ para o usuário não conseguir usar curingas do LIKE
+            const padrao = `%${termo.replace(/[\\%_]/g, '\\$&')}%`;
+            sql += ` AND (p.nome LIKE ? OR p.marca LIKE ? OR p.codigo LIKE ?)`;
+            parametros.push(padrao, padrao, padrao);
+        });
+    }
+
     // Por padrão, só mostra produtos ativos (a não ser que o admin peça explicitamente os inativos)
     if (filtros.status === 'inativo') {
         sql += ` AND p.ativo = FALSE`;
@@ -57,6 +79,19 @@ async function listarProdutos(filtros) {
     sql += ` GROUP BY p.id ORDER BY p.nome`;
 
     const [linhas] = await db.query(sql, parametros);
+    return linhas;
+}
+
+// Lista as categorias com a quantidade de produtos ATIVOS em cada uma (usado no filtro da loja)
+async function listarCategorias() {
+    const [linhas] = await db.query(`
+        SELECT c.id, c.nome, COUNT(DISTINCT p.id) AS total_produtos
+        FROM categorias c
+        LEFT JOIN produto_categoria pc ON pc.categoria_id = c.id
+        LEFT JOIN produtos p ON p.id = pc.produto_id AND p.ativo = TRUE
+        GROUP BY c.id, c.nome
+        ORDER BY c.nome
+    `);
     return linhas;
 }
 
@@ -89,4 +124,5 @@ async function buscarProdutoPorId(produtoId) {
 module.exports = {
     listarProdutos,
     buscarProdutoPorId,
+    listarCategorias,
 };

@@ -40,8 +40,14 @@ router.get("/produto-detalhes", (req, res) => {
   res.sendFile(path.join(__dirname, "..", "view", "detalheProduto.html"));
 });
 
+// Página de categoria genérica: /categoria?nome=Motor ou /categoria?categorias=1,3
+router.get("/categoria", (req, res) => {
+  res.sendFile(path.join(__dirname, "..", "view", "categoria.html"));
+});
+
+// Endereço antigo da página de Motor: mantém os links funcionando
 router.get("/motor", (req, res) => {
-  res.sendFile(path.join(__dirname, "..", "view", "motor.html"));
+  res.redirect("/categoria?nome=Motor");
 });
 
 // Rotas da API
