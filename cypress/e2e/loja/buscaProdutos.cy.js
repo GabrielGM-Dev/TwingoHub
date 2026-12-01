@@ -1,6 +1,3 @@
-// Barra de busca do topo ("Buscar peças..."): funciona em todas as páginas da loja que a exibem
-// e leva para /categoria?busca=termo. Usa um produto que já existe no banco.
-
 describe("Barra de busca da loja", () => {
   let produto = null;
   let termo = "";
@@ -9,7 +6,6 @@ describe("Barra de busca da loja", () => {
     cy.request("/api/produtos").then(({ body }) => {
       expect(body.length, "produtos ativos").to.be.greaterThan(0);
       produto = body[0];
-      // Primeira palavra do nome, em maiúsculas, para provar que a busca ignora caixa
       termo = produto.nome.split(" ")[0].toUpperCase();
     });
   });

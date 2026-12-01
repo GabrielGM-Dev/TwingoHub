@@ -158,7 +158,7 @@ async function adicionarCartao(req, res) {
     try {
         const { numeroCartao, nomeImpresso, bandeira, validadeMes, validadeAno, preferencial } = req.body;
 
-        const erro = validarCartao(req.body, true); // true = número é obrigatório (é criação)
+        const erro = validarCartao(req.body, true); 
         if (erro) {
             return res.status(400).json({ erro });
         }
@@ -308,7 +308,7 @@ async function atualizarCartao(req, res) {
     try {
         const { numeroCartao, nomeImpresso, bandeira, preferencial } = req.body;
 
-        const erro = validarCartao(req.body, false); // false = número é opcional (pode manter o atual)
+        const erro = validarCartao(req.body, false); 
         if (erro) {
             return res.status(400).json({ erro });
         }
