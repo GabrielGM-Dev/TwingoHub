@@ -1,6 +1,3 @@
-// controller/chatbotController.js
-// Chatbot de recomendação com IA generativa (RNF0044). Uso do perfil cliente.
-// O cliente é identificado pelo id na tela (?id=), no mesmo estilo da tela "Meus pedidos".
 const chatbotModel = require('../model/chatbotModel');
 const gemini = require('../service/geminiService');
 const { montarInstrucao, selecionarCatalogo } = require('../service/promptChatbot');
@@ -24,7 +21,6 @@ function erroInterno(res, erro, mensagem) {
     res.status(500).json({ erro: mensagem });
 }
 
-// Valida o id do cliente e confirma que ele existe. Devolve o cliente, ou null depois de responder o erro.
 async function exigirCliente(req, res, origem) {
     const clienteId = inteiroPositivo(origem.clienteId);
     if (!clienteId) {
@@ -39,7 +35,6 @@ async function exigirCliente(req, res, origem) {
     return cliente;
 }
 
-// GET /api/chatbot/contexto?clienteId=1  -> dados para montar a tela do chat
 async function contexto(req, res) {
     try {
         const cliente = await exigirCliente(req, res, req.query);
@@ -55,7 +50,6 @@ async function contexto(req, res) {
     }
 }
 
-// PUT /api/chatbot/preferencias  { clienteId, anoTwingo, versaoTwingo, categoriasInteresse, observacoes }
 async function salvarPreferencias(req, res) {
     try {
         const cliente = await exigirCliente(req, res, req.body || {});
@@ -65,7 +59,6 @@ async function salvarPreferencias(req, res) {
         let anoTwingo = null;
         if (corpo.anoTwingo !== undefined && corpo.anoTwingo !== null && corpo.anoTwingo !== '') {
             anoTwingo = inteiroPositivo(corpo.anoTwingo);
-            // O Twingo (1ª geração) foi fabricado entre 1992 e 2007
             if (!anoTwingo || anoTwingo < 1992 || anoTwingo > 2007) {
                 return res.status(400).json({ erro: 'Informe um ano de Twingo entre 1992 e 2007.' });
             }
@@ -83,7 +76,6 @@ async function salvarPreferencias(req, res) {
     }
 }
 
-// Peças do catálogo que a resposta cita pelo nome (para a tela mostrar os cartões)
 function pecasCitadas(resposta, catalogo) {
     const texto = resposta.toLowerCase();
     return catalogo
@@ -92,7 +84,6 @@ function pecasCitadas(resposta, catalogo) {
         .map((peca) => ({ id: peca.id, nome: peca.nome, preco: Number(peca.preco) }));
 }
 
-// POST /api/chatbot/mensagem  { clienteId, mensagem }
 async function enviarMensagem(req, res) {
     try {
         const cliente = await exigirCliente(req, res, req.body || {});
@@ -114,20 +105,17 @@ async function enviarMensagem(req, res) {
             chatbotModel.paresAvaliados({ avaliacao: 'NAO_UTIL', clienteId: cliente.id, limite: 3 }),
         ]);
 
-        // Só as peças mais relevantes vão no prompt (menos tokens); as citadas são procuradas no catálogo inteiro
         const catalogoRelevante = selecionarCatalogo(catalogo, mensagem, categorias, preferencia && preferencia.categoriasInteresse);
 
-        // Modelo treinado com vendas e feedback (scripts/treinarModelo.js). Sem o arquivo do modelo, segue sem ele.
         const interesses = preferencia && preferencia.categoriasInteresse ? String(preferencia.categoriasInteresse).split(/,\s*/) : [];
         const sugeridas = recomendador.recomendar(recomendador.carregarModelo(), {
             comprasIds: compras.map((c) => c.produtoId), catalogo, categoriasInteresse: interesses, limite: 5,
         });
-        // garante que as indicadas estejam na lista de peças que a IA pode citar
+
         const idsNoPrompt = new Set(catalogoRelevante.map((p) => p.id));
         const catalogoDoPrompt = catalogoRelevante.concat(sugeridas.filter((p) => !idsNoPrompt.has(p.id)));
         const instrucao = montarInstrucao({ cliente, preferencia, compras, categorias, catalogo: catalogoDoPrompt, uteis, naoUteis, sugeridas });
 
-        // Para a apresentação: CHATBOT_DEBUG=1 no .env mostra no terminal exatamente o que o Gemini recebeu
         if (process.env.CHATBOT_DEBUG === '1') {
             console.log(`\n[chatbot][debug] ===== Instruções enviadas ao Gemini (cliente ${cliente.id}) =====\n${instrucao}\n[chatbot][debug] ===== Pergunta: ${mensagem}\n`);
         }
@@ -143,7 +131,6 @@ async function enviarMensagem(req, res) {
             return res.status(503).json({ erro: texto });
         }
 
-        // Só grava a conversa depois que a IA respondeu, para não ficar pergunta sem resposta
         const perguntaId = await chatbotModel.salvarMensagem(cliente.id, 'cliente', mensagem);
         const mensagemId = await chatbotModel.salvarMensagem(cliente.id, 'assistente', resposta, perguntaId);
 
@@ -153,7 +140,6 @@ async function enviarMensagem(req, res) {
     }
 }
 
-// POST /api/chatbot/feedback  { clienteId, mensagemId, avaliacao: "UTIL" | "NAO_UTIL" }
 async function registrarFeedback(req, res) {
     try {
         const cliente = await exigirCliente(req, res, req.body || {});
@@ -174,7 +160,6 @@ async function registrarFeedback(req, res) {
     }
 }
 
-// GET /api/admin/chatbot/feedback  -> totais e últimas avaliações (para mostrar o feedback registrado)
 async function resumoDoFeedback(req, res) {
     try {
         const [totais, recentes] = await Promise.all([
@@ -187,7 +172,6 @@ async function resumoDoFeedback(req, res) {
     }
 }
 
-// GET /api/admin/chatbot/modelo  -> dados do último treino (para mostrar na apresentação)
 function infoDoModelo(req, res) {
     res.json(recomendador.resumoDoModelo(recomendador.carregarModelo()));
 }

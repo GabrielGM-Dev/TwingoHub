@@ -1,7 +1,3 @@
-/* public/css/chatbotWidget.css
-   Estilo do botão flutuante e do overlay do chatbot. Todas as classes começam com "twchat-"
-   para não colidir com o style.css, home.css, loja.css nem com o chatbot.css antigo. */
-
 .twchat-botao {
     position: fixed;
     right: 24px;
@@ -31,7 +27,6 @@
 .twchat-btn-feedback:focus-visible,
 .twchat-btn-secundario:focus-visible { outline: 3px solid #ffb400; outline-offset: 2px; }
 
-/* Em telas pequenas o botão vira só o ícone */
 @media (max-width: 600px) {
     .twchat-botao { right: 16px; bottom: 16px; padding: 0; width: 56px; justify-content: center; }
     .twchat-botao-texto { display: none; }

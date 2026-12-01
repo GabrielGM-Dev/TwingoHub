@@ -1,6 +1,3 @@
-// Testes do chatbot (RNF0044) pelo botão flutuante e o overlay. O ?id= na URL escolhe o cliente nos testes.
-// CT03 chama o Gemini de verdade (precisa de GEMINI_API_KEY no .env do servidor); os demais não dependem da IA.
-// Usa cy.criarClienteViaApi e cy.produtosParaCompra, que já existem nos testes do projeto.
 describe("Chatbot de recomendação (RNF0044)", () => {
   it("CT01 - O botão aparece na home e na vitrine e abre e fecha o overlay do chat", () => {
     cy.criarClienteViaApi().then((cliente) => {

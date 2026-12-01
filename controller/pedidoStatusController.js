@@ -1,9 +1,7 @@
-// controller/pedidoStatusController.js
 const pedidoStatusModel = require('../model/pedidoStatusModel');
 const { PEDIDO } = require('../model/statusPedido');
 const { inteiroPositivo, responderErro } = require('../utils/respostas');
 
-// GET /api/admin/pedidos?status=APROVADA
 async function listarPedidos(req, res) {
     try {
         const status = req.query.status;
@@ -18,7 +16,6 @@ async function listarPedidos(req, res) {
     }
 }
 
-// POST /api/admin/pedidos/:id/validar-pagamento   (RN0037, RN0038)
 async function validarPagamento(req, res) {
     try {
         const pedidoId = inteiroPositivo(req.params.id);
@@ -30,7 +27,6 @@ async function validarPagamento(req, res) {
     }
 }
 
-// PATCH /api/admin/pedidos/:id/despachar   (RF0039, RN0039)
 async function despachar(req, res) {
     try {
         const pedidoId = inteiroPositivo(req.params.id);
@@ -42,7 +38,6 @@ async function despachar(req, res) {
     }
 }
 
-// PATCH /api/admin/pedidos/:id/entregar   (RF0040, RN0040)
 async function entregar(req, res) {
     try {
         const pedidoId = inteiroPositivo(req.params.id);
@@ -54,7 +49,6 @@ async function entregar(req, res) {
     }
 }
 
-// PATCH /api/pedidos/:id/cancelar   body: { clienteId }
 async function cancelar(req, res) {
     try {
         const pedidoId = inteiroPositivo(req.params.id);

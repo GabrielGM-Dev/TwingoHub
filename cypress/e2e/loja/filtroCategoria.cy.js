@@ -1,6 +1,3 @@
-// Filtro por categoria da loja (/categoria). Usa as categorias e produtos que já existem no banco,
-// comparando a tela com o que a API devolve para o mesmo filtro.
-
 const nomesNaTela = () =>
   cy.get("#grid-produtos .produto-card h3").then(($h3) => [...$h3].map((h) => h.textContent.trim()).sort());
 
@@ -12,7 +9,6 @@ describe("Filtro de produtos por categoria", () => {
 
   before(() => {
     cy.request("/api/categorias").then(({ body }) => {
-      // Só usa categorias que têm produto ativo, senão a tela fica vazia e o teste não prova nada
       categorias = body.filter((c) => Number(c.total_produtos) > 0);
       expect(categorias.length, "categorias com produtos ativos").to.be.greaterThan(1);
     });
