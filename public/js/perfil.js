@@ -83,8 +83,8 @@ function renderizarEnderecoCobranca(perfil) {
   }
 
   document.getElementById("btn-adicionar-cobranca").style.display = cobranca
-  ? "none"
-  : "";
+    ? "none"
+    : "";
 
   const item = document.createElement("div");
   item.className = "item-endereco-cartao";
@@ -276,7 +276,7 @@ async function salvarEndereco() {
     observacoes: document.getElementById("novo-observacoes").value,
   };
 
-    let resposta;
+  let resposta;
 
   if (editandoCobranca) {
     resposta = await fetch("/api/perfil/" + idCliente + "/cobranca", {

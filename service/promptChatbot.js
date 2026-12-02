@@ -1,7 +1,3 @@
-// service/promptChatbot.js
-// Monta as instruções (regras + dados do cliente) enviadas ao Gemini a cada conversa.
-// Nada aqui chama a IA: é só texto, o que facilita testar e explicar.
-
 function formatarMoeda(valor) {
   return Number(valor).toLocaleString("pt-BR", {
     style: "currency",
@@ -86,7 +82,7 @@ function blocoLicoes(uteis, naoUteis) {
     : "Ainda não há avaliações registradas.";
 }
 
-// ---------- Seleção do catálogo (economia de tokens + respostas melhores) ----------
+// Seleção do catálogo (economia de tokens + respostas melhores)
 // Em vez de mandar o catálogo inteiro a cada pergunta, manda só as peças mais relevantes: as que têm palavras da
 // pergunta, as das categorias em que o cliente já comprou ou tem interesse, e depois completa até o limite.
 const PALAVRAS_COMUNS = new Set([

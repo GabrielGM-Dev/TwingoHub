@@ -93,28 +93,39 @@ async function criarClienteCompleto(dados) {
 }
 
 async function buscarPerfilCompleto(clienteId) {
-    const [clientes] = await db.query("SELECT * FROM clientes WHERE id = ?", [clienteId]);
+  const [clientes] = await db.query("SELECT * FROM clientes WHERE id = ?", [
+    clienteId,
+  ]);
 
-    if (clientes.length === 0) {
-        return null;
-    }
+  if (clientes.length === 0) {
+    return null;
+  }
 
-    const cliente = clientes[0];
+  const cliente = clientes[0];
 
-    const [cobrancaLinhas] = await db.query("SELECT * FROM endereco_cobranca WHERE cliente_id = ?", [clienteId]);
-    const enderecoCobranca = cobrancaLinhas.length > 0 ? cobrancaLinhas[0] : null;
+  const [cobrancaLinhas] = await db.query(
+    "SELECT * FROM endereco_cobranca WHERE cliente_id = ?",
+    [clienteId],
+  );
+  const enderecoCobranca = cobrancaLinhas.length > 0 ? cobrancaLinhas[0] : null;
 
-    const [enderecos] = await db.query("SELECT * FROM enderecos_entrega WHERE cliente_id = ?", [clienteId]);
-    const [cartoes] = await db.query("SELECT * FROM cartoes WHERE cliente_id = ?", [clienteId]);
+  const [enderecos] = await db.query(
+    "SELECT * FROM enderecos_entrega WHERE cliente_id = ?",
+    [clienteId],
+  );
+  const [cartoes] = await db.query(
+    "SELECT * FROM cartoes WHERE cliente_id = ?",
+    [clienteId],
+  );
 
-    delete cliente.senha_hash;
+  delete cliente.senha_hash;
 
-    return {
-        ...cliente,
-        endereco_cobranca: enderecoCobranca, 
-        enderecos,
-        cartoes,
-    };
+  return {
+    ...cliente,
+    endereco_cobranca: enderecoCobranca,
+    enderecos,
+    cartoes,
+  };
 }
 
 async function atualizarDadosPessoais(clienteId, dados) {
@@ -260,71 +271,107 @@ async function buscarIdPorCodigo(codigo) {
 }
 
 async function inativarCliente(clienteId) {
-    await db.query("UPDATE clientes SET ativo = FALSE WHERE id = ?", [clienteId]);
+  await db.query("UPDATE clientes SET ativo = FALSE WHERE id = ?", [clienteId]);
 }
 
 async function reativarCliente(clienteId) {
-    await db.query("UPDATE clientes SET ativo = TRUE WHERE id = ?", [clienteId]);
+  await db.query("UPDATE clientes SET ativo = TRUE WHERE id = ?", [clienteId]);
 }
 
 async function atualizarEndereco(enderecoId, clienteId, endereco) {
-    await db.query(
-        `UPDATE enderecos_entrega
+  await db.query(
+    `UPDATE enderecos_entrega
         SET apelido = ?, tipo_residencia = ?, tipo_logradouro = ?, logradouro = ?,
             numero = ?, bairro = ?, cep = ?, cidade = ?, estado = ?, pais = ?, observacoes = ?
         WHERE id = ? AND cliente_id = ?`,
-        [
-            endereco.apelido, endereco.tipoResidencia, endereco.tipoLogradouro, endereco.logradouro,
-            endereco.numero, endereco.bairro, endereco.cep, endereco.cidade, endereco.estado,
-            endereco.pais, endereco.observacoes, enderecoId, clienteId
-        ]
-    );
+    [
+      endereco.apelido,
+      endereco.tipoResidencia,
+      endereco.tipoLogradouro,
+      endereco.logradouro,
+      endereco.numero,
+      endereco.bairro,
+      endereco.cep,
+      endereco.cidade,
+      endereco.estado,
+      endereco.pais,
+      endereco.observacoes,
+      enderecoId,
+      clienteId,
+    ],
+  );
 }
 
 // RN0021: o cliente tem exatamente um endereço de cobrança. Se ainda não existe, cria; se existe, atualiza.
 async function atualizarCobranca(clienteId, endereco) {
-    const [existentes] = await db.query('SELECT id FROM endereco_cobranca WHERE cliente_id = ?', [clienteId]);
+  const [existentes] = await db.query(
+    "SELECT id FROM endereco_cobranca WHERE cliente_id = ?",
+    [clienteId],
+  );
 
-    const valores = [
-        endereco.tipoResidencia, endereco.tipoLogradouro, endereco.logradouro, endereco.numero,
-        endereco.bairro, endereco.cep, endereco.cidade, endereco.estado, endereco.pais,
-        endereco.observacoes,
-    ];
+  const valores = [
+    endereco.tipoResidencia,
+    endereco.tipoLogradouro,
+    endereco.logradouro,
+    endereco.numero,
+    endereco.bairro,
+    endereco.cep,
+    endereco.cidade,
+    endereco.estado,
+    endereco.pais,
+    endereco.observacoes,
+  ];
 
-    if (existentes.length > 0) {
-        await db.query(
-            `UPDATE endereco_cobranca
+  if (existentes.length > 0) {
+    await db.query(
+      `UPDATE endereco_cobranca
              SET tipo_residencia = ?, tipo_logradouro = ?, logradouro = ?, numero = ?,
                  bairro = ?, cep = ?, cidade = ?, estado = ?, pais = ?, observacoes = ?
              WHERE cliente_id = ?`,
-            [...valores, clienteId]
-        );
-    } else {
-        await db.query(
-            `INSERT INTO endereco_cobranca
+      [...valores, clienteId],
+    );
+  } else {
+    await db.query(
+      `INSERT INTO endereco_cobranca
                 (tipo_residencia, tipo_logradouro, logradouro, numero, bairro, cep, cidade, estado, pais, observacoes, cliente_id)
              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-            [...valores, clienteId]
-        );
-    }
+      [...valores, clienteId],
+    );
+  }
 }
 
 async function atualizarCartao(cartaoId, clienteId, cartao) {
-    if (cartao.preferencial) {
-        await db.query('UPDATE cartoes SET preferencial = FALSE WHERE cliente_id = ?', [clienteId]);
-    }
+  if (cartao.preferencial) {
+    await db.query(
+      "UPDATE cartoes SET preferencial = FALSE WHERE cliente_id = ?",
+      [clienteId],
+    );
+  }
 
-    if (cartao.numeroFinal4) {
-        await db.query(
-            `UPDATE cartoes SET numero_final4 = ?, nome_impresso = ?, bandeira = ?, preferencial = ? WHERE id = ? AND cliente_id = ?`,
-            [cartao.numeroFinal4, cartao.nomeImpresso, cartao.bandeira, cartao.preferencial, cartaoId, clienteId]
-        );
-    } else {
-        await db.query(
-            `UPDATE cartoes SET nome_impresso = ?, bandeira = ?, preferencial = ? WHERE id = ? AND cliente_id = ?`,
-            [cartao.nomeImpresso, cartao.bandeira, cartao.preferencial, cartaoId, clienteId]
-        );
-    }
+  if (cartao.numeroFinal4) {
+    await db.query(
+      `UPDATE cartoes SET numero_final4 = ?, nome_impresso = ?, bandeira = ?, preferencial = ? WHERE id = ? AND cliente_id = ?`,
+      [
+        cartao.numeroFinal4,
+        cartao.nomeImpresso,
+        cartao.bandeira,
+        cartao.preferencial,
+        cartaoId,
+        clienteId,
+      ],
+    );
+  } else {
+    await db.query(
+      `UPDATE cartoes SET nome_impresso = ?, bandeira = ?, preferencial = ? WHERE id = ? AND cliente_id = ?`,
+      [
+        cartao.nomeImpresso,
+        cartao.bandeira,
+        cartao.preferencial,
+        cartaoId,
+        clienteId,
+      ],
+    );
+  }
 }
 
 module.exports = {
@@ -344,5 +391,5 @@ module.exports = {
   reativarCliente,
   atualizarEndereco,
   atualizarCobranca,
-  atualizarCartao
+  atualizarCartao,
 };

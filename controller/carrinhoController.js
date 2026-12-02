@@ -1,108 +1,128 @@
-const carrinhoModel = require('../model/carrinhoModel');
-const { calcularFrete } = require('../utils/frete');
+const carrinhoModel = require("../model/carrinhoModel");
+const { calcularFrete } = require("../utils/frete");
 
 function inteiroPositivo(valor) {
-    const numero = Number(valor);
-    return Number.isInteger(numero) && numero > 0 ? numero : null;
+  const numero = Number(valor);
+  return Number.isInteger(numero) && numero > 0 ? numero : null;
 }
 
 function responderErro(res, erro, mensagemPadrao) {
-    if (erro.status) {
-        return res.status(erro.status).json({ erro: erro.message });
-    }
-    if (erro.code === 'ER_NO_REFERENCED_ROW_2') {
-        return res.status(404).json({ erro: 'Cliente não encontrado' });
-    }
-    console.error(erro);
-    res.status(500).json({ erro: mensagemPadrao });
+  if (erro.status) {
+    return res.status(erro.status).json({ erro: erro.message });
+  }
+  if (erro.code === "ER_NO_REFERENCED_ROW_2") {
+    return res.status(404).json({ erro: "Cliente não encontrado" });
+  }
+  console.error(erro);
+  res.status(500).json({ erro: mensagemPadrao });
 }
 
 async function exibirCarrinho(req, res) {
-    try {
-        const clienteId = inteiroPositivo(req.params.clienteId);
-        if (!clienteId) {
-            return res.status(400).json({ erro: 'Cliente inválido' });
-        }
-
-        const carrinho = await carrinhoModel.obterCarrinho(clienteId);
-
-        carrinho.frete = null;
-        carrinho.total = null;
-
-        if (req.query.enderecoId !== undefined) {
-            const enderecoId = inteiroPositivo(req.query.enderecoId);
-            if (!enderecoId) {
-                return res.status(400).json({ erro: 'Endereço inválido' });
-            }
-
-            const endereco = await carrinhoModel.buscarEnderecoEntrega(clienteId, enderecoId);
-            if (!endereco) {
-                return res.status(404).json({ erro: 'Endereço de entrega não encontrado para este cliente' });
-            }
-
-            carrinho.frete = calcularFrete(carrinho.itens, endereco.estado);
-            carrinho.total = Math.round((carrinho.subtotal + carrinho.frete.valor) * 100) / 100;
-        }
-
-        res.json(carrinho);
-    } catch (erro) {
-        responderErro(res, erro, 'Erro ao buscar carrinho');
+  try {
+    const clienteId = inteiroPositivo(req.params.clienteId);
+    if (!clienteId) {
+      return res.status(400).json({ erro: "Cliente inválido" });
     }
+
+    const carrinho = await carrinhoModel.obterCarrinho(clienteId);
+
+    carrinho.frete = null;
+    carrinho.total = null;
+
+    if (req.query.enderecoId !== undefined) {
+      const enderecoId = inteiroPositivo(req.query.enderecoId);
+      if (!enderecoId) {
+        return res.status(400).json({ erro: "Endereço inválido" });
+      }
+
+      const endereco = await carrinhoModel.buscarEnderecoEntrega(
+        clienteId,
+        enderecoId,
+      );
+      if (!endereco) {
+        return res
+          .status(404)
+          .json({
+            erro: "Endereço de entrega não encontrado para este cliente",
+          });
+      }
+
+      carrinho.frete = calcularFrete(carrinho.itens, endereco.estado);
+      carrinho.total =
+        Math.round((carrinho.subtotal + carrinho.frete.valor) * 100) / 100;
+    }
+
+    res.json(carrinho);
+  } catch (erro) {
+    responderErro(res, erro, "Erro ao buscar carrinho");
+  }
 }
 
 async function adicionarItem(req, res) {
-    try {
-        const clienteId = inteiroPositivo(req.params.clienteId);
-        const produtoId = inteiroPositivo(req.body.produtoId);
-        const quantidade = inteiroPositivo(req.body.quantidade ?? 1);
+  try {
+    const clienteId = inteiroPositivo(req.params.clienteId);
+    const produtoId = inteiroPositivo(req.body.produtoId);
+    const quantidade = inteiroPositivo(req.body.quantidade ?? 1);
 
-        if (!clienteId || !produtoId || !quantidade) {
-            return res.status(400).json({ erro: 'Cliente, produto e quantidade precisam ser números inteiros positivos' });
-        }
-
-        const resultado = await carrinhoModel.adicionarItem(clienteId, produtoId, quantidade);
-        res.status(201).json({ sucesso: true, removidos: resultado.removidos });
-    } catch (erro) {
-        responderErro(res, erro, 'Erro ao adicionar item ao carrinho');
+    if (!clienteId || !produtoId || !quantidade) {
+      return res
+        .status(400)
+        .json({
+          erro: "Cliente, produto e quantidade precisam ser números inteiros positivos",
+        });
     }
+
+    const resultado = await carrinhoModel.adicionarItem(
+      clienteId,
+      produtoId,
+      quantidade,
+    );
+    res.status(201).json({ sucesso: true, removidos: resultado.removidos });
+  } catch (erro) {
+    responderErro(res, erro, "Erro ao adicionar item ao carrinho");
+  }
 }
 
 async function atualizarQuantidade(req, res) {
-    try {
-        const clienteId = inteiroPositivo(req.params.clienteId);
-        const produtoId = inteiroPositivo(req.params.produtoId);
-        const quantidade = inteiroPositivo(req.body.quantidade);
+  try {
+    const clienteId = inteiroPositivo(req.params.clienteId);
+    const produtoId = inteiroPositivo(req.params.produtoId);
+    const quantidade = inteiroPositivo(req.body.quantidade);
 
-        if (!clienteId || !produtoId || !quantidade) {
-            return res.status(400).json({ erro: 'Cliente, produto e quantidade precisam ser números inteiros positivos' });
-        }
-
-        await carrinhoModel.atualizarQuantidade(clienteId, produtoId, quantidade);
-        res.json({ sucesso: true });
-    } catch (erro) {
-        responderErro(res, erro, 'Erro ao atualizar item do carrinho');
+    if (!clienteId || !produtoId || !quantidade) {
+      return res
+        .status(400)
+        .json({
+          erro: "Cliente, produto e quantidade precisam ser números inteiros positivos",
+        });
     }
+
+    await carrinhoModel.atualizarQuantidade(clienteId, produtoId, quantidade);
+    res.json({ sucesso: true });
+  } catch (erro) {
+    responderErro(res, erro, "Erro ao atualizar item do carrinho");
+  }
 }
 
 async function removerItem(req, res) {
-    try {
-        const clienteId = inteiroPositivo(req.params.clienteId);
-        const produtoId = inteiroPositivo(req.params.produtoId);
+  try {
+    const clienteId = inteiroPositivo(req.params.clienteId);
+    const produtoId = inteiroPositivo(req.params.produtoId);
 
-        if (!clienteId || !produtoId) {
-            return res.status(400).json({ erro: 'Cliente e produto inválidos' });
-        }
-
-        await carrinhoModel.removerItem(clienteId, produtoId);
-        res.json({ sucesso: true });
-    } catch (erro) {
-        responderErro(res, erro, 'Erro ao remover item do carrinho');
+    if (!clienteId || !produtoId) {
+      return res.status(400).json({ erro: "Cliente e produto inválidos" });
     }
+
+    await carrinhoModel.removerItem(clienteId, produtoId);
+    res.json({ sucesso: true });
+  } catch (erro) {
+    responderErro(res, erro, "Erro ao remover item do carrinho");
+  }
 }
 
 module.exports = {
-    exibirCarrinho,
-    adicionarItem,
-    atualizarQuantidade,
-    removerItem,
+  exibirCarrinho,
+  adicionarItem,
+  atualizarQuantidade,
+  removerItem,
 };

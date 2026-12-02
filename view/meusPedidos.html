@@ -1,92 +1,104 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Meus Pedidos TwingoHub</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="/css/style.css">
-    <link rel="stylesheet" href="/css/home.css">
-    <link rel="stylesheet" href="/css/pagamento.css">
-    <link rel="stylesheet" href="/css/meusPedidos.css">
-</head>
-<body>
-
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/home.css" />
+    <link rel="stylesheet" href="/css/pagamento.css" />
+    <link rel="stylesheet" href="/css/meusPedidos.css" />
+  </head>
+  <body>
     <header class="topo">
-        <div class="topo-container">
-            <h1 class="logo">TwingoHub</h1>
-            <nav class="menu">
-                <a href="/home">Início</a>
-            </nav>
-            <div class="topo-acoes">
-                <a href="/notificacoes" class="icone-acao" title="Notificações">
-                    <i class="fa-solid fa-bell"></i>
-                </a>
-                <a href="/carrinho" class="icone-acao" title="Carrinho">
-                    <i class="fa-solid fa-cart-shopping"></i>
-                </a>
-                <a href="/perfil" class="icone-acao" title="Meu perfil">
-                    <i class="fa-solid fa-user"></i>
-                </a>
-            </div>
+      <div class="topo-container">
+        <h1 class="logo">TwingoHub</h1>
+        <nav class="menu">
+          <a href="/home">Início</a>
+        </nav>
+        <div class="topo-acoes">
+          <a href="/notificacoes" class="icone-acao" title="Notificações">
+            <i class="fa-solid fa-bell"></i>
+          </a>
+          <a href="/carrinho" class="icone-acao" title="Carrinho">
+            <i class="fa-solid fa-cart-shopping"></i>
+          </a>
+          <a href="/perfil" class="icone-acao" title="Meu perfil">
+            <i class="fa-solid fa-user"></i>
+          </a>
         </div>
+      </div>
     </header>
 
     <main class="pedidos-cliente-container">
+      <h2 class="pedidos-cliente-titulo">Meus Pedidos</h2>
 
-        <h2 class="pedidos-cliente-titulo">Meus Pedidos</h2>
+      <div class="lista-pedidos-cliente" id="lista-pedidos-cliente">
+        <!-- Preenchido por meusPedidos.js -->
+      </div>
 
-        <div class="lista-pedidos-cliente" id="lista-pedidos-cliente">
-            <!-- Preenchido por meusPedidos.js -->
+      <section class="secao-trocas">
+        <h2 class="pedidos-cliente-titulo">Minhas solicitações de troca</h2>
+        <div id="lista-trocas">
+          <!-- Preenchido por meusPedidos.js -->
         </div>
-
-        <section class="secao-trocas">
-            <h2 class="pedidos-cliente-titulo">Minhas solicitações de troca</h2>
-            <div id="lista-trocas">
-                <!-- Preenchido por meusPedidos.js -->
-            </div>
-        </section>
+      </section>
     </main>
 
     <!-- Modal de troca (RF0041, RN0041, RN0043) -->
     <div class="modal-overlay" id="modal-troca">
-        <div class="modal-caixa">
-            <h2>Solicitar troca<span id="modal-troca-numero"></span></h2>
-            <p class="modal-troca-aviso">Selecione o(s) item(ns) que deseja trocar:</p>
+      <div class="modal-caixa">
+        <h2>Solicitar troca<span id="modal-troca-numero"></span></h2>
+        <p class="modal-troca-aviso">
+          Selecione o(s) item(ns) que deseja trocar:
+        </p>
 
-            <div class="modal-troca-itens" id="modal-troca-itens">
-                <!-- Preenchido por meusPedidos.js -->
-            </div>
-
-            <p class="aviso-regra">
-                <i class="fa-solid fa-circle-info"></i>
-                Cada unidade é trocada individualmente. Ao selecionar todas as unidades do pedido, a troca é da compra inteira.
-            </p>
-
-            <div class="campo">
-                <label for="motivo-troca">Motivo da troca</label>
-                <select id="motivo-troca">
-                    <option>Produto com defeito</option>
-                    <option>Peça incompatível com o veículo</option>
-                    <option>Recebi item diferente do pedido</option>
-                    <option>Outro motivo</option>
-                </select>
-            </div>
-
-            <div class="campo">
-                <label for="obs-troca">Observações (opcional)</label>
-                <textarea id="obs-troca" rows="3"></textarea>
-            </div>
-
-            <p class="mensagem-erro" id="erro-troca"></p>
-
-            <div class="modal-botoes">
-                <button type="button" class="btn-cancelar" onclick="fecharModalTroca()">Cancelar</button>
-                <button type="button" class="btn-salvar" onclick="confirmarTroca()">Confirmar solicitação</button>
-            </div>
+        <div class="modal-troca-itens" id="modal-troca-itens">
+          <!-- Preenchido por meusPedidos.js -->
         </div>
+
+        <p class="aviso-regra">
+          <i class="fa-solid fa-circle-info"></i>
+          Cada unidade é trocada individualmente. Ao selecionar todas as
+          unidades do pedido, a troca é da compra inteira.
+        </p>
+
+        <div class="campo">
+          <label for="motivo-troca">Motivo da troca</label>
+          <select id="motivo-troca">
+            <option>Produto com defeito</option>
+            <option>Peça incompatível com o veículo</option>
+            <option>Recebi item diferente do pedido</option>
+            <option>Outro motivo</option>
+          </select>
+        </div>
+
+        <div class="campo">
+          <label for="obs-troca">Observações (opcional)</label>
+          <textarea id="obs-troca" rows="3"></textarea>
+        </div>
+
+        <p class="mensagem-erro" id="erro-troca"></p>
+
+        <div class="modal-botoes">
+          <button
+            type="button"
+            class="btn-cancelar"
+            onclick="fecharModalTroca()"
+          >
+            Cancelar
+          </button>
+          <button type="button" class="btn-salvar" onclick="confirmarTroca()">
+            Confirmar solicitação
+          </button>
+        </div>
+      </div>
     </div>
 
     <script src="/js/meusPedidos.js"></script>
-</body>
+  </body>
 </html>

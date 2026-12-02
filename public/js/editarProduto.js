@@ -1,6 +1,6 @@
 function alternarAlteracaoManual() {
-    const checkbox = document.getElementById('checkbox-alterar-manual');
-    const bloco = document.getElementById('bloco-alteracao-manual');
+  const checkbox = document.getElementById("checkbox-alterar-manual");
+  const bloco = document.getElementById("bloco-alteracao-manual");
 
-    bloco.style.display = checkbox.checked ? 'block' : 'none';
+  bloco.style.display = checkbox.checked ? "block" : "none";
 }

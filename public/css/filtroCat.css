@@ -1,135 +1,135 @@
 .pagina-produtos {
-    display: flex;
-    align-items: flex-start;
-    gap: 24px;
-    max-width: 1300px;
-    margin: 40px auto;
-    padding: 0 20px;
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+  max-width: 1300px;
+  margin: 40px auto;
+  padding: 0 20px;
 }
 
 .barra-lateral {
-    background-color: #ffffff;
-    border: 2px solid var(--cor-principal);
-    border-radius: 8px;
-    width: 220px;
-    padding: 20px;
+  background-color: #ffffff;
+  border: 2px solid var(--cor-principal);
+  border-radius: 8px;
+  width: 220px;
+  padding: 20px;
 }
 
 .barra-lateral .categoria {
-    color: var(--cor-principal);
-    font-size: 20px;
-    margin-bottom: 16px;
-    padding-bottom: 12px;
-    border-bottom: 2px solid var(--cor-secundaria);
+  color: var(--cor-principal);
+  font-size: 20px;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--cor-secundaria);
 }
 
 .filtro-grupo {
-    margin-bottom: 20px;
+  margin-bottom: 20px;
 }
 
 .filtro-grupo h3 {
-    font-size: 13px;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    color: var(--cor-texto);
-    margin-bottom: 10px;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--cor-texto);
+  margin-bottom: 10px;
 }
 
 .lista-filtro {
-    list-style: none;
+  list-style: none;
 }
 
 .lista-filtro li {
-    margin-bottom: 8px;
+  margin-bottom: 8px;
 }
 
 .lista-filtro label {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 14px;
-    color: var(--cor-texto);
-    cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--cor-texto);
+  cursor: pointer;
 }
 
 .lista-filtro input[type="checkbox"] {
-    width: 16px;
-    height: 16px;
-    cursor: pointer;
-    accent-color: var(--cor-principal);
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+  accent-color: var(--cor-principal);
 }
 
 .btn-limpar-filtro {
-    width: 100%;
-    background-color: var(--cor-principal);
-    color: #ffffff;
-    border: none;
-    padding: 10px;
-    border-radius: 6px;
-    font-weight: 600;
-    font-size: 13px;
-    cursor: pointer;
+  width: 100%;
+  background-color: var(--cor-principal);
+  color: #ffffff;
+  border: none;
+  padding: 10px;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
 }
 
 .btn-limpar-filtro:hover {
-    opacity: 0.9;
+  opacity: 0.9;
 }
 
 .destaques {
-    flex-grow: 1;
+  flex-grow: 1;
 }
 
 .lista-filtro input[type="radio"] {
-    width: 16px;
-    height: 16px;
-    cursor: pointer;
-    accent-color: var(--cor-principal);
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+  accent-color: var(--cor-principal);
 }
 .filtro-contagem {
-    margin-left: auto;
-    font-size: 12px;
-    color: #888;
+  margin-left: auto;
+  font-size: 12px;
+  color: #888;
 }
 
 .filtro-carregando {
-    font-size: 13px;
-    color: #888;
+  font-size: 13px;
+  color: #888;
 }
 
 .resumo-filtros {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin: -8px 0 16px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: -8px 0 16px;
 }
 
 .contador-produtos {
-    font-size: 13px;
-    color: #777;
+  font-size: 13px;
+  color: #777;
 }
 
 .etiqueta-busca {
-    align-items: center;
-    gap: 6px;
-    background-color: var(--cor-secundaria);
-    color: var(--cor-texto);
-    border-radius: 999px;
-    padding: 4px 6px 4px 12px;
-    font-size: 13px;
+  align-items: center;
+  gap: 6px;
+  background-color: var(--cor-secundaria);
+  color: var(--cor-texto);
+  border-radius: 999px;
+  padding: 4px 6px 4px 12px;
+  font-size: 13px;
 }
 
 .etiqueta-busca button {
-    border: none;
-    background: transparent;
-    color: var(--cor-texto);
-    font-size: 16px;
-    line-height: 1;
-    padding: 0 4px;
-    cursor: pointer;
+  border: none;
+  background: transparent;
+  color: var(--cor-texto);
+  font-size: 16px;
+  line-height: 1;
+  padding: 0 4px;
+  cursor: pointer;
 }
 
 /* auto-fill (em vez do auto-fit da home) para poucos resultados não esticarem o card na tela toda */
 .pagina-produtos .produtos-grid {
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
 }

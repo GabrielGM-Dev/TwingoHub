@@ -37,51 +37,51 @@ function filtrarClientes() {
   }
 }
 
-document.addEventListener('DOMContentLoaded', function () {
-    carregarClientes();
+document.addEventListener("DOMContentLoaded", function () {
+  carregarClientes();
 
-    const campoBusca = document.getElementById('busca-cliente');
-    const campoStatus = document.getElementById('filtro-status');
+  const campoBusca = document.getElementById("busca-cliente");
+  const campoStatus = document.getElementById("filtro-status");
 
-    if (campoBusca) campoBusca.addEventListener('input', filtrarClientes);
-    if (campoStatus) campoStatus.addEventListener('change', filtrarClientes);
+  if (campoBusca) campoBusca.addEventListener("input", filtrarClientes);
+  if (campoStatus) campoStatus.addEventListener("change", filtrarClientes);
 });
 
 async function carregarClientes() {
-    const resposta = await fetch('/api/clientes');
-    const clientes = await resposta.json();
-    renderizarTabela(clientes);
+  const resposta = await fetch("/api/clientes");
+  const clientes = await resposta.json();
+  renderizarTabela(clientes);
 }
 
 function renderizarTabela(clientes) {
-    const corpoTabela = document.getElementById('corpo-tabela');
-    const semResultados = document.getElementById('sem-resultados');
+  const corpoTabela = document.getElementById("corpo-tabela");
+  const semResultados = document.getElementById("sem-resultados");
 
-    corpoTabela.innerHTML = '';
+  corpoTabela.innerHTML = "";
 
-    if (clientes.length === 0) {
-        semResultados.style.display = 'block';
-        return;
-    }
-    semResultados.style.display = 'none';
+  if (clientes.length === 0) {
+    semResultados.style.display = "block";
+    return;
+  }
+  semResultados.style.display = "none";
 
-    clientes.forEach(function (cliente) {
-        const linha = document.createElement('tr');
-        linha.dataset.status = cliente.ativo ? 'ativo' : 'inativo';
+  clientes.forEach(function (cliente) {
+    const linha = document.createElement("tr");
+    linha.dataset.status = cliente.ativo ? "ativo" : "inativo";
 
-        const statusBadge = cliente.ativo
-            ? '<span class="status-badge status-entregue">Ativo</span>'
-            : '<span class="status-badge status-cancelado">Inativo</span>';
+    const statusBadge = cliente.ativo
+      ? '<span class="status-badge status-entregue">Ativo</span>'
+      : '<span class="status-badge status-cancelado">Inativo</span>';
 
-        const botaoAcao = cliente.ativo
-            ? `<button class="btn-icone" onclick="abrirConfirmacao(${cliente.id}, 'inativar')">inativar</button>`
-            : `<button class="btn-icone" onclick="abrirConfirmacao(${cliente.id}, 'reativar')">reativar</button>`;
+    const botaoAcao = cliente.ativo
+      ? `<button class="btn-icone" onclick="abrirConfirmacao(${cliente.id}, 'inativar')">inativar</button>`
+      : `<button class="btn-icone" onclick="abrirConfirmacao(${cliente.id}, 'reativar')">reativar</button>`;
 
-        linha.innerHTML = `
+    linha.innerHTML = `
             <td>${cliente.nome}</td>
             <td>${cliente.email}</td>
-            <td>${cliente.telefone || '—'}</td>
-            <td>${cliente.cidade ? cliente.cidade + '/' + cliente.estado : '—'}</td>
+            <td>${cliente.telefone || "—"}</td>
+            <td>${cliente.cidade ? cliente.cidade + "/" + cliente.estado : "—"}</td>
             <td>${statusBadge}</td>
             <td class="acoes">
                 <a href="/admin/clientes/editar?id=${cliente.id}" class="btn-icone">editar</a>
@@ -89,46 +89,48 @@ function renderizarTabela(clientes) {
             </td>
         `;
 
-        corpoTabela.appendChild(linha);
-    });
+    corpoTabela.appendChild(linha);
+  });
 
-    filtrarClientes();
+  filtrarClientes();
 }
 
 let acaoPendente = null;
 
 function abrirConfirmacao(id, tipo) {
-    acaoPendente = { id, tipo };
+  acaoPendente = { id, tipo };
 
-    const mensagens = {
-        inativar: 'Deseja realmente inativar este cliente? Ele não poderá mais acessar o sistema.',
-        reativar: 'Deseja reativar este cliente?',
-    };
+  const mensagens = {
+    inativar:
+      "Deseja realmente inativar este cliente? Ele não poderá mais acessar o sistema.",
+    reativar: "Deseja reativar este cliente?",
+  };
 
-    document.getElementById('modal-confirmar-titulo').textContent =
-        tipo === 'inativar' ? 'Inativar cliente' : 'Reativar cliente';
-    document.getElementById('modal-confirmar-mensagem').textContent = mensagens[tipo];
-    document.getElementById('modal-confirmar').classList.add('aberto');
+  document.getElementById("modal-confirmar-titulo").textContent =
+    tipo === "inativar" ? "Inativar cliente" : "Reativar cliente";
+  document.getElementById("modal-confirmar-mensagem").textContent =
+    mensagens[tipo];
+  document.getElementById("modal-confirmar").classList.add("aberto");
 }
 
 function fecharConfirmacao() {
-    acaoPendente = null;
-    document.getElementById('modal-confirmar').classList.remove('aberto');
+  acaoPendente = null;
+  document.getElementById("modal-confirmar").classList.remove("aberto");
 }
 
 async function confirmarAcaoPendente() {
-    if (!acaoPendente) return;
+  if (!acaoPendente) return;
 
-    const { id, tipo } = acaoPendente;
-    fecharConfirmacao();
+  const { id, tipo } = acaoPendente;
+  fecharConfirmacao();
 
-    await fetch('/api/clientes/' + id + '/' + tipo, { method: 'PATCH' });
-    carregarClientes();
+  await fetch("/api/clientes/" + id + "/" + tipo, { method: "PATCH" });
+  carregarClientes();
 }
 
 function normalizarTexto(texto) {
-    return texto
-        .toLowerCase()
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '');
+  return texto
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
 }

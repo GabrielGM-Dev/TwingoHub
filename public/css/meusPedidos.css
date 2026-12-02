@@ -1,241 +1,244 @@
 .pedidos-cliente-container {
-    max-width: 800px;
-    margin: 0 auto;
-    padding: 40px 20px;
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 40px 20px;
 }
 
 .pedidos-cliente-titulo {
-    color: var(--cor-principal);
-    margin-bottom: 24px;
+  color: var(--cor-principal);
+  margin-bottom: 24px;
 }
 
 .lista-pedidos-cliente {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
 .pedido-card {
-    background-color: #ffffff;
-    border-radius: 8px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-    padding: 20px 24px;
+  background-color: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  padding: 20px 24px;
 }
 
 .pedido-card-topo {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    margin-bottom: 12px;
-    padding-bottom: 12px;
-    border-bottom: 1px solid #eee;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #eee;
 }
 
 .pedido-numero {
-    display: block;
-    font-weight: 700;
-    font-size: 15px;
-    color: var(--cor-texto);
+  display: block;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--cor-texto);
 }
 
 .pedido-data {
-    display: block;
-    font-size: 12px;
-    color: #999;
-    margin-top: 2px;
+  display: block;
+  font-size: 12px;
+  color: #999;
+  margin-top: 2px;
 }
 
 .pedido-itens-resumo {
-    display: flex;
-    justify-content: space-between;
-    font-size: 14px;
-    color: var(--cor-texto);
-    margin-bottom: 16px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  color: var(--cor-texto);
+  margin-bottom: 16px;
 }
 
 .pedido-total {
-    font-weight: 700;
-    color: var(--cor-principal);
+  font-weight: 700;
+  color: var(--cor-principal);
 }
 
 .pedido-card-acoes {
-    display: flex;
-    gap: 10px;
+  display: flex;
+  gap: 10px;
 }
 
 .btn-detalhes-pedido {
-    background-color: #eee;
-    color: var(--cor-texto);
-    text-decoration: none;
-    padding: 8px 16px;
-    border-radius: 6px;
-    font-size: 13px;
-    font-weight: 600;
+  background-color: #eee;
+  color: var(--cor-texto);
+  text-decoration: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .btn-solicitar-troca {
-    background-color: var(--cor-cupom);
-    color: #ffffff;
-    border: none;
-    padding: 8px 16px;
-    border-radius: 6px;
-    font-size: 13px;
-    font-weight: 600;
-    display: flex;
-    align-items: center;
-    gap: 6px;
+  background-color: var(--cor-cupom);
+  color: #ffffff;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .btn-detalhes-pedido:hover,
 .btn-solicitar-troca:hover {
-    opacity: 0.85;
+  opacity: 0.85;
 }
 
-/* ---- Modal de troca ---- */
+/* Modal de troca */
 .modal-troca-aviso {
-    font-size: 13px;
-    color: #666;
-    margin-bottom: 12px;
+  font-size: 13px;
+  color: #666;
+  margin-bottom: 12px;
 }
 
 .modal-troca-itens {
-    margin-bottom: 20px;
+  margin-bottom: 20px;
 }
 
 .item-selecionavel {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 10px;
-    border: 1px solid var(--cor-secundaria);
-    border-radius: 6px;
-    font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid var(--cor-secundaria);
+  border-radius: 6px;
+  font-size: 14px;
 }
 
 .modal-troca-itens .campo {
-    margin-bottom: 16px;
+  margin-bottom: 16px;
 }
 
-/* ---- Modal generico (copiado do admin) ---- */
+/* Modal generico */
 .modal-overlay {
-    display: none;
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-color: rgba(0, 0, 0, 0.5);
-    align-items: center;
-    justify-content: center;
-    z-index: 100;
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
 }
 
 .modal-overlay.aberto {
-    display: flex;
+  display: flex;
 }
 
 .modal-caixa {
-    background-color: #ffffff;
-    border-radius: 8px;
-    padding: 32px;
-    width: 400px;
-    max-width: 90%;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+  background-color: #ffffff;
+  border-radius: 8px;
+  padding: 32px;
+  width: 400px;
+  max-width: 90%;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
 }
 
 .modal-caixa h2 {
-    color: var(--cor-principal);
-    margin-bottom: 20px;
+  color: var(--cor-principal);
+  margin-bottom: 20px;
 }
 
 .campo label {
-    font-size: 13px;
-    margin-bottom: 4px;
-    color: var(--cor-texto);
-    display: block;
+  font-size: 13px;
+  margin-bottom: 4px;
+  color: var(--cor-texto);
+  display: block;
 }
 
 .campo select,
 .campo textarea {
-    width: 100%;
-    padding: 10px;
-    border: 1px solid var(--cor-secundaria);
-    border-radius: 4px;
-    font-size: 14px;
-    font-family: var(--fonte-body);
+  width: 100%;
+  padding: 10px;
+  border: 1px solid var(--cor-secundaria);
+  border-radius: 4px;
+  font-size: 14px;
+  font-family: var(--fonte-body);
 }
 
 .modal-botoes {
-    display: flex;
-    justify-content: flex-end;
-    gap: 12px;
-    margin-top: 20px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 20px;
 }
 
 .btn-cancelar {
-    background-color: #eee;
-    color: var(--cor-texto);
-    border: none;
-    padding: 10px 20px;
-    border-radius: 6px;
-    font-weight: 600;
-    cursor: pointer;
+  background-color: #eee;
+  color: var(--cor-texto);
+  border: none;
+  padding: 10px 20px;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .btn-salvar {
-    background-color: var(--cor-principal);
-    color: #ffffff;
-    border: none;
-    padding: 10px 20px;
-    border-radius: 6px;
-    font-weight: 600;
-    cursor: pointer;
+  background-color: var(--cor-principal);
+  color: #ffffff;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .mensagem-erro {
-    color:var(--cor-atencao);
-    font-size: 13px;
-    min-height:18px;
-    margin: 8px 0;
+  color: var(--cor-atencao);
+  font-size: 13px;
+  min-height: 18px;
+  margin: 8px 0;
 }
 .area-notificacoes {
-    margin-bottom: 20px;
+  margin-bottom: 20px;
 }
-.notificacao {background-color: var(--cor-secundaria);
-    border-left: 4px solid var(--cor-principal);
-    padding: 10px 14px;
-    border-radius: 6px;
-    margin-bottom: 8px;
-    font-size: 14px;
+.notificacao {
+  background-color: var(--cor-secundaria);
+  border-left: 4px solid var(--cor-principal);
+  padding: 10px 14px;
+  border-radius: 6px;
+  margin-bottom: 8px;
+  font-size: 14px;
 }
 .pedido-motivo {
-    font-size: 13px;
-    color: var(--cor-atencao);
-    margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--cor-atencao);
+  margin: 6px 0 0;
 }
 .tag-troca-item {
-    display: inline-block;
-    margin-left: 6px;
-    padding: 1px 8px;
-    border-radius: 10px;
-    font-size: 11px;
-    background-color: var(--cor-realce);
-    color: var(--cor-texto);
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: 10px;
+  font-size: 11px;
+  background-color: var(--cor-realce);
+  color: var(--cor-texto);
 }
 .secao-trocas {
-    margin-top: 32px;
+  margin-top: 32px;
 }
 .linha-troca {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 10px 0;
-    border-bottom: 1px solid #e5e5e5;
-    font-size: 14px;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid #e5e5e5;
+  font-size: 14px;
 }
 .btn-cancelar-pedido {
-    border: 1px solid var(--cor-atencao);
-    color: var(--cor-atencao); background: none;
-    padding: 8px 14px;
-    border-radius: 6px; cursor: pointer;
+  border: 1px solid var(--cor-atencao);
+  color: var(--cor-atencao);
+  background: none;
+  padding: 8px 14px;
+  border-radius: 6px;
+  cursor: pointer;
 }

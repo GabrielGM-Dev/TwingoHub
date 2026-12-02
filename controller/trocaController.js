@@ -1,114 +1,130 @@
-const trocaModel = require('../model/trocaModel');
-const { TROCA } = require('../model/statusPedido');
-const { inteiroPositivo, responderErro } = require('../utils/respostas');
+const trocaModel = require("../model/trocaModel");
+const { TROCA } = require("../model/statusPedido");
+const { inteiroPositivo, responderErro } = require("../utils/respostas");
 
 async function solicitar(req, res) {
-    try {
-        const pedidoId = inteiroPositivo(req.params.id);
-        const clienteId = inteiroPositivo(req.body.clienteId);
-        const motivo = String(req.body.motivo || '').trim();
-        const observacoes = String(req.body.observacoes || '').trim() || null;
-        const itens = Array.isArray(req.body.itens) ? req.body.itens.map((id) => inteiroPositivo(id)) : [];
+  try {
+    const pedidoId = inteiroPositivo(req.params.id);
+    const clienteId = inteiroPositivo(req.body.clienteId);
+    const motivo = String(req.body.motivo || "").trim();
+    const observacoes = String(req.body.observacoes || "").trim() || null;
+    const itens = Array.isArray(req.body.itens)
+      ? req.body.itens.map((id) => inteiroPositivo(id))
+      : [];
 
-        if (!pedidoId || !clienteId) {
-            return res.status(400).json({ erro: 'Pedido e cliente são obrigatórios' });
-        }
-        if (itens.length === 0 || itens.includes(null)) {
-            return res.status(400).json({ erro: 'Selecione ao menos um item válido para a troca' });
-        }
-        if (!motivo) {
-            return res.status(400).json({ erro: 'Informe o motivo da troca' });
-        }
-
-        const resultado = await trocaModel.solicitarTroca({
-            pedidoId, clienteId, itensPedidoIds: itens, motivo, observacoes,
-        });
-
-        res.status(201).json(resultado);
-    } catch (erro) {
-        responderErro(res, erro, 'Erro ao solicitar a troca');
+    if (!pedidoId || !clienteId) {
+      return res
+        .status(400)
+        .json({ erro: "Pedido e cliente são obrigatórios" });
     }
+    if (itens.length === 0 || itens.includes(null)) {
+      return res
+        .status(400)
+        .json({ erro: "Selecione ao menos um item válido para a troca" });
+    }
+    if (!motivo) {
+      return res.status(400).json({ erro: "Informe o motivo da troca" });
+    }
+
+    const resultado = await trocaModel.solicitarTroca({
+      pedidoId,
+      clienteId,
+      itensPedidoIds: itens,
+      motivo,
+      observacoes,
+    });
+
+    res.status(201).json(resultado);
+  } catch (erro) {
+    responderErro(res, erro, "Erro ao solicitar a troca");
+  }
 }
 
 async function listarDoCliente(req, res) {
-    try {
-        const clienteId = inteiroPositivo(req.params.clienteId);
-        if (!clienteId) return res.status(400).json({ erro: 'Cliente inválido' });
+  try {
+    const clienteId = inteiroPositivo(req.params.clienteId);
+    if (!clienteId) return res.status(400).json({ erro: "Cliente inválido" });
 
-        res.json(await trocaModel.listarTrocas({ clienteId }));
-    } catch (erro) {
-        responderErro(res, erro, 'Erro ao listar as trocas do cliente');
-    }
+    res.json(await trocaModel.listarTrocas({ clienteId }));
+  } catch (erro) {
+    responderErro(res, erro, "Erro ao listar as trocas do cliente");
+  }
 }
 
 async function listarAdmin(req, res) {
-    try {
-        const status = req.query.status;
+  try {
+    const status = req.query.status;
 
-        if (status && !Object.values(TROCA).includes(status)) {
-            return res.status(400).json({ erro: 'Status inválido' });
-        }
-
-        res.json(await trocaModel.listarTrocas({ status }));
-    } catch (erro) {
-        responderErro(res, erro, 'Erro ao listar as solicitações de troca');
+    if (status && !Object.values(TROCA).includes(status)) {
+      return res.status(400).json({ erro: "Status inválido" });
     }
+
+    res.json(await trocaModel.listarTrocas({ status }));
+  } catch (erro) {
+    responderErro(res, erro, "Erro ao listar as solicitações de troca");
+  }
 }
 
 async function autorizar(req, res) {
-    try {
-        const trocaId = inteiroPositivo(req.params.id);
-        if (!trocaId) return res.status(400).json({ erro: 'Solicitação inválida' });
+  try {
+    const trocaId = inteiroPositivo(req.params.id);
+    if (!trocaId) return res.status(400).json({ erro: "Solicitação inválida" });
 
-        res.json(await trocaModel.autorizarTroca(trocaId));
-    } catch (erro) {
-        responderErro(res, erro, 'Erro ao autorizar a troca');
-    }
+    res.json(await trocaModel.autorizarTroca(trocaId));
+  } catch (erro) {
+    responderErro(res, erro, "Erro ao autorizar a troca");
+  }
 }
 
 async function confirmarRecebimento(req, res) {
-    try {
-        const trocaId = inteiroPositivo(req.params.id);
-        if (!trocaId) return res.status(400).json({ erro: 'Solicitação inválida' });
+  try {
+    const trocaId = inteiroPositivo(req.params.id);
+    if (!trocaId) return res.status(400).json({ erro: "Solicitação inválida" });
 
-        if (typeof req.body.retornaEstoque !== 'boolean') {
-            return res.status(400).json({ erro: 'Informe se os itens retornam ao estoque (true ou false)' });
-        }
-
-        res.json(await trocaModel.confirmarRecebimento(trocaId, req.body.retornaEstoque));
-    } catch (erro) {
-        responderErro(res, erro, 'Erro ao confirmar o recebimento da troca');
+    if (typeof req.body.retornaEstoque !== "boolean") {
+      return res
+        .status(400)
+        .json({
+          erro: "Informe se os itens retornam ao estoque (true ou false)",
+        });
     }
+
+    res.json(
+      await trocaModel.confirmarRecebimento(trocaId, req.body.retornaEstoque),
+    );
+  } catch (erro) {
+    responderErro(res, erro, "Erro ao confirmar o recebimento da troca");
+  }
 }
 
 async function listarNotificacoes(req, res) {
-    try {
-        const clienteId = inteiroPositivo(req.params.clienteId);
-        if (!clienteId) return res.status(400).json({ erro: 'Cliente inválido' });
+  try {
+    const clienteId = inteiroPositivo(req.params.clienteId);
+    if (!clienteId) return res.status(400).json({ erro: "Cliente inválido" });
 
-        res.json(await trocaModel.listarNotificacoes(clienteId));
-    } catch (erro) {
-        responderErro(res, erro, 'Erro ao listar as notificações');
-    }
+    res.json(await trocaModel.listarNotificacoes(clienteId));
+  } catch (erro) {
+    responderErro(res, erro, "Erro ao listar as notificações");
+  }
 }
 
 async function listarCuponsDoCliente(req, res) {
-    try {
-        const clienteId = inteiroPositivo(req.params.clienteId);
-        if (!clienteId) return res.status(400).json({ erro: 'Cliente inválido' });
+  try {
+    const clienteId = inteiroPositivo(req.params.clienteId);
+    if (!clienteId) return res.status(400).json({ erro: "Cliente inválido" });
 
-        res.json(await trocaModel.listarCuponsDeTroca(clienteId));
-    } catch (erro) {
-        responderErro(res, erro, 'Erro ao listar os cupons do cliente');
-    }
+    res.json(await trocaModel.listarCuponsDeTroca(clienteId));
+  } catch (erro) {
+    responderErro(res, erro, "Erro ao listar os cupons do cliente");
+  }
 }
 
 module.exports = {
-    solicitar,
-    listarDoCliente,
-    listarAdmin,
-    autorizar,
-    confirmarRecebimento,
-    listarNotificacoes,
-    listarCuponsDoCliente,
+  solicitar,
+  listarDoCliente,
+  listarAdmin,
+  autorizar,
+  confirmarRecebimento,
+  listarNotificacoes,
+  listarCuponsDoCliente,
 };

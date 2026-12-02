@@ -63,14 +63,23 @@ describe("Carrinho de Compra", () => {
         cy.adicionarAoCarrinhoViaApi(cliente.id, p1.id, 1);
         cy.adicionarAoCarrinhoViaApi(cliente.id, p2.id, 1);
 
-        cy.intercept("PUT", "**/api/carrinho/*/itens/*").as("alterarQuantidade");
+        cy.intercept("PUT", "**/api/carrinho/*/itens/*").as(
+          "alterarQuantidade",
+        );
 
         cy.visitarLoja("/carrinho", cliente.id);
         cy.get(".item-carrinho").should("have.length", 2);
 
-        cy.get(".item-carrinho").eq(0).find(".item-quantidade input").clear().type("3").blur();
+        cy.get(".item-carrinho")
+          .eq(0)
+          .find(".item-quantidade input")
+          .clear()
+          .type("3")
+          .blur();
 
-        cy.wait("@alterarQuantidade").its("response.statusCode").should("eq", 200);
+        cy.wait("@alterarQuantidade")
+          .its("response.statusCode")
+          .should("eq", 200);
 
         cy.get("#resumo-subtotal").should(
           "contain",
@@ -146,7 +155,10 @@ describe("Carrinho de Compra", () => {
 
   it("CT05 - RN0031 - Não deve permitir adicionar um item indisponível (sem estoque)", () => {
     cy.request("/api/produtos?estoque=zerado").then(({ body }) => {
-      expect(body.length, "precisa existir um produto ativo com estoque 0 no banco").to.be.greaterThan(0);
+      expect(
+        body.length,
+        "precisa existir um produto ativo com estoque 0 no banco",
+      ).to.be.greaterThan(0);
       const semEstoque = body[0];
 
       cy.criarClienteViaApi().then((cliente) => {

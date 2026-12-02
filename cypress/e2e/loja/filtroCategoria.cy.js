@@ -1,8 +1,12 @@
 const nomesNaTela = () =>
-  cy.get("#grid-produtos .produto-card h3").then(($h3) => [...$h3].map((h) => h.textContent.trim()).sort());
+  cy
+    .get("#grid-produtos .produto-card h3")
+    .then(($h3) => [...$h3].map((h) => h.textContent.trim()).sort());
 
 const nomesDaApi = (query) =>
-  cy.request(`/api/produtos?${query}`).then(({ body }) => body.map((p) => p.nome).sort());
+  cy
+    .request(`/api/produtos?${query}`)
+    .then(({ body }) => body.map((p) => p.nome).sort());
 
 describe("Filtro de produtos por categoria", () => {
   let categorias = [];
@@ -10,14 +14,19 @@ describe("Filtro de produtos por categoria", () => {
   before(() => {
     cy.request("/api/categorias").then(({ body }) => {
       categorias = body.filter((c) => Number(c.total_produtos) > 0);
-      expect(categorias.length, "categorias com produtos ativos").to.be.greaterThan(1);
+      expect(
+        categorias.length,
+        "categorias com produtos ativos",
+      ).to.be.greaterThan(1);
     });
   });
 
   it("CT01 - Deve listar as categorias do banco no filtro lateral e no menu do topo", () => {
     cy.visit("/categoria");
     categorias.forEach((c) => {
-      cy.get(`#lista-categorias input[name="categoria"][value="${c.id}"]`).should("exist");
+      cy.get(
+        `#lista-categorias input[name="categoria"][value="${c.id}"]`,
+      ).should("exist");
       cy.get(".dropdown-conteudo a").should("contain", c.nome);
     });
   });
@@ -46,7 +55,10 @@ describe("Filtro de produtos por categoria", () => {
     cy.get(`#lista-categorias input[value="${a.id}"]`).should("be.checked");
     cy.get(`#lista-categorias input[value="${b.id}"]`).should("be.checked");
     nomesDaApi(`categorias=${a.id},${b.id}`).then((esperados) => {
-      cy.get("#grid-produtos .produto-card").should("have.length", esperados.length);
+      cy.get("#grid-produtos .produto-card").should(
+        "have.length",
+        esperados.length,
+      );
       nomesNaTela().should("deep.equal", esperados);
     });
   });
@@ -54,7 +66,9 @@ describe("Filtro de produtos por categoria", () => {
   it("CT04 - Link por nome e endereço antigo /motor devem abrir a categoria já filtrada", () => {
     const categoria = categorias[0];
     cy.visit(`/categoria?nome=${encodeURIComponent(categoria.nome)}`);
-    cy.get(`#lista-categorias input[value="${categoria.id}"]`).should("be.checked");
+    cy.get(`#lista-categorias input[value="${categoria.id}"]`).should(
+      "be.checked",
+    );
     cy.get("#titulo-categoria").should("have.text", categoria.nome);
 
     cy.visit("/motor");
@@ -67,11 +81,17 @@ describe("Filtro de produtos por categoria", () => {
     cy.visit(`/categoria?categorias=${categoria.id}&preco=0-50`);
     cy.get("#btn-limpar-filtro").click();
 
-    cy.get('#lista-categorias input[name="categoria"]:checked').should("have.length", 0);
+    cy.get('#lista-categorias input[name="categoria"]:checked').should(
+      "have.length",
+      0,
+    );
     cy.get('input[name="faixa-preco"][value=""]').should("be.checked");
     cy.get("#titulo-categoria").should("have.text", "Todos os produtos");
     nomesDaApi("").then((esperados) => {
-      cy.get("#grid-produtos .produto-card").should("have.length", esperados.length);
+      cy.get("#grid-produtos .produto-card").should(
+        "have.length",
+        esperados.length,
+      );
     });
   });
 
@@ -79,24 +99,30 @@ describe("Filtro de produtos por categoria", () => {
     cy.intercept("GET", "/api/produtos?*").as("produtos");
 
     cy.visit("/categoria?preco=0-50");
-    cy.wait("@produtos").its("request.url").should((url) => {
-      const query = new URL(url).searchParams;
-      expect(query.get("precoMin")).to.eq("0");
-      expect(query.get("precoMax")).to.eq("49.99");
-    });
+    cy.wait("@produtos")
+      .its("request.url")
+      .should((url) => {
+        const query = new URL(url).searchParams;
+        expect(query.get("precoMin")).to.eq("0");
+        expect(query.get("precoMax")).to.eq("49.99");
+      });
 
     cy.get('input[name="faixa-preco"][value="50-150"]').check();
-    cy.wait("@produtos").its("request.url").should((url) => {
-      const query = new URL(url).searchParams;
-      expect(query.get("precoMin")).to.eq("50");
-      expect(query.get("precoMax")).to.eq("149.99");
-    });
+    cy.wait("@produtos")
+      .its("request.url")
+      .should((url) => {
+        const query = new URL(url).searchParams;
+        expect(query.get("precoMin")).to.eq("50");
+        expect(query.get("precoMax")).to.eq("149.99");
+      });
 
     cy.get('input[name="faixa-preco"][value="150-"]').check();
-    cy.wait("@produtos").its("request.url").should((url) => {
-      const query = new URL(url).searchParams;
-      expect(query.get("precoMin")).to.eq("150");
-      expect(query.get("precoMax")).to.eq(null);
-    });
+    cy.wait("@produtos")
+      .its("request.url")
+      .should((url) => {
+        const query = new URL(url).searchParams;
+        expect(query.get("precoMin")).to.eq("150");
+        expect(query.get("precoMax")).to.eq(null);
+      });
   });
 });

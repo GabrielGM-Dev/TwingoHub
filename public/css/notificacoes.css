@@ -1,119 +1,119 @@
 /* Tela de notificações do cliente. Usa as variáveis de cor do style.css. */
 
 .notificacoes-container {
-    max-width: 760px;
-    margin: 40px auto;
-    padding: 0 16px;
-    min-height: 50vh;
+  max-width: 760px;
+  margin: 40px auto;
+  padding: 0 16px;
+  min-height: 50vh;
 }
 
 .notificacoes-cabecalho {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    gap: 16px;
-    margin-bottom: 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 24px;
 }
 
 .notificacoes-titulo {
-    font-family: var(--fonte-display);
-    font-size: 32px;
-    color: var(--cor-principal);
-    margin: 0;
+  font-family: var(--fonte-display);
+  font-size: 32px;
+  color: var(--cor-principal);
+  margin: 0;
 }
 
 .notificacoes-subtitulo {
-    margin: 4px 0 0;
-    font-size: 14px;
-    color: #666;
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: #666;
 }
 
 .btn-ir-pedidos {
-    padding: 10px 16px;
-    border-radius: 6px;
-    background-color: #ececec;
-    color: var(--cor-texto);
-    font-weight: 600;
-    text-decoration: none;
-    white-space: nowrap;
+  padding: 10px 16px;
+  border-radius: 6px;
+  background-color: #ececec;
+  color: var(--cor-texto);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
 }
 
 .btn-ir-pedidos:hover {
-    background-color: var(--cor-secundaria);
+  background-color: var(--cor-secundaria);
 }
 
 .lista-notificacoes {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .notificacao-item {
-    display: flex;
-    align-items: flex-start;
-    gap: 14px;
-    padding: 16px 18px;
-    background-color: #fff;
-    border-left: 4px solid var(--cor-principal);
-    border-radius: 8px;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px 18px;
+  background-color: #fff;
+  border-left: 4px solid var(--cor-principal);
+  border-radius: 8px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
 }
 
 .notificacao-icone {
-    flex-shrink: 0;
-    width: 38px;
-    height: 38px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-    background-color: var(--cor-secundaria);
-    color: var(--cor-principal);
-    font-size: 18px;
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background-color: var(--cor-secundaria);
+  color: var(--cor-principal);
+  font-size: 18px;
 }
 
 .notificacao-conteudo {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .notificacao-mensagem {
-    margin: 0;
-    font-size: 15px;
-    color: var(--cor-texto);
+  margin: 0;
+  font-size: 15px;
+  color: var(--cor-texto);
 }
 
 .notificacao-data {
-    font-size: 12px;
-    color: #777;
+  font-size: 12px;
+  color: #777;
 }
 
 .sem-notificacoes {
-    text-align: center;
-    padding: 56px 16px;
-    color: #666;
+  text-align: center;
+  padding: 56px 16px;
+  color: #666;
 }
 
 .sem-notificacoes i {
-    font-size: 42px;
-    color: var(--cor-secundaria);
+  font-size: 42px;
+  color: var(--cor-secundaria);
 }
 
 .sem-notificacoes p {
-    margin: 14px 0 4px;
-    font-size: 17px;
-    font-weight: 600;
-    color: var(--cor-texto);
+  margin: 14px 0 4px;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--cor-texto);
 }
 
 .sem-notificacoes span {
-    font-size: 14px;
+  font-size: 14px;
 }
 
 .mensagem-erro {
-    color: var(--cor-atencao);
-    font-size: 14px;
-    min-height: 18px;
-    margin: 8px 0;
+  color: var(--cor-atencao);
+  font-size: 14px;
+  min-height: 18px;
+  margin: 8px 0;
 }

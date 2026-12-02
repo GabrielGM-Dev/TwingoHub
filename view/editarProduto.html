@@ -1,191 +1,237 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Editar Produto - TwingoHub Admin</title>
-    <link rel="stylesheet" href="/css/style.css">
-    <link rel="stylesheet" href="/css/dashboard.css">
-    <link rel="stylesheet" href="/css/clientes.css">
-    <link rel="stylesheet" href="/css/clienteForm.css">
-    <link rel="stylesheet" href="/css/editarProduto.css">
-</head>
-<body class="admin-body">
-
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/dashboard.css" />
+    <link rel="stylesheet" href="/css/clientes.css" />
+    <link rel="stylesheet" href="/css/clienteForm.css" />
+    <link rel="stylesheet" href="/css/editarProduto.css" />
+  </head>
+  <body class="admin-body">
     <aside class="sidebar">
-        <div class="sidebar-topo">
-            <h2 class="sidebar-logo">TwingoHub</h2>
-            <span class="sidebar-subtitulo">Painel Administrador</span>
-        </div>
+      <div class="sidebar-topo">
+        <h2 class="sidebar-logo">TwingoHub</h2>
+        <span class="sidebar-subtitulo">Painel Administrador</span>
+      </div>
 
-        <nav class="sidebar-menu">
-            <a href="/admin/dashboard" class="sidebar-item"><span class="sidebar-icone"></span> Dashboard</a>
-            <a href="/admin/clientes" class="sidebar-item"><span class="sidebar-icone"></span> Clientes</a>
-            <a href="/admin/produtos" class="sidebar-item"><span class="sidebar-icone"></span> Produtos</a>
-            <a href="/admin/pedidos" class="sidebar-item"><span class="sidebar-icone"></span> Pedidos</a>
-            <a href="/admin/trocas" class="sidebar-item"><span class="sidebar-icone"></span> Trocas</a>
-            <a href="/admin/cupons" class="sidebar-item"><span class="sidebar-icone"></span> Cupons</a>
-        </nav>
+      <nav class="sidebar-menu">
+        <a href="/admin/dashboard" class="sidebar-item"
+          ><span class="sidebar-icone"></span> Dashboard</a
+        >
+        <a href="/admin/clientes" class="sidebar-item"
+          ><span class="sidebar-icone"></span> Clientes</a
+        >
+        <a href="/admin/produtos" class="sidebar-item"
+          ><span class="sidebar-icone"></span> Produtos</a
+        >
+        <a href="/admin/pedidos" class="sidebar-item"
+          ><span class="sidebar-icone"></span> Pedidos</a
+        >
+        <a href="/admin/trocas" class="sidebar-item"
+          ><span class="sidebar-icone"></span> Trocas</a
+        >
+        <a href="/admin/cupons" class="sidebar-item"
+          ><span class="sidebar-icone"></span> Cupons</a
+        >
+      </nav>
 
-        <a href="/loginAdm" class="sidebar-sair">Sair</a>
+      <a href="/loginAdm" class="sidebar-sair">Sair</a>
     </aside>
 
     <main class="conteudo-admin">
-        <header class="conteudo-header">
-            <h1>Editar Produto</h1>
-            <p>Atualize os dados de Pastilha de Freio Dianteira</p>
-        </header>
+      <header class="conteudo-header">
+        <h1>Editar Produto</h1>
+        <p>Atualize os dados de Pastilha de Freio Dianteira</p>
+      </header>
 
-        <div class="form-container">
-            <form>
+      <div class="form-container">
+        <form>
+          <div class="form-secao">
+            <h3>Identificação</h3>
+            <div class="form-grid">
+              <div class="campo">
+                <label>Código do produto</label>
+                <input type="text" value="TH-FR-1029" readonly />
+              </div>
+              <div class="campo">
+                <label>Última alteração</label>
+                <input
+                  type="text"
+                  value="21/08/2026 14:32 — admin@twingohub.com"
+                  readonly
+                />
+              </div>
+            </div>
+          </div>
 
-                <div class="form-secao">
-                    <h3>Identificação</h3>
-                    <div class="form-grid">
-                        <div class="campo">
-                            <label>Código do produto</label>
-                            <input type="text" value="TH-FR-1029" readonly>
-                        </div>
-                        <div class="campo">
-                            <label>Última alteração</label>
-                            <input type="text" value="21/08/2026 14:32 — admin@twingohub.com" readonly>
-                        </div>
-                    </div>
+          <div class="form-secao">
+            <h3>Dados gerais</h3>
+            <div class="form-grid">
+              <div class="campo campo-largo">
+                <label>Nome do produto</label>
+                <input
+                  type="text"
+                  value="Pastilha de Freio Dianteira"
+                  required
+                />
+              </div>
+
+              <div class="campo">
+                <label>Categorias (Ctrl+clique para selecionar várias)</label>
+                <select multiple size="4" required>
+                  <option>Motor</option>
+                  <option selected>Freios</option>
+                  <option>Suspensão</option>
+                  <option>Elétrica</option>
+                  <option>Carroceria</option>
+                  <option>Interior</option>
+                  <option selected>Reposição</option>
+                </select>
+              </div>
+
+              <div class="campo">
+                <label>Marca / Fabricante</label>
+                <input type="text" value="TwingoHub Original" required />
+              </div>
+
+              <div class="campo">
+                <label>Código de barras</label>
+                <input type="text" value="7891234567890" required />
+              </div>
+
+              <div class="campo campo-largo">
+                <label>Descrição</label>
+                <textarea rows="3" required>
+Pastilha de freio dianteira original para Renault Twingo. Fabricada com material cerâmico de alta resistência ao calor.</textarea
+                >
+              </div>
+            </div>
+          </div>
+
+          <div class="form-secao">
+            <h3>Dimensões</h3>
+            <div class="form-grid">
+              <div class="campo">
+                <label>Altura (cm)</label>
+                <input type="number" step="0.1" value="12" required />
+              </div>
+              <div class="campo">
+                <label>Largura (cm)</label>
+                <input type="number" step="0.1" value="8" required />
+              </div>
+              <div class="campo">
+                <label>Peso (kg)</label>
+                <input type="number" step="0.01" value="0.85" required />
+              </div>
+              <div class="campo">
+                <label>Profundidade (cm)</label>
+                <input type="number" step="0.1" value="2" required />
+              </div>
+            </div>
+          </div>
+
+          <div class="form-secao">
+            <h3>Precificação</h3>
+            <div class="form-grid">
+              <div class="campo">
+                <label>Grupo de precificação</label>
+                <select required>
+                  <option>Padrão (margem 40%)</option>
+                  <option>Premium (margem 60%)</option>
+                  <option>Promocional (margem 20%)</option>
+                </select>
+              </div>
+
+              <div class="campo">
+                <label>Valor de custo (maior registrado em estoque)</label>
+                <input type="text" value="R$ 64,21" readonly />
+              </div>
+
+              <div class="campo">
+                <label>Valor de venda calculado</label>
+                <input
+                  type="text"
+                  id="valor-calculado"
+                  value="R$ 89,90"
+                  readonly
+                />
+              </div>
+            </div>
+
+            <label class="checkbox-preferencial">
+              <input
+                type="checkbox"
+                id="checkbox-alterar-manual"
+                onchange="alternarAlteracaoManual()"
+              />
+              Alterar valor de venda manualmente
+            </label>
+
+            <div
+              class="bloco-alteracao-manual"
+              id="bloco-alteracao-manual"
+              style="display: none"
+            >
+              <div class="form-grid">
+                <div class="campo">
+                  <label>Novo valor de venda</label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    id="novo-valor-manual"
+                    placeholder="Ex: 79.90"
+                  />
                 </div>
+              </div>
 
-                <div class="form-secao">
-                    <h3>Dados gerais</h3>
-                    <div class="form-grid">
-                        <div class="campo campo-largo">
-                            <label>Nome do produto</label>
-                            <input type="text" value="Pastilha de Freio Dianteira" required>
-                        </div>
+              <p class="aviso-regra aviso-atencao">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                Um valor abaixo da margem do grupo de precificação (R$ 89,90)
+                exige autorização de um gerente de vendas.
+              </p>
 
-                        <div class="campo">
-                            <label>Categorias (Ctrl+clique para selecionar várias)</label>
-                            <select multiple size="4" required>
-                                <option>Motor</option>
-                                <option selected>Freios</option>
-                                <option>Suspensão</option>
-                                <option>Elétrica</option>
-                                <option>Carroceria</option>
-                                <option>Interior</option>
-                                <option selected>Reposição</option>
-                            </select>
-                        </div>
-
-                        <div class="campo">
-                            <label>Marca / Fabricante</label>
-                            <input type="text" value="TwingoHub Original" required>
-                        </div>
-
-                        <div class="campo">
-                            <label>Código de barras</label>
-                            <input type="text" value="7891234567890" required>
-                        </div>
-
-                        <div class="campo campo-largo">
-                            <label>Descrição</label>
-                            <textarea rows="3" required>Pastilha de freio dianteira original para Renault Twingo. Fabricada com material cerâmico de alta resistência ao calor.</textarea>
-                        </div>
-                    </div>
+              <div class="form-grid">
+                <div class="campo">
+                  <label>Autorizado por (gerente)</label>
+                  <input
+                    type="text"
+                    placeholder="Nome do gerente responsável"
+                  />
                 </div>
-
-                <div class="form-secao">
-                    <h3>Dimensões</h3>
-                    <div class="form-grid">
-                        <div class="campo">
-                            <label>Altura (cm)</label>
-                            <input type="number" step="0.1" value="12" required>
-                        </div>
-                        <div class="campo">
-                            <label>Largura (cm)</label>
-                            <input type="number" step="0.1" value="8" required>
-                        </div>
-                        <div class="campo">
-                            <label>Peso (kg)</label>
-                            <input type="number" step="0.01" value="0.85" required>
-                        </div>
-                        <div class="campo">
-                            <label>Profundidade (cm)</label>
-                            <input type="number" step="0.1" value="2" required>
-                        </div>
-                    </div>
+                <div class="campo">
+                  <label>Código de autorização</label>
+                  <input type="text" placeholder="Ex: AUTH-2026-0091" />
                 </div>
+              </div>
+            </div>
+          </div>
 
-                <div class="form-secao">
-                    <h3>Precificação</h3>
-                    <div class="form-grid">
-                        <div class="campo">
-                            <label>Grupo de precificação</label>
-                            <select required>
-                                <option>Padrão (margem 40%)</option>
-                                <option>Premium (margem 60%)</option>
-                                <option>Promocional (margem 20%)</option>
-                            </select>
-                        </div>
+          <div class="form-secao">
+            <h3>Compatibilidade com veículos</h3>
+            <div class="form-grid">
+              <div class="campo campo-largo">
+                <label>Versões compatíveis</label>
+                <input
+                  type="text"
+                  value="Twingo Zen, Twingo Intens (2014-2023)"
+                />
+              </div>
+            </div>
+          </div>
 
-                        <div class="campo">
-                            <label>Valor de custo (maior registrado em estoque)</label>
-                            <input type="text" value="R$ 64,21" readonly>
-                        </div>
-
-                        <div class="campo">
-                            <label>Valor de venda calculado</label>
-                            <input type="text" id="valor-calculado" value="R$ 89,90" readonly>
-                        </div>
-                    </div>
-
-                    <label class="checkbox-preferencial">
-                        <input type="checkbox" id="checkbox-alterar-manual" onchange="alternarAlteracaoManual()">
-                        Alterar valor de venda manualmente
-                    </label>
-
-                    <div class="bloco-alteracao-manual" id="bloco-alteracao-manual" style="display: none;">
-                        <div class="form-grid">
-                            <div class="campo">
-                                <label>Novo valor de venda</label>
-                                <input type="number" step="0.01" id="novo-valor-manual" placeholder="Ex: 79.90">
-                            </div>
-                        </div>
-
-                        <p class="aviso-regra aviso-atencao">
-                            <i class="fa-solid fa-triangle-exclamation"></i>
-                            Um valor abaixo da margem do grupo de precificação (R$ 89,90) exige autorização de um gerente de vendas.
-                        </p>
-
-                        <div class="form-grid">
-                            <div class="campo">
-                                <label>Autorizado por (gerente)</label>
-                                <input type="text" placeholder="Nome do gerente responsável">
-                            </div>
-                            <div class="campo">
-                                <label>Código de autorização</label>
-                                <input type="text" placeholder="Ex: AUTH-2026-0091">
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="form-secao">
-                    <h3>Compatibilidade com veículos</h3>
-                    <div class="form-grid">
-                        <div class="campo campo-largo">
-                            <label>Versões compatíveis</label>
-                            <input type="text" value="Twingo Zen, Twingo Intens (2014-2023)">
-                        </div>
-                    </div>
-                </div>
-
-                <div class="form-botoes">
-                    <a href="/admin/produtos" class="btn-cancelar-link">Cancelar</a>
-                    <a href="/admin/produtos" class="btn-salvar-link">Salvar alterações</a>
-                </div>
-
-            </form>
-        </div>
+          <div class="form-botoes">
+            <a href="/admin/produtos" class="btn-cancelar-link">Cancelar</a>
+            <a href="/admin/produtos" class="btn-salvar-link"
+              >Salvar alterações</a
+            >
+          </div>
+        </form>
+      </div>
     </main>
 
     <script src="/js/editarProduto.js"></script>
-</body>
+  </body>
 </html>

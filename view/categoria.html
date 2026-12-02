@@ -1,114 +1,153 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Categorias TwingoHub</title>
-    <link rel="stylesheet" href="/css/style.css">
-    <link rel="stylesheet" href="/css/home.css">
-    <link rel="stylesheet" href="/css/filtroCat.css">
-    <link rel="stylesheet" href="/css/loja.css">
-    <link rel="stylesheet" href="/css/chatbotWidget.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-</head>
-<body>
-
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/home.css" />
+    <link rel="stylesheet" href="/css/filtroCat.css" />
+    <link rel="stylesheet" href="/css/loja.css" />
+    <link rel="stylesheet" href="/css/chatbotWidget.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+  </head>
+  <body>
     <header class="topo">
-    <div class="topo-container">
+      <div class="topo-container">
         <h1 class="logo">TwingoHub</h1>
 
         <nav class="menu">
-            <a href="/home">Início</a>
+          <a href="/home">Início</a>
 
-            <div class="dropdown">
-                <a href="#" class="dropdown-titulo">Categorias ▾</a>
-                <!-- loja.js troca estes links pelas categorias do banco -->
-                <div class="dropdown-conteudo">
-                    <a href="/categoria?nome=Motor">Motor</a>
-                    <a href="/categoria?nome=Freios">Freios</a>
-                    <a href="/categoria?nome=Suspensão">Suspensão</a>
-                    <a href="/categoria?nome=Elétrica">Elétrica</a>
-                    <a href="/categoria?nome=Carroceria">Carroceria</a>
-                    <a href="/categoria?nome=Interior">Interior</a>
-                </div>
+          <div class="dropdown">
+            <a href="#" class="dropdown-titulo">Categorias ▾</a>
+            <!-- loja.js troca estes links pelas categorias do banco -->
+            <div class="dropdown-conteudo">
+              <a href="/categoria?nome=Motor">Motor</a>
+              <a href="/categoria?nome=Freios">Freios</a>
+              <a href="/categoria?nome=Suspensão">Suspensão</a>
+              <a href="/categoria?nome=Elétrica">Elétrica</a>
+              <a href="/categoria?nome=Carroceria">Carroceria</a>
+              <a href="/categoria?nome=Interior">Interior</a>
             </div>
+          </div>
         </nav>
 
         <div class="busca">
-            <input type="text" placeholder="Buscar peças..." class="busca-input">
-            <button type="button" class="busca-btn">
-                <i class="fa-solid fa-magnifying-glass"></i>
-            </button>
+          <input
+            type="text"
+            placeholder="Buscar peças..."
+            class="busca-input"
+          />
+          <button type="button" class="busca-btn">
+            <i class="fa-solid fa-magnifying-glass"></i>
+          </button>
         </div>
 
         <div class="topo-acoes">
-            <a href="/carrinho" class="icone-acao" title="Carrinho">
-                <i class="fa-solid fa-cart-shopping"></i>
-            </a>
+          <a href="/carrinho" class="icone-acao" title="Carrinho">
+            <i class="fa-solid fa-cart-shopping"></i>
+          </a>
 
-            <a href="/notificacoes" class="icone-acao" title="Notificações">
-                <i class="fa-solid fa-bell"></i>
-            </a>
+          <a href="/notificacoes" class="icone-acao" title="Notificações">
+            <i class="fa-solid fa-bell"></i>
+          </a>
 
-            <a href="/perfil" class="icone-acao" title="Meu perfil">
-                <i class="fa-solid fa-user"></i>
-            </a>
-            <a href="/login" class="btn-login">Entrar</a>
+          <a href="/perfil" class="icone-acao" title="Meu perfil">
+            <i class="fa-solid fa-user"></i>
+          </a>
+          <a href="/login" class="btn-login">Entrar</a>
         </div>
-    </div>
+      </div>
     </header>
 
     <div class="pagina-produtos">
-
-    <aside class="barra-lateral">
+      <aside class="barra-lateral">
         <h2 class="categoria">Filtros</h2>
 
         <!-- Categorias vêm do banco (GET /api/categorias). Marcar mais de uma traz produtos de qualquer uma delas. -->
         <div class="filtro-grupo">
-            <h3>Categoria</h3>
-            <ul class="lista-filtro" id="lista-categorias">
-                <li class="filtro-carregando">Carregando...</li>
-            </ul>
+          <h3>Categoria</h3>
+          <ul class="lista-filtro" id="lista-categorias">
+            <li class="filtro-carregando">Carregando...</li>
+          </ul>
         </div>
 
         <!-- Faixa de preço é escolha única (a API aceita um precoMin/precoMax por vez): por isso radio -->
         <div class="filtro-grupo">
-            <h3>Faixa de preço</h3>
-            <ul class="lista-filtro">
-                <!-- O valor máximo de cada faixa não entra nela (categoria.js), então nenhuma peça aparece em duas faixas -->
-                <li><label><input type="radio" name="faixa-preco" value="0-50"> Até R$ 49,99</label></li>
-                <li><label><input type="radio" name="faixa-preco" value="50-150"> R$ 50,00 a R$ 149,99</label></li>
-                <li><label><input type="radio" name="faixa-preco" value="150-"> A partir de R$ 150,00</label></li>
-                <li><label><input type="radio" name="faixa-preco" value="" checked> Todas as faixas</label></li>
-            </ul>
+          <h3>Faixa de preço</h3>
+          <ul class="lista-filtro">
+            <!-- O valor máximo de cada faixa não entra nela (categoria.js), então nenhuma peça aparece em duas faixas -->
+            <li>
+              <label
+                ><input type="radio" name="faixa-preco" value="0-50" /> Até R$
+                49,99</label
+              >
+            </li>
+            <li>
+              <label
+                ><input type="radio" name="faixa-preco" value="50-150" /> R$
+                50,00 a R$ 149,99</label
+              >
+            </li>
+            <li>
+              <label
+                ><input type="radio" name="faixa-preco" value="150-" /> A partir
+                de R$ 150,00</label
+              >
+            </li>
+            <li>
+              <label
+                ><input type="radio" name="faixa-preco" value="" checked />
+                Todas as faixas</label
+              >
+            </li>
+          </ul>
         </div>
 
-        <button type="button" class="btn-limpar-filtro" id="btn-limpar-filtro">Limpar filtros</button>
-    </aside>
+        <button type="button" class="btn-limpar-filtro" id="btn-limpar-filtro">
+          Limpar filtros
+        </button>
+      </aside>
 
-    <section class="destaques">
+      <section class="destaques">
         <h2 id="titulo-categoria">Todos os produtos</h2>
         <div class="resumo-filtros">
-            <p class="contador-produtos" id="contador-produtos"></p>
-            <span class="etiqueta-busca" id="etiqueta-busca" style="display: none;">
-                Busca: <strong id="texto-busca"></strong>
-                <button type="button" id="btn-remover-busca" title="Remover busca" aria-label="Remover busca">&times;</button>
-            </span>
+          <p class="contador-produtos" id="contador-produtos"></p>
+          <span
+            class="etiqueta-busca"
+            id="etiqueta-busca"
+            style="display: none"
+          >
+            Busca: <strong id="texto-busca"></strong>
+            <button
+              type="button"
+              id="btn-remover-busca"
+              title="Remover busca"
+              aria-label="Remover busca"
+            >
+              &times;
+            </button>
+          </span>
         </div>
         <div class="produtos-grid" id="grid-produtos">
-            <!-- Preenchido dinamicamente por categoria.js -->
+          <!-- Preenchido dinamicamente por categoria.js -->
         </div>
-        <p id="sem-produtos" class="sem-produtos" style="display: none;">Nenhum produto encontrado com esses filtros.</p>
-    </section>
-
-</div>
+        <p id="sem-produtos" class="sem-produtos" style="display: none">
+          Nenhum produto encontrado com esses filtros.
+        </p>
+      </section>
+    </div>
 
     <footer class="rodape">
-        <p>2026 TwingoHub.</p>
+      <p>2026 TwingoHub.</p>
     </footer>
 
     <script src="/js/loja.js"></script>
     <script src="/js/categoria.js"></script>
     <script src="/js/chatbotWidget.js"></script>
-</body>
+  </body>
 </html>

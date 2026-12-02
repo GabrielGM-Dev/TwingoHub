@@ -1,8 +1,8 @@
 const MESES = ["Jan/26", "Fev/26", "Mar/26", "Abr/26", "Mai/26", "Jun/26"];
 const ESPERADO = [
-  [200, 400, 500, 0, 100, 200], 
-  [250, 0, 500, 250, 0, 750], 
-  [0, 200, 50, 100, 300, 0], 
+  [200, 400, 500, 0, 100, 200],
+  [250, 0, 500, 250, 0, 750],
+  [0, 200, 50, 100, 300, 0],
 ];
 
 function mesTexto(indice) {
@@ -26,7 +26,6 @@ function selecionarCategorias(posicoes) {
 }
 
 function consultar(inicio, fim) {
-  
   cy.document().then((doc) => {
     const antiga = doc.getElementById("grafico-congelado");
     if (antiga) antiga.remove();
@@ -39,43 +38,64 @@ function consultar(inicio, fim) {
 function totalDoMesAtual() {
   const atual = indiceDoMesAtual();
 
-  return cy.request(`/api/admin/vendas/categorias?perfil=administrador`).then(({ body: categorias }) => {
-    const ids = categorias.map((categoria) => categoria.id).join(",");
+  return cy
+    .request(`/api/admin/vendas/categorias?perfil=administrador`)
+    .then(({ body: categorias }) => {
+      const ids = categorias.map((categoria) => categoria.id).join(",");
 
-    return cy
-      .request(
-        `/api/admin/vendas/historico?perfil=administrador&inicio=${mesTexto(atual - 1)}&fim=${mesTexto(atual)}&categorias=${ids}`,
-      )
-      .then(({ body }) => {
-        const ultimoMes = body.meses.length - 1;
-        return body.categorias.reduce((soma, categoria) => soma + categoria.valores[ultimoMes], 0);
-      });
-  });
+      return cy
+        .request(
+          `/api/admin/vendas/historico?perfil=administrador&inicio=${mesTexto(atual - 1)}&fim=${mesTexto(atual)}&categorias=${ids}`,
+        )
+        .then(({ body }) => {
+          const ultimoMes = body.meses.length - 1;
+          return body.categorias.reduce(
+            (soma, categoria) => soma + categoria.valores[ultimoMes],
+            0,
+          );
+        });
+    });
 }
 
 function criarPedido(produto, quantidade) {
-  return cy.prepararClienteDeCompra({ cartoes: 1 }).then(({ cliente, enderecoId, cartoes }) => {
-    const itens = [{ produto, quantidade }];
+  return cy
+    .prepararClienteDeCompra({ cartoes: 1 })
+    .then(({ cliente, enderecoId, cartoes }) => {
+      const itens = [{ produto, quantidade }];
 
-    return cy.calcularCompraViaApi(enderecoId, itens).then(({ valorCompra }) => {
       return cy
-        .request("POST", "/api/pedidos", {
-          clienteId: cliente.id,
-          enderecoEntregaId: enderecoId,
-          itens: [{ produtoId: produto.id, nomeProduto: produto.nome, quantidade, precoUnitario: produto.preco }],
-          pagamentos: [{ tipo: "cartao", cartaoId: cartoes[0].id, numeroFinal4: "4321", valor: valorCompra }],
-        })
-        .then(({ body }) => ({ cliente, pedidoId: body.pedidoId }));
+        .calcularCompraViaApi(enderecoId, itens)
+        .then(({ valorCompra }) => {
+          return cy
+            .request("POST", "/api/pedidos", {
+              clienteId: cliente.id,
+              enderecoEntregaId: enderecoId,
+              itens: [
+                {
+                  produtoId: produto.id,
+                  nomeProduto: produto.nome,
+                  quantidade,
+                  precoUnitario: produto.preco,
+                },
+              ],
+              pagamentos: [
+                {
+                  tipo: "cartao",
+                  cartaoId: cartoes[0].id,
+                  numeroFinal4: "4321",
+                  valor: valorCompra,
+                },
+              ],
+            })
+            .then(({ body }) => ({ cliente, pedidoId: body.pedidoId }));
+        });
     });
-  });
 }
-
 
 const PAUSA_VISUAL_MS = 0;
 const ESPERA_ANIMACAO_MS = 0;
 const TIRAR_FOTO = !Cypress.config("isInteractive");
 function congelarGrafico() {
-  
   cy.window().then((win) => {
     const grafico = win.Chart.getChart("grafico-pedidos");
     grafico.stop();
@@ -108,7 +128,11 @@ function congelarGrafico() {
 function mostrarGrafico(nomeDaFoto) {
   cy.get("#grafico-pedidos").scrollIntoView({ offset: { top: -260, left: 0 } });
   congelarGrafico();
-  if (nomeDaFoto && TIRAR_FOTO) cy.get("#area-grafico").screenshot(nomeDaFoto, { overwrite: true, padding: 8 });
+  if (nomeDaFoto && TIRAR_FOTO)
+    cy.get("#area-grafico").screenshot(nomeDaFoto, {
+      overwrite: true,
+      padding: 8,
+    });
   if (PAUSA_VISUAL_MS > 0) cy.wait(PAUSA_VISUAL_MS);
 }
 
@@ -151,7 +175,9 @@ describe("Gráfico de Vendas por Categoria", () => {
 
     cy.get(".cat-checkbox:checked").should("have.length", 3);
     cy.window().should((win) => {
-      expect(win.Chart.getChart("grafico-pedidos").legend.legendItems).to.have.length(3);
+      expect(
+        win.Chart.getChart("grafico-pedidos").legend.legendItems,
+      ).to.have.length(3);
     });
     mostrarGrafico("CT02-tres-categorias");
   });
@@ -173,7 +199,10 @@ describe("Gráfico de Vendas por Categoria", () => {
       const rotuloDoEixo = grafico.options.scales.y.ticks.callback(1500);
       expect(rotuloDoEixo.replace(/\u00a0/g, " ")).to.eq("R$ 1.500,00");
 
-      const dica = grafico.options.plugins.tooltip.callbacks.label({ dataset: { label: "Motor" }, parsed: { y: 250 } });
+      const dica = grafico.options.plugins.tooltip.callbacks.label({
+        dataset: { label: "Motor" },
+        parsed: { y: 250 },
+      });
       expect(dica.replace(/\u00a0/g, " ")).to.eq("Motor: R$ 250,00");
     });
     mostrarGrafico("CT03-grafico-de-linhas");
@@ -187,13 +216,20 @@ describe("Gráfico de Vendas por Categoria", () => {
     cy.window().should((win) => {
       const dados = win.Chart.getChart("grafico-pedidos").data;
       expect(Array.from(dados.labels)).to.deep.eq(MESES);
-      expect(Array.from(dados.datasets[0].data)).to.deep.eq([200, 400, 500, 0, 100, 200]);
+      expect(Array.from(dados.datasets[0].data)).to.deep.eq([
+        200, 400, 500, 0, 100, 200,
+      ]);
     });
 
     consultar("2026-03", "2026-06");
     cy.window().should((win) => {
       const dados = win.Chart.getChart("grafico-pedidos").data;
-      expect(Array.from(dados.labels)).to.deep.eq(["Mar/26", "Abr/26", "Mai/26", "Jun/26"]);
+      expect(Array.from(dados.labels)).to.deep.eq([
+        "Mar/26",
+        "Abr/26",
+        "Mai/26",
+        "Jun/26",
+      ]);
       expect(Array.from(dados.datasets[0].data)).to.deep.eq([500, 0, 100, 200]);
     });
 
@@ -212,7 +248,10 @@ describe("Gráfico de Vendas por Categoria", () => {
         criarPedido(p1, 2).then(({ pedidoId }) => {
           totalDoMesAtual().should("eq", antes);
 
-          cy.request("POST", `/api/admin/pedidos/${pedidoId}/validar-pagamento`);
+          cy.request(
+            "POST",
+            `/api/admin/pedidos/${pedidoId}/validar-pagamento`,
+          );
           totalDoMesAtual().should("eq", antes);
 
           cy.request("PATCH", `/api/admin/pedidos/${pedidoId}/despachar`);
@@ -226,7 +265,10 @@ describe("Gráfico de Vendas por Categoria", () => {
     cy.produtosParaCompra().then(([p1]) => {
       totalDoMesAtual().then((antes) => {
         criarPedido(p1, 2).then(({ pedidoId }) => {
-          cy.request("POST", `/api/admin/pedidos/${pedidoId}/validar-pagamento`);
+          cy.request(
+            "POST",
+            `/api/admin/pedidos/${pedidoId}/validar-pagamento`,
+          );
           cy.request("PATCH", `/api/admin/pedidos/${pedidoId}/despachar`);
 
           totalDoMesAtual().should("eq", antes);
@@ -234,7 +276,9 @@ describe("Gráfico de Vendas por Categoria", () => {
           cy.request("PATCH", `/api/admin/pedidos/${pedidoId}/entregar`);
 
           totalDoMesAtual().then((depois) => {
-            expect(depois, "total do mês depois da entrega").to.be.greaterThan(antes);
+            expect(depois, "total do mês depois da entrega").to.be.greaterThan(
+              antes,
+            );
 
             cy.visit(`/admin/dashboard?perfil=administrador`);
             cy.get(".cat-checkbox").should("have.length.at.least", 3).check();
@@ -242,8 +286,13 @@ describe("Gráfico de Vendas por Categoria", () => {
             cy.contains("button", "Gerar gráfico").click();
 
             cy.window().should((win) => {
-              const linhas = win.Chart.getChart("grafico-pedidos").data.datasets;
-              const somaDoUltimoMes = linhas.reduce((soma, linha) => soma + Number(linha.data[linha.data.length - 1]), 0);
+              const linhas =
+                win.Chart.getChart("grafico-pedidos").data.datasets;
+              const somaDoUltimoMes = linhas.reduce(
+                (soma, linha) =>
+                  soma + Number(linha.data[linha.data.length - 1]),
+                0,
+              );
 
               expect(somaDoUltimoMes).to.be.closeTo(depois, 0.01);
             });
@@ -257,9 +306,15 @@ describe("Gráfico de Vendas por Categoria", () => {
   it("CT07 - Deve permitir o gráfico ao administrador e negar a quem não é administrador", () => {
     const categorias = "/api/admin/vendas/categorias";
 
-    cy.request({ url: categorias, failOnStatusCode: false }).its("status").should("eq", 401);
-    cy.request({ url: `${categorias}?perfil=cliente`, failOnStatusCode: false }).its("status").should("eq", 403);
-    cy.request(`${categorias}?perfil=administrador`).its("status").should("eq", 200);
+    cy.request({ url: categorias, failOnStatusCode: false })
+      .its("status")
+      .should("eq", 401);
+    cy.request({ url: `${categorias}?perfil=cliente`, failOnStatusCode: false })
+      .its("status")
+      .should("eq", 403);
+    cy.request(`${categorias}?perfil=administrador`)
+      .its("status")
+      .should("eq", 200);
 
     cy.visit("/login");
     cy.get("#Email").type("1");
@@ -268,7 +323,9 @@ describe("Gráfico de Vendas por Categoria", () => {
     cy.url().should("include", "/home");
 
     cy.visit("/admin/dashboard");
-    cy.get("#acesso-negado").should("be.visible").and("contain", "administrador");
+    cy.get("#acesso-negado")
+      .should("be.visible")
+      .and("contain", "administrador");
     cy.get("#area-grafico").should("not.be.visible");
     cy.get("#grafico-pedidos").should("not.be.visible");
 
@@ -288,19 +345,21 @@ describe("Gráfico de Vendas por Categoria", () => {
   it("CT08 - RNF0011 - Deve responder a consulta em até 1 segundo, mesmo com 24 meses e todas as categorias", () => {
     const atual = indiceDoMesAtual();
 
-    cy.request(`/api/admin/vendas/categorias?perfil=administrador`).then(({ body: categorias }) => {
-      const ids = categorias.map((categoria) => categoria.id).join(",");
+    cy.request(`/api/admin/vendas/categorias?perfil=administrador`).then(
+      ({ body: categorias }) => {
+        const ids = categorias.map((categoria) => categoria.id).join(",");
 
-      cy.request(
-        `/api/admin/vendas/historico?perfil=administrador&inicio=${mesTexto(atual - 24)}&fim=${mesTexto(atual)}&categorias=${ids}`,
-      ).then(
-        (resposta) => {
+        cy.request(
+          `/api/admin/vendas/historico?perfil=administrador&inicio=${mesTexto(atual - 24)}&fim=${mesTexto(atual)}&categorias=${ids}`,
+        ).then((resposta) => {
           expect(resposta.status).to.eq(200);
           expect(resposta.body.meses).to.have.length(25);
-          expect(resposta.duration, "tempo da consulta em ms").to.be.lessThan(1000);
-        },
-      );
-    });
+          expect(resposta.duration, "tempo da consulta em ms").to.be.lessThan(
+            1000,
+          );
+        });
+      },
+    );
 
     cy.visit(`/admin/dashboard?perfil=administrador`);
     cy.get(".cat-checkbox").should("have.length.at.least", 3).check();
@@ -318,5 +377,4 @@ describe("Gráfico de Vendas por Categoria", () => {
       });
     mostrarGrafico("CT08-24-meses");
   });
-
 });

@@ -73,7 +73,11 @@
             <!-- Preenchido por trocas.js -->
           </tbody>
         </table>
-        <p class="sem-resultados" id="sem-resultados-trocas" style="display: none">
+        <p
+          class="sem-resultados"
+          id="sem-resultados-trocas"
+          style="display: none"
+        >
           Nenhuma solicitação de troca encontrada.
         </p>
       </section>
@@ -84,7 +88,10 @@
         <h2>Troca <span id="modal-numero-troca"></span></h2>
 
         <div class="detalhe-pedido">
-          <p><strong>Pedido origem:</strong> <span id="modal-pedido-origem"></span></p>
+          <p>
+            <strong>Pedido origem:</strong>
+            <span id="modal-pedido-origem"></span>
+          </p>
           <p><strong>Cliente:</strong> <span id="modal-cliente"></span></p>
           <p><strong>Item:</strong> <span id="modal-item"></span></p>
           <p><strong>Valor:</strong> <span id="modal-valor"></span></p>
@@ -92,12 +99,18 @@
           <p id="modal-observacoes-linha" style="display: none">
             <strong>Observações:</strong> <span id="modal-observacoes"></span>
           </p>
-          <p><strong>Status atual:</strong> <span id="modal-status-atual"></span></p>
+          <p>
+            <strong>Status atual:</strong> <span id="modal-status-atual"></span>
+          </p>
         </div>
 
         <!-- RF0042: autorizar a troca (o cliente é notificado, RN0046) -->
         <div class="acao-troca" id="acao-autorizar">
-          <button type="button" class="btn-salvar btn-largura-total" onclick="autorizarTroca()">
+          <button
+            type="button"
+            class="btn-salvar btn-largura-total"
+            onclick="autorizarTroca()"
+          >
             Autorizar troca
           </button>
         </div>
@@ -108,7 +121,11 @@
             <input type="checkbox" id="retorna-estoque" />
             Os itens retornam ao estoque
           </label>
-          <button type="button" class="btn-salvar btn-largura-total" onclick="confirmarRecebimento()">
+          <button
+            type="button"
+            class="btn-salvar btn-largura-total"
+            onclick="confirmarRecebimento()"
+          >
             Confirmar recebimento
           </button>
         </div>
