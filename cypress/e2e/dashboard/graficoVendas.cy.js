@@ -9,6 +9,17 @@ function mesTexto(indice) {
   return `${Math.floor(indice / 12)}-${String((indice % 12) + 1).padStart(2, "0")}`;
 }
 
+function primeiroDia(mes) {
+  return mes.length === 7 ? `${mes}-01` : mes;
+}
+
+function ultimoDia(mes) {
+  if (mes.length !== 7) return mes;
+  const [ano, numero] = mes.split("-").map(Number);
+  const dia = new Date(Date.UTC(ano, numero, 0)).getUTCDate();
+  return `${mes}-${String(dia).padStart(2, "0")}`;
+}
+
 function indiceDoMesAtual() {
   const hoje = new Date();
   return hoje.getFullYear() * 12 + hoje.getMonth();
@@ -30,8 +41,8 @@ function consultar(inicio, fim) {
     const antiga = doc.getElementById("grafico-congelado");
     if (antiga) antiga.remove();
   });
-  cy.get("#data-inicio").invoke("val", inicio);
-  cy.get("#data-fim").invoke("val", fim);
+  cy.get("#data-inicio").invoke("val", primeiroDia(inicio));
+  cy.get("#data-fim").invoke("val", ultimoDia(fim));
   cy.contains("button", "Gerar gráfico").click();
 }
 
@@ -45,7 +56,7 @@ function totalDoMesAtual() {
 
       return cy
         .request(
-          `/api/admin/vendas/historico?perfil=administrador&inicio=${mesTexto(atual - 1)}&fim=${mesTexto(atual)}&categorias=${ids}`,
+          `/api/admin/vendas/historico?perfil=administrador&inicio=${primeiroDia(mesTexto(atual - 1))}&fim=${ultimoDia(mesTexto(atual))}&categorias=${ids}`,
         )
         .then(({ body }) => {
           const ultimoMes = body.meses.length - 1;
@@ -350,7 +361,7 @@ describe("Gráfico de Vendas por Categoria", () => {
         const ids = categorias.map((categoria) => categoria.id).join(",");
 
         cy.request(
-          `/api/admin/vendas/historico?perfil=administrador&inicio=${mesTexto(atual - 24)}&fim=${mesTexto(atual)}&categorias=${ids}`,
+          `/api/admin/vendas/historico?perfil=administrador&inicio=${primeiroDia(mesTexto(atual - 24))}&fim=${primeiroDia(mesTexto(atual))}&categorias=${ids}`,
         ).then((resposta) => {
           expect(resposta.status).to.eq(200);
           expect(resposta.body.meses).to.have.length(25);
@@ -364,8 +375,8 @@ describe("Gráfico de Vendas por Categoria", () => {
     cy.visit(`/admin/dashboard?perfil=administrador`);
     cy.get(".cat-checkbox").should("have.length.at.least", 3).check();
     cy.get("#tempo-consulta").should("contain", "ms");
-    cy.get("#data-inicio").invoke("val", mesTexto(atual - 24));
-    cy.get("#data-fim").invoke("val", mesTexto(atual));
+    cy.get("#data-inicio").invoke("val", primeiroDia(mesTexto(atual - 24)));
+    cy.get("#data-fim").invoke("val", primeiroDia(mesTexto(atual)));
     cy.contains("button", "Gerar gráfico").click();
 
     cy.get("#tempo-consulta")
@@ -376,5 +387,89 @@ describe("Gráfico de Vendas por Categoria", () => {
         expect(milissegundos, "tempo mostrado na tela").to.be.lessThan(1000);
       });
     mostrarGrafico("CT08-24-meses");
+  });
+
+  it("CT09 - RF0056 e RN0072 - A API deve validar o período com dia: fim antes do início, data inexistente, mínimo de 1 mês e máximo de 24 meses", () => {
+    cy.request(`/api/admin/vendas/categorias?perfil=administrador`).then(
+      ({ body: categorias }) => {
+        const ids = categorias.map((categoria) => categoria.id).join(",");
+        const consultarApi = (inicio, fim) =>
+          cy.request({
+            url: `/api/admin/vendas/historico?perfil=administrador&inicio=${inicio}&fim=${fim}&categorias=${ids}`,
+            failOnStatusCode: false,
+          });
+
+        consultarApi("2026-04-10", "2026-03-10").its("status").should("eq", 400);
+        consultarApi("2026-02-30", "2026-04-10").its("status").should("eq", 400);
+        consultarApi("2026-03", "2026-05").its("status").should("eq", 400);
+
+        consultarApi("2026-03-15", "2026-04-14").its("status").should("eq", 400);
+        consultarApi("2026-03-15", "2026-04-15").its("status").should("eq", 200);
+
+        consultarApi("2024-03-15", "2026-03-15").its("status").should("eq", 200);
+        consultarApi("2024-03-15", "2026-03-16").its("status").should("eq", 400);
+      },
+    );
+  });
+
+  it("CT10 - RF0056 e RN0071 - Um período com dias deve contar só os dias escolhidos: dividir o período em dois não pode mudar o total", () => {
+    const somar = (corpo) =>
+      corpo.categorias.reduce(
+        (total, categoria) =>
+          total + categoria.valores.reduce((soma, valor) => soma + valor, 0),
+        0,
+      );
+
+    cy.request(`/api/admin/vendas/categorias?perfil=administrador`).then(
+      ({ body: categorias }) => {
+        const ids = categorias.map((categoria) => categoria.id).join(",");
+        const consultarApi = (inicio, fim) =>
+          cy.request(
+            `/api/admin/vendas/historico?perfil=administrador&inicio=${inicio}&fim=${fim}&categorias=${ids}`,
+          );
+
+        consultarApi("2026-01-01", "2026-06-30").then(({ body: inteiro }) => {
+          expect(inteiro.inicio).to.eq("2026-01-01");
+          expect(inteiro.fim).to.eq("2026-06-30");
+          expect(inteiro.meses).to.have.length(6);
+
+          // Duas partes que não se sobrepõem e juntas cobrem todos os dias, cada uma com pelo menos 1 mês
+          consultarApi("2026-01-01", "2026-03-10").then(({ body: primeira }) => {
+            consultarApi("2026-03-11", "2026-06-30").then(({ body: segunda }) => {
+              expect(primeira.meses).to.deep.eq(["2026-01", "2026-02", "2026-03"]);
+              expect(segunda.meses).to.deep.eq(["2026-03", "2026-04", "2026-05", "2026-06"]);
+              expect(somar(primeira) + somar(segunda)).to.be.closeTo(somar(inteiro), 0.01);
+            });
+          });
+        });
+      },
+    );
+  });
+
+  it("CT11 - RF0056 - Deve escolher o período com dia nos campos de data e mostrar o período exato consultado", () => {
+    abrirDashboard();
+    selecionarCategorias([0]);
+
+    cy.get("#data-inicio").should("have.attr", "type", "date");
+    cy.get("#data-fim").should("have.attr", "type", "date");
+
+    cy.get("#data-inicio").invoke("val", "2026-02-15");
+    cy.get("#data-fim").invoke("val", "2026-04-20");
+    cy.contains("button", "Gerar gráfico").click();
+
+    cy.get("#periodo-consulta").should("contain", "15/02/2026 a 20/04/2026");
+    cy.window().should((win) => {
+      const dados = win.Chart.getChart("grafico-pedidos").data;
+      expect(Array.from(dados.labels)).to.deep.eq(["Fev/26", "Mar/26", "Abr/26"]);
+    });
+
+    cy.get("#data-inicio").invoke("val", "2026-03-15");
+    cy.get("#data-fim").invoke("val", "2026-04-14");
+    cy.contains("button", "Gerar gráfico").click();
+    cy.get("#erro-periodo").should("contain", "no mínimo 1 mês");
+
+    cy.get("#data-fim").invoke("val", "2026-03-01");
+    cy.contains("button", "Gerar gráfico").click();
+    cy.get("#erro-periodo").should("contain", "não pode ser anterior");
   });
 });
