@@ -1,220 +1,220 @@
 .confirmacao-container {
-    max-width: 700px;
-    margin: 0 auto;
-    padding: 40px 20px;
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 40px 20px;
 }
 
 .confirmacao-topo {
-    text-align: center;
-    margin-bottom: 32px;
+  text-align: center;
+  margin-bottom: 32px;
 }
 
 .confirmacao-icone {
-    width: 64px;
-    height: 64px;
-    background-color: var(--cor-principal);
-    color: #ffffff;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 28px;
-    margin: 0 auto 16px;
+  width: 64px;
+  height: 64px;
+  background-color: var(--cor-principal);
+  color: #ffffff;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  margin: 0 auto 16px;
 }
 
 .confirmacao-topo h2 {
-    color: var(--cor-principal);
-    margin-bottom: 8px;
+  color: var(--cor-principal);
+  margin-bottom: 8px;
 }
 
 .confirmacao-topo p {
-    color: #666;
-    font-size: 14px;
+  color: #666;
+  font-size: 14px;
 }
 
 /* Bloco de status atual */
 .status-atual-bloco {
-    background-color: #ffffff;
-    border-radius: 8px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-    padding: 20px 24px;
-    margin-bottom: 24px;
-    border-left: 4px solid var(--cor-realce);
+  background-color: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  padding: 20px 24px;
+  margin-bottom: 24px;
+  border-left: 4px solid var(--cor-realce);
 }
 
 .status-atual-info {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
 }
 
 .status-label {
-    font-size: 13px;
-    color: #777;
+  font-size: 13px;
+  color: #777;
 }
 
 .status-grande {
-    font-size: 13px;
-    padding: 6px 16px;
+  font-size: 13px;
+  padding: 6px 16px;
 }
 
 .status-explicacao {
-    font-size: 13px;
-    color: #666;
-    display: flex;
-    align-items: flex-start;
-    gap: 8px;
+  font-size: 13px;
+  color: #666;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
 }
 
 /* Linha do tempo */
 .linha-do-tempo {
-    background-color: #ffffff;
-    border-radius: 8px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-    padding: 24px;
-    margin-bottom: 24px;
+  background-color: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  padding: 24px;
+  margin-bottom: 24px;
 }
 
 .linha-do-tempo h3 {
-    color: var(--cor-principal);
-    font-size: 16px;
-    margin-bottom: 20px;
+  color: var(--cor-principal);
+  font-size: 16px;
+  margin-bottom: 20px;
 }
 
 .timeline {
-    display: flex;
-    flex-direction: column;
-    gap: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
 }
 
 .timeline-item {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    position: relative;
-    padding-bottom: 28px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  position: relative;
+  padding-bottom: 28px;
 }
 
 .timeline-item:last-child {
-    padding-bottom: 0;
+  padding-bottom: 0;
 }
 
 .timeline-item:not(:last-child)::before {
-    content: '';
-    position: absolute;
-    left: 17px;
-    top: 36px;
-    width: 2px;
-    height: calc(100% - 20px);
-    background-color: var(--cor-secundaria);
+  content: "";
+  position: absolute;
+  left: 17px;
+  top: 36px;
+  width: 2px;
+  height: calc(100% - 20px);
+  background-color: var(--cor-secundaria);
 }
 
 .timeline-marcador {
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    background-color: var(--cor-secundaria);
-    color: var(--cor-texto);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 14px;
-    flex-shrink: 0;
-    z-index: 1;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background-color: var(--cor-secundaria);
+  color: var(--cor-texto);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  flex-shrink: 0;
+  z-index: 1;
 }
 
 .timeline-item.concluido .timeline-marcador {
-    background-color: var(--cor-principal);
-    color: #ffffff;
+  background-color: var(--cor-principal);
+  color: #ffffff;
 }
 
 .timeline-texto {
-    display: flex;
-    flex-direction: column;
+  display: flex;
+  flex-direction: column;
 }
 
 .timeline-titulo {
-    font-weight: 600;
-    font-size: 14px;
+  font-weight: 600;
+  font-size: 14px;
 }
 
 .timeline-item:not(.concluido) .timeline-titulo {
-    color: #999;
+  color: #999;
 }
 
 .timeline-data {
-    font-size: 12px;
-    color: #999;
+  font-size: 12px;
+  color: #999;
 }
 
 /* Resumo final do pedido */
 .resumo-pedido-final {
-    background-color: #ffffff;
-    border-radius: 8px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-    padding: 24px;
-    margin-bottom: 24px;
+  background-color: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  padding: 24px;
+  margin-bottom: 24px;
 }
 
 .resumo-pedido-final h3 {
-    color: var(--cor-principal);
-    font-size: 16px;
-    margin-bottom: 16px;
+  color: var(--cor-principal);
+  font-size: 16px;
+  margin-bottom: 16px;
 }
 
 .item-resumo-final {
-    display: flex;
-    justify-content: space-between;
-    font-size: 14px;
-    padding: 6px 0;
-    color: var(--cor-texto);
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  padding: 6px 0;
+  color: var(--cor-texto);
 }
 
 .entrega-info {
-    margin-top: 16px;
-    padding-top: 16px;
-    border-top: 1px dashed var(--cor-secundaria);
-    font-size: 13px;
-    color: #666;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--cor-secundaria);
+  font-size: 13px;
+  color: #666;
 }
 
 .entrega-info p {
-    display: flex;
-    align-items: flex-start;
-    gap: 8px;
-    margin-bottom: 8px;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 8px;
 }
 
 .entrega-info p:last-child {
-    margin-bottom: 0;
+  margin-bottom: 0;
 }
 
 .confirmacao-acoes {
-    display: flex;
-    gap: 12px;
-    justify-content: center;
+  display: flex;
+  gap: 12px;
+  justify-content: center;
 }
 
 .btn-ver-pedidos {
-    background-color: var(--cor-principal);
-    color: #ffffff;
-    text-decoration: none;
-    padding: 12px 24px;
-    border-radius: 6px;
-    font-weight: 600;
+  background-color: var(--cor-principal);
+  color: #ffffff;
+  text-decoration: none;
+  padding: 12px 24px;
+  border-radius: 6px;
+  font-weight: 600;
 }
 
 .btn-continuar-comprando {
-    background-color: #eee;
-    color: var(--cor-texto);
-    text-decoration: none;
-    padding: 12px 24px;
-    border-radius: 6px;
-    font-weight: 600;
+  background-color: #eee;
+  color: var(--cor-texto);
+  text-decoration: none;
+  padding: 12px 24px;
+  border-radius: 6px;
+  font-weight: 600;
 }
 
 .btn-ver-pedidos:hover,
 .btn-continuar-comprando:hover {
-    opacity: 0.9;
+  opacity: 0.9;
 }

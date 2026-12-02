@@ -1,112 +1,136 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Pedido Confirmado TwingoHub</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="/css/style.css">
-    <link rel="stylesheet" href="/css/home.css">
-    <link rel="stylesheet" href="/css/carrinho.css">
-    <link rel="stylesheet" href="/css/pagamento.css">
-    <link rel="stylesheet" href="/css/confirmacao.css">
-</head>
-<body>
-
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/home.css" />
+    <link rel="stylesheet" href="/css/carrinho.css" />
+    <link rel="stylesheet" href="/css/pagamento.css" />
+    <link rel="stylesheet" href="/css/confirmacao.css" />
+  </head>
+  <body>
     <header class="topo">
-        <div class="topo-container">
-            <h1 class="logo">TwingoHub</h1>
-            <nav class="menu">
-                <a href="/home">Início</a>
-            </nav>
-            <div class="topo-acoes">
-                <a href="/carrinho" class="icone-acao" title="Carrinho">
-                    <i class="fa-solid fa-cart-shopping"></i>
-                </a>
+      <div class="topo-container">
+        <h1 class="logo">TwingoHub</h1>
+        <nav class="menu">
+          <a href="/home">Início</a>
+        </nav>
+        <div class="topo-acoes">
+          <a href="/carrinho" class="icone-acao" title="Carrinho">
+            <i class="fa-solid fa-cart-shopping"></i>
+          </a>
 
-                <a href="/notificacoes" class="icone-acao" title="Notificações">
-                    <i class="fa-solid fa-bell"></i>
-                </a>
+          <a href="/notificacoes" class="icone-acao" title="Notificações">
+            <i class="fa-solid fa-bell"></i>
+          </a>
 
-                <a href="/perfil" class="icone-acao" title="Meu perfil">
-                    <i class="fa-solid fa-user"></i>
-                </a>
-            </div>
+          <a href="/perfil" class="icone-acao" title="Meu perfil">
+            <i class="fa-solid fa-user"></i>
+          </a>
         </div>
+      </div>
     </header>
 
     <main class="confirmacao-container">
+      <div class="etapas-checkout">
+        <span class="etapa concluida"
+          ><i class="fa-solid fa-check"></i> Carrinho</span
+        >
+        <span class="etapa-linha"></span>
+        <span class="etapa concluida"
+          ><i class="fa-solid fa-check"></i> Pagamento</span
+        >
+        <span class="etapa-linha"></span>
+        <span class="etapa ativa">3. Confirmação</span>
+      </div>
 
-        <div class="etapas-checkout">
-            <span class="etapa concluida"><i class="fa-solid fa-check"></i> Carrinho</span>
-            <span class="etapa-linha"></span>
-            <span class="etapa concluida"><i class="fa-solid fa-check"></i> Pagamento</span>
-            <span class="etapa-linha"></span>
-            <span class="etapa ativa">3. Confirmação</span>
+      <section class="confirmacao-topo">
+        <div class="confirmacao-icone">
+          <i class="fa-solid fa-check"></i>
+        </div>
+        <h2>Pedido realizado com sucesso!</h2>
+        <p>
+          Seu pedido <strong id="confirmacao-numero-pedido">#—</strong> foi
+          registrado.
+        </p>
+      </section>
+
+      <section class="status-atual-bloco">
+        <div class="status-atual-info">
+          <span class="status-label">Status atual</span>
+          <span
+            class="status-badge status-pendente status-grande"
+            id="confirmacao-status"
+            >Em Processamento</span
+          >
+        </div>
+        <p class="status-explicacao">
+          <i class="fa-solid fa-circle-info"></i>
+          Seu pedido foi registrado com sucesso e está em processamento. As
+          próximas etapas (aprovação do pagamento, transporte e entrega) serão
+          disponibilizadas em versões futuras do sistema.
+        </p>
+      </section>
+
+      <section class="resumo-pedido-final">
+        <h3>Resumo do pedido</h3>
+
+        <div id="confirmacao-itens">
+          <!-- Preenchido dinamicamente por confirmacao.js -->
         </div>
 
-        <section class="confirmacao-topo">
-            <div class="confirmacao-icone">
-                <i class="fa-solid fa-check"></i>
-            </div>
-            <h2>Pedido realizado com sucesso!</h2>
-            <p>Seu pedido <strong id="confirmacao-numero-pedido">#—</strong> foi registrado.</p>
-        </section>
-
-        <section class="status-atual-bloco">
-            <div class="status-atual-info">
-                <span class="status-label">Status atual</span>
-                <span class="status-badge status-pendente status-grande" id="confirmacao-status">Em Processamento</span>
-            </div>
-            <p class="status-explicacao">
-                <i class="fa-solid fa-circle-info"></i>
-                Seu pedido foi registrado com sucesso e está em processamento. As próximas etapas (aprovação do pagamento, transporte e entrega) serão disponibilizadas em versões futuras do sistema.
-            </p>
-        </section>
-
-        <section class="resumo-pedido-final">
-            <h3>Resumo do pedido</h3>
-
-            <div id="confirmacao-itens">
-                <!-- Preenchido dinamicamente por confirmacao.js -->
-            </div>
-
-            <div class="resumo-linha">
-                <span>Subtotal</span>
-                <span id="confirmacao-subtotal">R$ 0,00</span>
-            </div>
-            <div class="resumo-linha">
-                <span>Frete</span>
-                <span id="confirmacao-frete">R$ 0,00</span>
-            </div>
-            <div class="resumo-linha">
-                <span>Desconto (cupons)</span>
-                <span id="confirmacao-desconto">— R$ 0,00</span>
-            </div>
-            <div class="resumo-linha resumo-total">
-                <span>Total pago</span>
-                <span id="confirmacao-total">R$ 0,00</span>
-            </div>
-
-            <div class="entrega-info">
-                <p><i class="fa-solid fa-location-dot"></i> <strong>Entrega:</strong> <span id="confirmacao-endereco"></span></p>
-                <p><i class="fa-regular fa-credit-card"></i> <strong>Pagamento:</strong> <span id="confirmacao-pagamentos"></span></p>
-            </div>
-
-            <p id="confirmacao-cupom-troca" class="aviso-regra" style="display: none;"></p>
-        </section>
-
-        <div class="confirmacao-acoes">
-            <a href="/pedidos-cliente" class="btn-ver-pedidos">Ver meus pedidos</a>
-            <a href="/home" class="btn-continuar-comprando">Continuar comprando</a>
+        <div class="resumo-linha">
+          <span>Subtotal</span>
+          <span id="confirmacao-subtotal">R$ 0,00</span>
+        </div>
+        <div class="resumo-linha">
+          <span>Frete</span>
+          <span id="confirmacao-frete">R$ 0,00</span>
+        </div>
+        <div class="resumo-linha">
+          <span>Desconto (cupons)</span>
+          <span id="confirmacao-desconto">— R$ 0,00</span>
+        </div>
+        <div class="resumo-linha resumo-total">
+          <span>Total pago</span>
+          <span id="confirmacao-total">R$ 0,00</span>
         </div>
 
+        <div class="entrega-info">
+          <p>
+            <i class="fa-solid fa-location-dot"></i> <strong>Entrega:</strong>
+            <span id="confirmacao-endereco"></span>
+          </p>
+          <p>
+            <i class="fa-regular fa-credit-card"></i>
+            <strong>Pagamento:</strong>
+            <span id="confirmacao-pagamentos"></span>
+          </p>
+        </div>
+
+        <p
+          id="confirmacao-cupom-troca"
+          class="aviso-regra"
+          style="display: none"
+        ></p>
+      </section>
+
+      <div class="confirmacao-acoes">
+        <a href="/pedidos-cliente" class="btn-ver-pedidos">Ver meus pedidos</a>
+        <a href="/home" class="btn-continuar-comprando">Continuar comprando</a>
+      </div>
     </main>
 
     <footer class="rodape">
-        <p>2026 TwingoHub.</p>
+      <p>2026 TwingoHub.</p>
     </footer>
 
     <script src="/js/confirmacao.js"></script>
-</body>
+  </body>
 </html>

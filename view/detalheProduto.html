@@ -1,100 +1,122 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Detalhes do produto TwingoHub</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="/css/style.css">
-    <link rel="stylesheet" href="/css/home.css">
-    <link rel="stylesheet" href="/css/detalheProduto.css">
-    <link rel="stylesheet" href="/css/loja.css">
-</head>
-<body>
-
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/home.css" />
+    <link rel="stylesheet" href="/css/detalheProduto.css" />
+    <link rel="stylesheet" href="/css/loja.css" />
+  </head>
+  <body>
     <header class="topo">
-        <div class="topo-container">
-            <h1 class="logo">TwingoHub</h1>
-            <nav class="menu">
-            <a href="/home">Início</a>
+      <div class="topo-container">
+        <h1 class="logo">TwingoHub</h1>
+        <nav class="menu">
+          <a href="/home">Início</a>
 
-            <div class="dropdown">
-                <a href="#" class="dropdown-titulo">Categorias ▾</a>
-                <div class="dropdown-conteudo">
-                    <a href="/categoria?nome=Motor">Motor</a>
-                    <a href="/categoria?nome=Freios">Freios</a>
-                    <a href="/categoria?nome=Suspensão">Suspensão</a>
-                    <a href="/categoria?nome=Elétrica">Elétrica</a>
-                    <a href="/categoria?nome=Carroceria">Carroceria</a>
-                    <a href="/categoria?nome=Interior">Interior</a>
-                </div>
+          <div class="dropdown">
+            <a href="#" class="dropdown-titulo">Categorias ▾</a>
+            <div class="dropdown-conteudo">
+              <a href="/categoria?nome=Motor">Motor</a>
+              <a href="/categoria?nome=Freios">Freios</a>
+              <a href="/categoria?nome=Suspensão">Suspensão</a>
+              <a href="/categoria?nome=Elétrica">Elétrica</a>
+              <a href="/categoria?nome=Carroceria">Carroceria</a>
+              <a href="/categoria?nome=Interior">Interior</a>
             </div>
+          </div>
         </nav>
-            <div class="busca">
-                <input type="text" placeholder="Buscar peças..." class="busca-input">
-                <button type="button" class="busca-btn"><i class="fa-solid fa-magnifying-glass"></i></button>
-            </div>
-            <div class="topo-acoes">
-                <a href="/carrinho" class="icone-acao" title="Carrinho"><i class="fa-solid fa-cart-shopping"></i></a>
-                <a href="/notificacoes" class="icone-acao" title="Notificações">
-                    <i class="fa-solid fa-bell"></i>
-                </a>
-                <a href="/perfil" class="icone-acao" title="Meu perfil"><i class="fa-solid fa-user"></i></a>
-                <a href="/login" class="btn-login">Entrar</a>
-            </div>
+        <div class="busca">
+          <input
+            type="text"
+            placeholder="Buscar peças..."
+            class="busca-input"
+          />
+          <button type="button" class="busca-btn">
+            <i class="fa-solid fa-magnifying-glass"></i>
+          </button>
         </div>
+        <div class="topo-acoes">
+          <a href="/carrinho" class="icone-acao" title="Carrinho"
+            ><i class="fa-solid fa-cart-shopping"></i
+          ></a>
+          <a href="/notificacoes" class="icone-acao" title="Notificações">
+            <i class="fa-solid fa-bell"></i>
+          </a>
+          <a href="/perfil" class="icone-acao" title="Meu perfil"
+            ><i class="fa-solid fa-user"></i
+          ></a>
+          <a href="/login" class="btn-login">Entrar</a>
+        </div>
+      </div>
     </header>
 
     <main class="produto-container">
+      <nav class="trilha-navegacao">
+        <a href="/home">Início</a> / <span id="trilha-categoria">—</span> /
+        <span id="trilha-produto">Carregando...</span>
+      </nav>
 
-        <nav class="trilha-navegacao">
-            <a href="/home">Início</a> / <span id="trilha-categoria">—</span> / <span id="trilha-produto">Carregando...</span>
-        </nav>
-
-        <div class="produto-layout">
-
-            <section class="produto-galeria">
-                <img src="/images/kitCorreia.png" alt="Produto" class="galeria-principal" id="imagem-principal"
-                     onerror="this.onerror=null;this.src='/images/kitCorreia.png'">
-            </section>
-
-            <section class="produto-info">
-
-                <h1 id="nome-produto">Carregando...</h1>
-
-                <p class="produto-preco-detalhe" id="preco-produto">—</p>
-                <span class="produto-estoque-badge disponivel" id="estoque-produto"></span>
-
-                <p class="produto-descricao" id="descricao-produto"></p>
-
-                <div class="produto-compra">
-                    <div class="produto-quantidade">
-                        <label for="qtd-produto">Qtd.</label>
-                        <input type="number" id="qtd-produto" value="1" min="1" max="1">
-                    </div>
-                </div>
-                <button type="button" class="btn-comprar btn-comprar-detalhe" id="btn-adicionar">
-                        <i class="fa-solid fa-cart-plus"></i>
-                        Adicionar ao carrinho
-                </button>
-                <p class="mensagem-produto-erro" id="mensagem-produto"></p>
-            </section>
-
-        </div>
-
-        <section class="produto-secao">
-            <h2>Especificações técnicas</h2>
-            <table class="tabela-especificacoes" id="tabela-especificacoes">
-            </table>
+      <div class="produto-layout">
+        <section class="produto-galeria">
+          <img
+            src="/images/kitCorreia.png"
+            alt="Produto"
+            class="galeria-principal"
+            id="imagem-principal"
+            onerror="
+              this.onerror = null;
+              this.src = '/images/kitCorreia.png';
+            "
+          />
         </section>
 
+        <section class="produto-info">
+          <h1 id="nome-produto">Carregando...</h1>
+
+          <p class="produto-preco-detalhe" id="preco-produto">—</p>
+          <span
+            class="produto-estoque-badge disponivel"
+            id="estoque-produto"
+          ></span>
+
+          <p class="produto-descricao" id="descricao-produto"></p>
+
+          <div class="produto-compra">
+            <div class="produto-quantidade">
+              <label for="qtd-produto">Qtd.</label>
+              <input type="number" id="qtd-produto" value="1" min="1" max="1" />
+            </div>
+          </div>
+          <button
+            type="button"
+            class="btn-comprar btn-comprar-detalhe"
+            id="btn-adicionar"
+          >
+            <i class="fa-solid fa-cart-plus"></i>
+            Adicionar ao carrinho
+          </button>
+          <p class="mensagem-produto-erro" id="mensagem-produto"></p>
+        </section>
+      </div>
+
+      <section class="produto-secao">
+        <h2>Especificações técnicas</h2>
+        <table class="tabela-especificacoes" id="tabela-especificacoes"></table>
+      </section>
     </main>
 
     <footer class="rodape">
-        <p>2026 TwingoHub.</p>
+      <p>2026 TwingoHub.</p>
     </footer>
 
     <script src="/js/loja.js"></script>
     <script src="/js/detalheProduto.js"></script>
-</body>
+  </body>
 </html>

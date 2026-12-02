@@ -16,10 +16,15 @@ describe("Barra de busca da loja", () => {
     cy.get("#titulo-categoria").should("contain", termo);
     cy.get("#etiqueta-busca").should("be.visible").and("contain", termo);
     cy.get(".busca-input").should("have.value", termo);
-    cy.request(`/api/produtos?busca=${encodeURIComponent(termo)}`).then(({ body }) => {
-      cy.get("#grid-produtos .produto-card").should("have.length", body.length);
-      cy.get("#grid-produtos").should("contain", produto.nome);
-    });
+    cy.request(`/api/produtos?busca=${encodeURIComponent(termo)}`).then(
+      ({ body }) => {
+        cy.get("#grid-produtos .produto-card").should(
+          "have.length",
+          body.length,
+        );
+        cy.get("#grid-produtos").should("contain", produto.nome);
+      },
+    );
   };
 
   ["/home", "/carrinho", "/categoria"].forEach((pagina) => {
@@ -42,7 +47,10 @@ describe("Barra de busca da loja", () => {
       const categoria = body[0];
       cy.visit(`/categoria?categorias=${categoria.id}&preco=0-50`);
       cy.get(".busca-input").clear().type(`${termo}{enter}`);
-      cy.get('#lista-categorias input[name="categoria"]:checked').should("have.length", 0);
+      cy.get('#lista-categorias input[name="categoria"]:checked').should(
+        "have.length",
+        0,
+      );
       cy.get('input[name="faixa-preco"][value=""]').should("be.checked");
       conferirResultado();
     });
@@ -60,7 +68,9 @@ describe("Barra de busca da loja", () => {
   it("CT05 - Termo sem resultado deve mostrar mensagem", () => {
     cy.visit("/categoria?busca=zzzprodutoinexistente");
     cy.get("#grid-produtos .produto-card").should("have.length", 0);
-    cy.get("#sem-produtos").should("be.visible").and("contain", "zzzprodutoinexistente");
+    cy.get("#sem-produtos")
+      .should("be.visible")
+      .and("contain", "zzzprodutoinexistente");
   });
 
   it("CT06 - Busca vazia não deve sair da página", () => {

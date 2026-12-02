@@ -1,232 +1,280 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Pagamento TwingoHub</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="/css/style.css">
-    <link rel="stylesheet" href="/css/home.css">
-    <link rel="stylesheet" href="/css/carrinho.css">
-    <link rel="stylesheet" href="/css/pagamento.css">
-</head>
-<body>
-
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/home.css" />
+    <link rel="stylesheet" href="/css/carrinho.css" />
+    <link rel="stylesheet" href="/css/pagamento.css" />
+  </head>
+  <body>
     <header class="topo">
-        <div class="topo-container">
-            <h1 class="logo">TwingoHub</h1>
-            <nav class="menu">
-                <a href="/home">Início</a>
-            </nav>
-            <div class="topo-acoes">
-                <a href="/carrinho" class="icone-acao" title="Carrinho">
-                    <i class="fa-solid fa-cart-shopping"></i>
-                </a>
+      <div class="topo-container">
+        <h1 class="logo">TwingoHub</h1>
+        <nav class="menu">
+          <a href="/home">Início</a>
+        </nav>
+        <div class="topo-acoes">
+          <a href="/carrinho" class="icone-acao" title="Carrinho">
+            <i class="fa-solid fa-cart-shopping"></i>
+          </a>
 
-                <a href="/notificacoes" class="icone-acao" title="Notificações">
-                    <i class="fa-solid fa-bell"></i>
-                </a>
+          <a href="/notificacoes" class="icone-acao" title="Notificações">
+            <i class="fa-solid fa-bell"></i>
+          </a>
 
-                <a href="/perfil" class="icone-acao" title="Meu perfil">
-                    <i class="fa-solid fa-user"></i>
-                </a>
-            </div>
+          <a href="/perfil" class="icone-acao" title="Meu perfil">
+            <i class="fa-solid fa-user"></i>
+          </a>
         </div>
+      </div>
     </header>
 
     <main class="pagamento-container">
+      <div class="etapas-checkout">
+        <span class="etapa concluida"
+          ><i class="fa-solid fa-check"></i> Carrinho</span
+        >
+        <span class="etapa-linha"></span>
+        <span class="etapa ativa">2. Pagamento</span>
+        <span class="etapa-linha"></span>
+        <span class="etapa">3. Confirmação</span>
+      </div>
 
-        <div class="etapas-checkout">
-            <span class="etapa concluida"><i class="fa-solid fa-check"></i> Carrinho</span>
-            <span class="etapa-linha"></span>
-            <span class="etapa ativa">2. Pagamento</span>
-            <span class="etapa-linha"></span>
-            <span class="etapa">3. Confirmação</span>
-        </div>
+      <h2 class="pagamento-titulo">Forma de pagamento</h2>
 
-        <h2 class="pagamento-titulo">Forma de pagamento</h2>
+      <div class="pagamento-layout">
+        <section class="pagamento-form">
+          <!-- RF0038: seleção de endereço de entrega -->
+          <div class="bloco-pagamento">
+            <h3><i class="fa-solid fa-truck"></i> Endereço de entrega</h3>
+            <div class="campo">
+              <select id="select-endereco-entrega">
+                <!-- Preenchido dinamicamente por pagamento.js -->
+              </select>
+            </div>
+          </div>
 
-        <div class="pagamento-layout">
+          <!-- RF0035: cadastrar um novo endereço de entrega na hora da compra -->
+          <div class="bloco-pagamento">
+            <h3>
+              <i class="fa-solid fa-location-dot"></i> Ou cadastre um novo
+              endereço
+            </h3>
 
-            <section class="pagamento-form">
+            <div class="form-grid-pagamento">
+              <div class="campo">
+                <label>Apelido</label>
+                <input
+                  type="text"
+                  id="novo-end-apelido"
+                  placeholder="Ex: Trabalho"
+                />
+              </div>
+              <div class="campo">
+                <label>Tipo de residência</label>
+                <select id="novo-end-tipo-residencia">
+                  <option value="casa">Casa</option>
+                  <option value="apartamento">Apartamento</option>
+                  <option value="outro">Outro</option>
+                </select>
+              </div>
+              <div class="campo">
+                <label>Tipo de logradouro</label>
+                <select id="novo-end-tipo-logradouro">
+                  <option value="rua">Rua</option>
+                  <option value="avenida">Avenida</option>
+                  <option value="alameda">Alameda</option>
+                  <option value="travessa">Travessa</option>
+                </select>
+              </div>
+              <div class="campo campo-largo-pagamento">
+                <label>Logradouro</label>
+                <input type="text" id="novo-end-logradouro" />
+              </div>
+              <div class="campo">
+                <label>Número</label>
+                <input type="text" id="novo-end-numero" />
+              </div>
+              <div class="campo">
+                <label>Bairro</label>
+                <input type="text" id="novo-end-bairro" />
+              </div>
+              <div class="campo">
+                <label>CEP</label>
+                <input type="text" id="novo-end-cep" />
+              </div>
+              <div class="campo">
+                <label>Cidade</label>
+                <input type="text" id="novo-end-cidade" />
+              </div>
+              <div class="campo">
+                <label>Estado</label>
+                <input type="text" id="novo-end-estado" />
+              </div>
+              <div class="campo">
+                <label>País</label>
+                <input type="text" id="novo-end-pais" value="Brasil" />
+              </div>
+            </div>
 
-                <!-- RF0038: seleção de endereço de entrega -->
-                <div class="bloco-pagamento">
-                    <h3><i class="fa-solid fa-truck"></i> Endereço de entrega</h3>
-                    <div class="campo">
-                        <select id="select-endereco-entrega">
-                            <!-- Preenchido dinamicamente por pagamento.js -->
-                        </select>
-                    </div>
-                </div>
+            <button
+              type="button"
+              class="btn-aplicar-cupom"
+              onclick="adicionarNovoEnderecoCheckout()"
+            >
+              Adicionar endereço
+            </button>
+          </div>
 
-                <!-- RF0035: cadastrar um novo endereço de entrega na hora da compra -->
-                <div class="bloco-pagamento">
-                    <h3><i class="fa-solid fa-location-dot"></i> Ou cadastre um novo endereço</h3>
+          <!-- RF0036: cartões salvos no perfil -->
+          <div class="bloco-pagamento">
+            <h3>
+              <i class="fa-regular fa-credit-card"></i> Cartões cadastrados
+            </h3>
 
-                    <div class="form-grid-pagamento">
-                        <div class="campo">
-                            <label>Apelido</label>
-                            <input type="text" id="novo-end-apelido" placeholder="Ex: Trabalho">
-                        </div>
-                        <div class="campo">
-                            <label>Tipo de residência</label>
-                            <select id="novo-end-tipo-residencia">
-                                <option value="casa">Casa</option>
-                                <option value="apartamento">Apartamento</option>
-                                <option value="outro">Outro</option>
-                            </select>
-                        </div>
-                        <div class="campo">
-                            <label>Tipo de logradouro</label>
-                            <select id="novo-end-tipo-logradouro">
-                                <option value="rua">Rua</option>
-                                <option value="avenida">Avenida</option>
-                                <option value="alameda">Alameda</option>
-                                <option value="travessa">Travessa</option>
-                            </select>
-                        </div>
-                        <div class="campo campo-largo-pagamento">
-                            <label>Logradouro</label>
-                            <input type="text" id="novo-end-logradouro">
-                        </div>
-                        <div class="campo">
-                            <label>Número</label>
-                            <input type="text" id="novo-end-numero">
-                        </div>
-                        <div class="campo">
-                            <label>Bairro</label>
-                            <input type="text" id="novo-end-bairro">
-                        </div>
-                        <div class="campo">
-                            <label>CEP</label>
-                            <input type="text" id="novo-end-cep">
-                        </div>
-                        <div class="campo">
-                            <label>Cidade</label>
-                            <input type="text" id="novo-end-cidade">
-                        </div>
-                        <div class="campo">
-                            <label>Estado</label>
-                            <input type="text" id="novo-end-estado">
-                        </div>
-                        <div class="campo">
-                            <label>País</label>
-                            <input type="text" id="novo-end-pais" value="Brasil">
-                        </div>
-                    </div>
+            <div id="lista-cartoes-pagamento">
+              <!-- Preenchido dinamicamente por pagamento.js -->
+            </div>
 
-                    <button type="button" class="btn-aplicar-cupom" onclick="adicionarNovoEnderecoCheckout()">Adicionar endereço</button>
-                </div>
+            <p class="aviso-regra">
+              <i class="fa-solid fa-circle-info"></i>
+              O valor mínimo por cartão é de R$ 10,00. Marque o(s) cartão(ões)
+              que deseja usar e informe o valor em cada um.
+            </p>
+          </div>
 
-                <!-- RF0036: cartões salvos no perfil -->
-                <div class="bloco-pagamento">
-                    <h3><i class="fa-regular fa-credit-card"></i> Cartões cadastrados</h3>
+          <!-- RF0036: cadastrar novo cartão na hora -->
+          <div class="bloco-pagamento">
+            <h3><i class="fa-solid fa-plus"></i> Adicionar novo cartão</h3>
 
-                    <div id="lista-cartoes-pagamento">
-                        <!-- Preenchido dinamicamente por pagamento.js -->
-                    </div>
+            <div class="form-grid-pagamento">
+              <div class="campo campo-largo-pagamento">
+                <label>Número do cartão</label>
+                <input
+                  type="text"
+                  id="novo-cartao-numero"
+                  placeholder="0000 0000 0000 0000"
+                />
+              </div>
+              <div class="campo">
+                <label>Nome impresso</label>
+                <input type="text" id="novo-cartao-nome" />
+              </div>
+              <div class="campo">
+                <label>Bandeira</label>
+                <select id="novo-cartao-bandeira">
+                  <option value="">Selecione</option>
+                  <option>Visa</option>
+                  <option>Mastercard</option>
+                  <option>Elo</option>
+                  <option>American Express</option>
+                </select>
+              </div>
+              <div class="campo">
+                <label>Código de segurança</label>
+                <input
+                  type="text"
+                  id="novo-cartao-cvv"
+                  maxlength="4"
+                  placeholder="000"
+                />
+              </div>
+            </div>
 
-                    <p class="aviso-regra">
-                        <i class="fa-solid fa-circle-info"></i>
-                        O valor mínimo por cartão é de R$ 10,00. Marque o(s) cartão(ões) que deseja usar e informe o valor em cada um.
-                    </p>
-                </div>
+            <button
+              type="button"
+              class="btn-aplicar-cupom"
+              onclick="adicionarNovoCartao()"
+            >
+              Adicionar cartão
+            </button>
+          </div>
 
-                <!-- RF0036: cadastrar novo cartão na hora -->
-                <div class="bloco-pagamento">
-                    <h3><i class="fa-solid fa-plus"></i> Adicionar novo cartão</h3>
+          <!-- RF0037 / RN0033 / RN0035 / RN0036: cupons -->
+          <div class="bloco-pagamento">
+            <h3><i class="fa-solid fa-tag"></i> Cupons</h3>
 
-                    <div class="form-grid-pagamento">
-                        <div class="campo campo-largo-pagamento">
-                            <label>Número do cartão</label>
-                            <input type="text" id="novo-cartao-numero" placeholder="0000 0000 0000 0000">
-                        </div>
-                        <div class="campo">
-                            <label>Nome impresso</label>
-                            <input type="text" id="novo-cartao-nome">
-                        </div>
-                        <div class="campo">
-                            <label>Bandeira</label>
-                            <select id="novo-cartao-bandeira">
-                                <option value="">Selecione</option>
-                                <option>Visa</option>
-                                <option>Mastercard</option>
-                                <option>Elo</option>
-                                <option>American Express</option>
-                            </select>
-                        </div>
-                        <div class="campo">
-                            <label>Código de segurança</label>
-                            <input type="text" id="novo-cartao-cvv" maxlength="4" placeholder="000">
-                        </div>
-                    </div>
-
-                    <button type="button" class="btn-aplicar-cupom" onclick="adicionarNovoCartao()">Adicionar cartão</button>
-                </div>
-
-                <!-- RF0037 / RN0033 / RN0035 / RN0036: cupons -->
-                <div class="bloco-pagamento">
-                    <h3><i class="fa-solid fa-tag"></i> Cupons</h3>
-
-                    <div class="campo-cupom-pagamento">
-                        <label>Código do cupom (promocional ou de troca)</label>
-                        <div class="cupom-linha">
-                            <input type="text" id="input-cupom" placeholder="Ex: TWINGO10">
-                            <button type="button" class="btn-aplicar-cupom" onclick="aplicarCupom()">Aplicar</button>
-                        </div>
-                        <p class="aviso-regra">
-                            <i class="fa-solid fa-circle-info"></i>
-                            Apenas um cupom promocional pode ser usado por compra.
-                        </p>
-                        <p id="erro-cupom" class="mensagem-erro"></p>
-                    </div>
-
-                    <div class="cupons-aplicados" id="cupons-aplicados">
-                        <!-- Preenchido dinamicamente por pagamento.js -->
-                    </div>
-                </div>
-
-            </section>
-
-            <aside class="pagamento-resumo">
-                <h3>Resumo do pagamento</h3>
-
-                <div class="resumo-linha">
-                    <span>Subtotal</span>
-                    <span id="resumo-subtotal">R$ 0,00</span>
-                </div>
-                <div class="resumo-linha">
-                    <span>Frete</span>
-                    <span id="resumo-frete">R$ 0,00</span>
-                </div>
-                <div class="resumo-linha">
-                    <span>Cupons aplicados</span>
-                    <span id="resumo-desconto">— R$ 0,00</span>
-                </div>
-                <div class="resumo-linha resumo-total">
-                    <span>Restante a pagar nos cartões</span>
-                    <span id="resumo-total">R$ 0,00</span>
-                </div>
-
-                <p id="resumo-excedente" class="aviso-regra" style="display: none;"></p>
-
-                <p id="erro-pagamento" class="mensagem-erro"></p>
-
-                <button type="button" class="btn-finalizar-pagamento" onclick="finalizarCompra()">
-                    <i class="fa-solid fa-lock"></i> Finalizar compra
+            <div class="campo-cupom-pagamento">
+              <label>Código do cupom (promocional ou de troca)</label>
+              <div class="cupom-linha">
+                <input
+                  type="text"
+                  id="input-cupom"
+                  placeholder="Ex: TWINGO10"
+                />
+                <button
+                  type="button"
+                  class="btn-aplicar-cupom"
+                  onclick="aplicarCupom()"
+                >
+                  Aplicar
                 </button>
-            </aside>
+              </div>
+              <p class="aviso-regra">
+                <i class="fa-solid fa-circle-info"></i>
+                Apenas um cupom promocional pode ser usado por compra.
+              </p>
+              <p id="erro-cupom" class="mensagem-erro"></p>
+            </div>
 
-        </div>
+            <div class="cupons-aplicados" id="cupons-aplicados">
+              <!-- Preenchido dinamicamente por pagamento.js -->
+            </div>
+          </div>
+        </section>
+
+        <aside class="pagamento-resumo">
+          <h3>Resumo do pagamento</h3>
+
+          <div class="resumo-linha">
+            <span>Subtotal</span>
+            <span id="resumo-subtotal">R$ 0,00</span>
+          </div>
+          <div class="resumo-linha">
+            <span>Frete</span>
+            <span id="resumo-frete">R$ 0,00</span>
+          </div>
+          <div class="resumo-linha">
+            <span>Cupons aplicados</span>
+            <span id="resumo-desconto">— R$ 0,00</span>
+          </div>
+          <div class="resumo-linha resumo-total">
+            <span>Restante a pagar nos cartões</span>
+            <span id="resumo-total">R$ 0,00</span>
+          </div>
+
+          <p
+            id="resumo-excedente"
+            class="aviso-regra"
+            style="display: none"
+          ></p>
+
+          <p id="erro-pagamento" class="mensagem-erro"></p>
+
+          <button
+            type="button"
+            class="btn-finalizar-pagamento"
+            onclick="finalizarCompra()"
+          >
+            <i class="fa-solid fa-lock"></i> Finalizar compra
+          </button>
+        </aside>
+      </div>
     </main>
 
     <footer class="rodape">
-        <p>2026 TwingoHub.</p>
+      <p>2026 TwingoHub.</p>
     </footer>
 
     <script src="/js/cuponsLocal.js"></script>
     <script src="/js/carrinhoLocal.js"></script>
     <script src="/js/pagamento.js"></script>
-</body>
+  </body>
 </html>

@@ -1,146 +1,310 @@
 .twchat-botao {
-    position: fixed;
-    right: 24px;
-    bottom: 24px;
-    z-index: 1000;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    height: 56px;
-    min-width: 56px;
-    padding: 0 18px;
-    border: 0;
-    border-radius: 28px;
-    background: #007442;
-    color: #fff;
-    font: inherit;
-    font-weight: 600;
-    cursor: pointer;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
-    transition: transform 0.15s ease, background 0.15s ease;
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 56px;
+  min-width: 56px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 28px;
+  background: #007442;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+  transition:
+    transform 0.15s ease,
+    background 0.15s ease;
 }
-.twchat-botao i { font-size: 1.4rem; }
-.twchat-botao:hover { background: #005c34; transform: translateY(-2px); }
+.twchat-botao i {
+  font-size: 1.4rem;
+}
+.twchat-botao:hover {
+  background: #005c34;
+  transform: translateY(-2px);
+}
 .twchat-botao:focus-visible,
 .twchat-fechar:focus-visible,
 .twchat-enviar:focus-visible,
 .twchat-btn-feedback:focus-visible,
-.twchat-btn-secundario:focus-visible { outline: 3px solid #ffb400; outline-offset: 2px; }
+.twchat-btn-secundario:focus-visible {
+  outline: 3px solid #ffb400;
+  outline-offset: 2px;
+}
 
 @media (max-width: 600px) {
-    .twchat-botao { right: 16px; bottom: 16px; padding: 0; width: 56px; justify-content: center; }
-    .twchat-botao-texto { display: none; }
+  .twchat-botao {
+    right: 16px;
+    bottom: 16px;
+    padding: 0;
+    width: 56px;
+    justify-content: center;
+  }
+  .twchat-botao-texto {
+    display: none;
+  }
 }
 
 .twchat-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 1100;
-    display: flex;
-    align-items: flex-end;
-    justify-content: flex-end;
-    padding: 24px;
-    background: rgba(0, 0, 0, 0.45);
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.45);
 }
-.twchat-overlay[hidden] { display: none; }
-body.twchat-aberto { overflow: hidden; }
+.twchat-overlay[hidden] {
+  display: none;
+}
+body.twchat-aberto {
+  overflow: hidden;
+}
 
 .twchat-caixa {
-    display: flex;
-    flex-direction: column;
-    width: 420px;
-    max-width: 100%;
-    height: min(640px, 100%);
-    background: #fff;
-    border-radius: 12px;
-    overflow: hidden;
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
-    color: #1d1d1d;
+  display: flex;
+  flex-direction: column;
+  width: 420px;
+  max-width: 100%;
+  height: min(640px, 100%);
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+  color: #1d1d1d;
 }
 
 @media (max-width: 600px) {
-    .twchat-overlay { padding: 0; }
-    .twchat-caixa { width: 100%; height: 100%; border-radius: 0; }
+  .twchat-overlay {
+    padding: 0;
+  }
+  .twchat-caixa {
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+  }
 }
 
 .twchat-cabecalho {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 12px 16px;
-    background: #007442;
-    color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  background: #007442;
+  color: #fff;
 }
-.twchat-cabecalho-info { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.twchat-cabecalho-info > i { font-size: 1.6rem; }
-.twchat-cabecalho h2 { margin: 0; font-size: 1.05rem; }
-.twchat-subtitulo { display: block; font-size: 0.8rem; opacity: 0.9; }
+.twchat-cabecalho-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.twchat-cabecalho-info > i {
+  font-size: 1.6rem;
+}
+.twchat-cabecalho h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+.twchat-subtitulo {
+  display: block;
+  font-size: 0.8rem;
+  opacity: 0.9;
+}
 .twchat-fechar {
-    flex: none;
-    width: 36px;
-    height: 36px;
-    border: 0;
-    border-radius: 50%;
-    background: transparent;
-    color: #fff;
-    font-size: 1.7rem;
-    line-height: 1;
-    cursor: pointer;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #fff;
+  font-size: 1.7rem;
+  line-height: 1;
+  cursor: pointer;
 }
-.twchat-fechar:hover { background: rgba(255, 255, 255, 0.18); }
+.twchat-fechar:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
 
-.twchat-preferencias { padding: 8px 16px; border-bottom: 1px solid #dde1e5; background: #f6f8f7; font-size: 0.9rem; }
-.twchat-preferencias[hidden] { display: none; }
-.twchat-preferencias summary { cursor: pointer; font-weight: 600; color: #007442; }
-.twchat-preferencias form { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
-.twchat-preferencias label { display: flex; flex-direction: column; gap: 3px; font-size: 0.8rem; }
+.twchat-preferencias {
+  padding: 8px 16px;
+  border-bottom: 1px solid #dde1e5;
+  background: #f6f8f7;
+  font-size: 0.9rem;
+}
+.twchat-preferencias[hidden] {
+  display: none;
+}
+.twchat-preferencias summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: #007442;
+}
+.twchat-preferencias form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+.twchat-preferencias label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 0.8rem;
+}
 .twchat-preferencias input,
-.twchat-preferencias select { padding: 6px; border: 1px solid #b8bec6; border-radius: 4px; font: inherit; }
-.twchat-pref-linha { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; }
+.twchat-preferencias select {
+  padding: 6px;
+  border: 1px solid #b8bec6;
+  border-radius: 4px;
+  font: inherit;
+}
+.twchat-pref-linha {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
 
-.twchat-mensagens { flex: 1; overflow-y: auto; padding: 14px 16px; background: #f1f3f2; }
+.twchat-mensagens {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 16px;
+  background: #f1f3f2;
+}
 
 .twchat-msg {
-    max-width: 85%;
-    margin: 0 0 10px;
-    padding: 9px 12px;
-    border-radius: 12px;
-    line-height: 1.4;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
+  max-width: 85%;
+  margin: 0 0 10px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
-.twchat-msg-assistente { margin-right: auto; background: #fff; border: 1px solid #dde1e5; border-bottom-left-radius: 3px; }
-.twchat-msg-cliente { margin-left: auto; background: #cfe9da; border-bottom-right-radius: 3px; }
-.twchat-msg-digitando { color: #666; font-style: italic; }
-.twchat-msg-erro { background: #fdecea; border-color: #f0b8b3; color: #7a1c14; }
+.twchat-msg-assistente {
+  margin-right: auto;
+  background: #fff;
+  border: 1px solid #dde1e5;
+  border-bottom-left-radius: 3px;
+}
+.twchat-msg-cliente {
+  margin-left: auto;
+  background: #cfe9da;
+  border-bottom-right-radius: 3px;
+}
+.twchat-msg-digitando {
+  color: #666;
+  font-style: italic;
+}
+.twchat-msg-erro {
+  background: #fdecea;
+  border-color: #f0b8b3;
+  color: #7a1c14;
+}
 
-.twchat-pecas { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.twchat-peca { padding: 3px 9px; border: 1px solid #007442; border-radius: 12px; background: #eaf5ef; font-size: 0.8rem; }
+.twchat-pecas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.twchat-peca {
+  padding: 3px 9px;
+  border: 1px solid #007442;
+  border-radius: 12px;
+  background: #eaf5ef;
+  font-size: 0.8rem;
+}
 
-.twchat-feedback { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; font-size: 0.78rem; color: #555; }
-.twchat-btn-feedback { padding: 3px 10px; border: 1px solid #b8bec6; border-radius: 14px; background: #fff; font: inherit; font-size: 0.78rem; cursor: pointer; }
-.twchat-btn-feedback:hover { background: #f1f3f2; }
-.twchat-btn-util.ativo { background: #007442; border-color: #007442; color: #fff; }
-.twchat-btn-nao-util.ativo { background: #b3261e; border-color: #b3261e; color: #fff; }
-.twchat-feedback-ok { color: #007442; font-weight: 600; }
+.twchat-feedback {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 0.78rem;
+  color: #555;
+}
+.twchat-btn-feedback {
+  padding: 3px 10px;
+  border: 1px solid #b8bec6;
+  border-radius: 14px;
+  background: #fff;
+  font: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+.twchat-btn-feedback:hover {
+  background: #f1f3f2;
+}
+.twchat-btn-util.ativo {
+  background: #007442;
+  border-color: #007442;
+  color: #fff;
+}
+.twchat-btn-nao-util.ativo {
+  background: #b3261e;
+  border-color: #b3261e;
+  color: #fff;
+}
+.twchat-feedback-ok {
+  color: #007442;
+  font-weight: 600;
+}
 
-.twchat-entrada-area { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid #dde1e5; background: #fff; }
-.twchat-entrada-area input { flex: 1; min-width: 0; padding: 10px 12px; border: 1px solid #b8bec6; border-radius: 20px; font: inherit; }
-.twchat-entrada-area input:disabled { background: #eee; }
+.twchat-entrada-area {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px;
+  border-top: 1px solid #dde1e5;
+  background: #fff;
+}
+.twchat-entrada-area input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid #b8bec6;
+  border-radius: 20px;
+  font: inherit;
+}
+.twchat-entrada-area input:disabled {
+  background: #eee;
+}
 .twchat-enviar {
-    flex: none;
-    width: 42px;
-    height: 42px;
-    border: 0;
-    border-radius: 50%;
-    background: #007442;
-    color: #fff;
-    cursor: pointer;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border: 0;
+  border-radius: 50%;
+  background: #007442;
+  color: #fff;
+  cursor: pointer;
 }
-.twchat-enviar:disabled { background: #8aa99b; cursor: not-allowed; }
-.twchat-btn-secundario { padding: 6px 14px; border: 1px solid #007442; border-radius: 4px; background: #fff; color: #007442; font: inherit; cursor: pointer; }
+.twchat-enviar:disabled {
+  background: #8aa99b;
+  cursor: not-allowed;
+}
+.twchat-btn-secundario {
+  padding: 6px 14px;
+  border: 1px solid #007442;
+  border-radius: 4px;
+  background: #fff;
+  color: #007442;
+  font: inherit;
+  cursor: pointer;
+}
 
 @media (prefers-reduced-motion: reduce) {
-    .twchat-botao { transition: none; }
+  .twchat-botao {
+    transition: none;
+  }
 }

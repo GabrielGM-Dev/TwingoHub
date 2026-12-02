@@ -1,19 +1,36 @@
-
 function criarPedido(produto, quantidade) {
-  return cy.prepararClienteDeCompra({ cartoes: 1 }).then(({ cliente, enderecoId, cartoes }) => {
-    const itens = [{ produto, quantidade }];
+  return cy
+    .prepararClienteDeCompra({ cartoes: 1 })
+    .then(({ cliente, enderecoId, cartoes }) => {
+      const itens = [{ produto, quantidade }];
 
-    return cy.calcularCompraViaApi(enderecoId, itens).then(({ valorCompra }) => {
       return cy
-        .request("POST", "/api/pedidos", {
-          clienteId: cliente.id,
-          enderecoEntregaId: enderecoId,
-          itens: [{ produtoId: produto.id, nomeProduto: produto.nome, quantidade, precoUnitario: produto.preco }],
-          pagamentos: [{ tipo: "cartao", cartaoId: cartoes[0].id, numeroFinal4: "4321", valor: valorCompra }],
-        })
-        .then(({ body }) => ({ cliente, pedidoId: body.pedidoId }));
+        .calcularCompraViaApi(enderecoId, itens)
+        .then(({ valorCompra }) => {
+          return cy
+            .request("POST", "/api/pedidos", {
+              clienteId: cliente.id,
+              enderecoEntregaId: enderecoId,
+              itens: [
+                {
+                  produtoId: produto.id,
+                  nomeProduto: produto.nome,
+                  quantidade,
+                  precoUnitario: produto.preco,
+                },
+              ],
+              pagamentos: [
+                {
+                  tipo: "cartao",
+                  cartaoId: cartoes[0].id,
+                  numeroFinal4: "4321",
+                  valor: valorCompra,
+                },
+              ],
+            })
+            .then(({ body }) => ({ cliente, pedidoId: body.pedidoId }));
+        });
     });
-  });
 }
 
 function criarPedidoEntregue(produto, quantidade) {
@@ -39,7 +56,11 @@ describe("Troca de Pedido", () => {
           cy.request({
             method: "POST",
             url: `/api/pedidos/${pedidoId}/trocas`,
-            body: { clienteId: cliente.id, itens: [pedido.itens[0].id], motivo: "Produto com defeito" },
+            body: {
+              clienteId: cliente.id,
+              itens: [pedido.itens[0].id],
+              motivo: "Produto com defeito",
+            },
             failOnStatusCode: false,
           }).then((resposta) => {
             expect(resposta.status).to.eq(409);
@@ -56,7 +77,10 @@ describe("Troca de Pedido", () => {
         cy.visit(`/pedidos-cliente?id=${cliente.id}`);
         cy.get(".pedido-card").should("contain", "Entregue");
         cy.get(".btn-solicitar-troca").click();
-        cy.get('#modal-troca-itens input[type="checkbox"]').should("have.length", 3);
+        cy.get('#modal-troca-itens input[type="checkbox"]').should(
+          "have.length",
+          3,
+        );
 
         cy.get('#modal-troca-itens input[type="checkbox"]').first().check();
         cy.get("#motivo-troca").select("Produto com defeito");
@@ -74,7 +98,10 @@ describe("Troca de Pedido", () => {
   it("CT03 - RF0041/RF0042/RF0044/RF0045/RN0046 - Deve solicitar, autorizar e receber a troca, avisar o cliente e gerar o cupom", () => {
     cy.produtosParaCompra().then(([p1]) => {
       criarPedidoEntregue(p1, 1).then(({ cliente }) => {
-        cy.request(`/api/produtos/${p1.id}`).its("body.quantidade_estoque").then(Number).as("estoqueAposVenda");
+        cy.request(`/api/produtos/${p1.id}`)
+          .its("body.quantidade_estoque")
+          .then(Number)
+          .as("estoqueAposVenda");
 
         cy.visit(`/pedidos-cliente?id=${cliente.id}`);
         cy.get(".btn-solicitar-troca").click();
@@ -85,17 +112,23 @@ describe("Troca de Pedido", () => {
         cy.wait(1000);
 
         cy.visit("/admin/trocas");
-        cy.contains("#corpo-tabela-trocas tr", cliente.nome).contains("button", "ver").click();
+        cy.contains("#corpo-tabela-trocas tr", cliente.nome)
+          .contains("button", "ver")
+          .click();
         cy.contains("#acao-autorizar button", "Autorizar troca").click();
         cy.get("#modal-status-atual").should("contain", "Troca autorizada");
         cy.wait(1000);
 
         cy.visit(`/notificacoes?id=${cliente.id}`);
-        cy.get(".notificacao-item").should("have.length", 1).and("contain", "foi autorizada");
+        cy.get(".notificacao-item")
+          .should("have.length", 1)
+          .and("contain", "foi autorizada");
         cy.wait(1000);
 
         cy.visit("/admin/trocas");
-        cy.contains("#corpo-tabela-trocas tr", cliente.nome).contains("button", "ver").click();
+        cy.contains("#corpo-tabela-trocas tr", cliente.nome)
+          .contains("button", "ver")
+          .click();
         cy.get("#retorna-estoque").check();
         cy.contains("#acao-confirmar button", "Confirmar recebimento").click();
         cy.get("#resumo-finalizado").should("contain", "Cupom de troca");
@@ -108,7 +141,10 @@ describe("Troca de Pedido", () => {
         cy.get(".pedido-card").should("contain", "Trocado");
 
         cy.get("@estoqueAposVenda").then((estoqueAposVenda) => {
-          cy.request(`/api/produtos/${p1.id}`).its("body.quantidade_estoque").then(Number).should("eq", estoqueAposVenda + 1);
+          cy.request(`/api/produtos/${p1.id}`)
+            .its("body.quantidade_estoque")
+            .then(Number)
+            .should("eq", estoqueAposVenda + 1);
         });
       });
     });
@@ -128,13 +164,22 @@ describe("Troca de Pedido", () => {
             const trocaId = body.trocaIds[0];
 
             cy.request("PATCH", `/api/admin/trocas/${trocaId}/autorizar`);
-            cy.request("PATCH", `/api/admin/trocas/${trocaId}/confirmar-recebimento`, { retornaEstoque: true }).then(({ body: recebimento }) => {
+            cy.request(
+              "PATCH",
+              `/api/admin/trocas/${trocaId}/confirmar-recebimento`,
+              { retornaEstoque: true },
+            ).then(({ body: recebimento }) => {
               const cupomTroca = recebimento.cupom;
 
-              cy.abrirPagamentoComItens(cliente.id, [{ produto: p1, quantidade: 1 }]);
+              cy.abrirPagamentoComItens(cliente.id, [
+                { produto: p1, quantidade: 1 },
+              ]);
               cy.get("#input-cupom").type(cupomTroca.codigo);
               cy.contains("button", "Aplicar").click();
-              cy.get(".tag-cupom-aplicado").should("contain", cupomTroca.codigo);
+              cy.get(".tag-cupom-aplicado").should(
+                "contain",
+                cupomTroca.codigo,
+              );
               cy.wait(1000);
 
               cy.intercept("POST", "**/api/pedidos").as("criarPedido");
@@ -142,13 +187,17 @@ describe("Troca de Pedido", () => {
 
               cy.wait("@criarPedido").then(({ response }) => {
                 expect(response.statusCode).to.eq(201);
-                expect(Number(response.body.cupomTrocaGerado.valor)).to.be.greaterThan(0);
+                expect(
+                  Number(response.body.cupomTrocaGerado.valor),
+                ).to.be.greaterThan(0);
               });
 
               cy.request({
                 url: `/api/cupons/${cupomTroca.codigo}?clienteId=${cliente.id}`,
                 failOnStatusCode: false,
-              }).its("status").should("eq", 400);
+              })
+                .its("status")
+                .should("eq", 400);
             });
           });
         });

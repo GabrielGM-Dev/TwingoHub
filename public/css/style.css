@@ -1,36 +1,38 @@
-@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&display=swap");
 
 :root {
-    --cor-fundo: #fffff7;
-    --cor-texto: #1f1e1e;
-    --cor-principal: #007442;
-    --cor-secundaria: #a6d4c2;
-    --cor-detalhe: #bfff00;
-    --cor-atencao: #ed2b00;
-    --cor-realce: #ffb400;
-    --cor-cupom: #230271;
-    --fonte-display: 'Barlow Condensed', sans-serif;
-    --fonte-body: 'Barlow', sans-serif;
+  --cor-fundo: #fffff7;
+  --cor-texto: #1f1e1e;
+  --cor-principal: #007442;
+  --cor-secundaria: #a6d4c2;
+  --cor-detalhe: #bfff00;
+  --cor-atencao: #ed2b00;
+  --cor-realce: #ffb400;
+  --cor-cupom: #230271;
+  --fonte-display: "Barlow Condensed", sans-serif;
+  --fonte-body: "Barlow", sans-serif;
 }
 
 * {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
-h1, h2, h3 {
-    font-family: var(--fonte-display);
+h1,
+h2,
+h3 {
+  font-family: var(--fonte-display);
 }
 
 body {
-    background-color: var(--cor-fundo);
-    color: var(--cor-texto);
-    font-family: var(--fonte-body);
+  background-color: var(--cor-fundo);
+  color: var(--cor-texto);
+  font-family: var(--fonte-body);
 }
 
 button {
-    background-color: var(--cor-realce);
-    color: var(--cor-texto);
-    cursor: pointer;
+  background-color: var(--cor-realce);
+  color: var(--cor-texto);
+  cursor: pointer;
 }

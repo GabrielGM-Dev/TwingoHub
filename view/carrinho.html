@@ -1,122 +1,144 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Carrinho TwingoHub</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="/css/style.css">
-    <link rel="stylesheet" href="/css/home.css">
-    <link rel="stylesheet" href="/css/carrinho.css">
-    <link rel="stylesheet" href="/css/loja.css">
-</head>
-<body>
-
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/home.css" />
+    <link rel="stylesheet" href="/css/carrinho.css" />
+    <link rel="stylesheet" href="/css/loja.css" />
+  </head>
+  <body>
     <header class="topo">
-        <div class="topo-container">
-            <h1 class="logo">TwingoHub</h1>
+      <div class="topo-container">
+        <h1 class="logo">TwingoHub</h1>
 
-            <nav class="menu">
-                <a href="/home">Início</a>
+        <nav class="menu">
+          <a href="/home">Início</a>
 
-                <div class="dropdown">
-                    <a href="#" class="dropdown-titulo">Categorias ▾</a>
-                    <div class="dropdown-conteudo">
-                        <a href="/categoria?nome=Motor">Motor</a>
-                        <a href="/categoria?nome=Freios">Freios</a>
-                        <a href="/categoria?nome=Suspensão">Suspensão</a>
-                        <a href="/categoria?nome=Elétrica">Elétrica</a>
-                        <a href="/categoria?nome=Carroceria">Carroceria</a>
-                        <a href="/categoria?nome=Interior">Interior</a>
-                    </div>
-                </div>
-            </nav>
-
-            <div class="busca">
-                <input type="text" placeholder="Buscar peças..." class="busca-input">
-                <button type="button" class="busca-btn">
-                    <i class="fa-solid fa-magnifying-glass"></i>
-                </button>
+          <div class="dropdown">
+            <a href="#" class="dropdown-titulo">Categorias ▾</a>
+            <div class="dropdown-conteudo">
+              <a href="/categoria?nome=Motor">Motor</a>
+              <a href="/categoria?nome=Freios">Freios</a>
+              <a href="/categoria?nome=Suspensão">Suspensão</a>
+              <a href="/categoria?nome=Elétrica">Elétrica</a>
+              <a href="/categoria?nome=Carroceria">Carroceria</a>
+              <a href="/categoria?nome=Interior">Interior</a>
             </div>
+          </div>
+        </nav>
 
-            <div class="topo-acoes">
-                <a href="/carrinho" class="icone-acao" title="Carrinho">
-                    <i class="fa-solid fa-cart-shopping"></i>
-                </a>
-
-                <a href="/notificacoes" class="icone-acao" title="Notificações">
-                    <i class="fa-solid fa-bell"></i>
-                </a>
-
-                <a href="/perfil" class="icone-acao" title="Meu perfil">
-                    <i class="fa-solid fa-user"></i>
-                </a>
-                <a href="/login" class="btn-login">Entrar</a>
-            </div>
+        <div class="busca">
+          <input
+            type="text"
+            placeholder="Buscar peças..."
+            class="busca-input"
+          />
+          <button type="button" class="busca-btn">
+            <i class="fa-solid fa-magnifying-glass"></i>
+          </button>
         </div>
+
+        <div class="topo-acoes">
+          <a href="/carrinho" class="icone-acao" title="Carrinho">
+            <i class="fa-solid fa-cart-shopping"></i>
+          </a>
+
+          <a href="/notificacoes" class="icone-acao" title="Notificações">
+            <i class="fa-solid fa-bell"></i>
+          </a>
+
+          <a href="/perfil" class="icone-acao" title="Meu perfil">
+            <i class="fa-solid fa-user"></i>
+          </a>
+          <a href="/login" class="btn-login">Entrar</a>
+        </div>
+      </div>
     </header>
 
     <main class="carrinho-container">
-        <h2 class="carrinho-titulo">Meu Carrinho</h2>
+      <h2 class="carrinho-titulo">Meu Carrinho</h2>
 
-        <div class="carrinho-layout">
+      <div class="carrinho-layout">
+        <section class="carrinho-itens" id="area-carrinho">
+          <div id="avisos-carrinho"></div>
+          <p class="item-aviso" id="aviso-prazo" style="display: none"></p>
+          <div id="lista-itens"></div>
+        </section>
 
-            <section class="carrinho-itens" id="area-carrinho">
-                <div id="avisos-carrinho"></div>
-                <p class="item-aviso" id="aviso-prazo" style="display: none"></p>
-                <div id="lista-itens"></div>
-            </section>
+        <aside class="carrinho-resumo">
+          <h3>Resumo do pedido</h3>
 
-            <aside class="carrinho-resumo">
-                <h3>Resumo do pedido</h3>
+          <div class="campo-cupom">
+            <input type="text" id="input-cupom" placeholder="Código do cupom" />
+            <button
+              type="button"
+              class="btn-aplicar-cupom"
+              id="btn-aplicar-cupom"
+            >
+              Aplicar
+            </button>
+          </div>
+          <p class="erro-cupom" id="erro-cupom"></p>
+          <div class="cupons-aplicados" id="cupons-aplicados"></div>
 
-                <div class="campo-cupom">
-                    <input type="text" id="input-cupom" placeholder="Código do cupom">
-                    <button type="button" class="btn-aplicar-cupom" id="btn-aplicar-cupom">Aplicar</button>
-                </div>
-                <p class="erro-cupom" id="erro-cupom"></p>
-                <div class="cupons-aplicados" id="cupons-aplicados"></div>
+          <div class="campo-frete">
+            <label for="endereco-frete">Calcular frete para</label>
+            <select id="endereco-frete">
+              <option value="">Carregando endereços...</option>
+            </select>
+            <button
+              type="button"
+              class="btn-calcular-frete"
+              id="btn-calcular-frete"
+            >
+              Calcular
+            </button>
+          </div>
 
-                <div class="campo-frete">
-                    <label for="endereco-frete">Calcular frete para</label>
-                    <select id="endereco-frete">
-                        <option value="">Carregando endereços...</option>
-                    </select>
-                    <button type="button" class="btn-calcular-frete" id="btn-calcular-frete">Calcular</button>
-                </div>
+          <div class="resumo-linha">
+            <span>Subtotal</span>
+            <span id="resumo-subtotal">R$ 0,00</span>
+          </div>
+          <div class="resumo-linha">
+            <span>Frete</span>
+            <span id="resumo-frete">—</span>
+          </div>
+          <div class="resumo-linha">
+            <span>Desconto (cupom)</span>
+            <span id="resumo-desconto">— R$ 0,00</span>
+          </div>
+          <div class="resumo-linha resumo-total">
+            <span>Total</span>
+            <span id="resumo-total">R$ 0,00</span>
+          </div>
 
-                <div class="resumo-linha">
-                    <span>Subtotal</span>
-                    <span id="resumo-subtotal">R$ 0,00</span>
-                </div>
-                <div class="resumo-linha">
-                    <span>Frete</span>
-                    <span id="resumo-frete">—</span>
-                </div>
-                <div class="resumo-linha">
-                    <span>Desconto (cupom)</span>
-                    <span id="resumo-desconto">— R$ 0,00</span>
-                </div>
-                <div class="resumo-linha resumo-total">
-                    <span>Total</span>
-                    <span id="resumo-total">R$ 0,00</span>
-                </div>
+          <p
+            class="aviso-excedente"
+            id="resumo-excedente"
+            style="display: none"
+          ></p>
 
-                <p class="aviso-excedente" id="resumo-excedente" style="display: none"></p>
-
-                <!-- O href é ajustado pelo carrinho.js para /pagamento?id=<cliente do carrinho> -->
-                <a href="/pagamento" class="btn-finalizar" id="btn-finalizar">Finalizar compra</a>
-            </aside>
-
-        </div>
+          <!-- O href é ajustado pelo carrinho.js para /pagamento?id=<cliente do carrinho> -->
+          <a href="/pagamento" class="btn-finalizar" id="btn-finalizar"
+            >Finalizar compra</a
+          >
+        </aside>
+      </div>
     </main>
 
     <footer class="rodape">
-        <p>2026 TwingoHub.</p>
+      <p>2026 TwingoHub.</p>
     </footer>
 
     <script src="/js/loja.js"></script>
     <script src="/js/cuponsLocal.js"></script>
     <script src="/js/carrinho.js"></script>
-</body>
+  </body>
 </html>

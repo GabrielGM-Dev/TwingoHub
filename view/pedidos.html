@@ -79,7 +79,11 @@
             <!-- Preenchido por pedidos.js -->
           </tbody>
         </table>
-        <p class="sem-resultados" id="sem-resultados-pedidos" style="display: none">
+        <p
+          class="sem-resultados"
+          id="sem-resultados-pedidos"
+          style="display: none"
+        >
           Nenhum pedido encontrado.
         </p>
       </section>
@@ -93,7 +97,9 @@
           <p><strong>Cliente:</strong> <span id="modal-cliente"></span></p>
           <p><strong>Data:</strong> <span id="modal-data"></span></p>
           <p><strong>Total:</strong> <span id="modal-total"></span></p>
-          <p><strong>Status atual:</strong> <span id="modal-status-atual"></span></p>
+          <p>
+            <strong>Status atual:</strong> <span id="modal-status-atual"></span>
+          </p>
           <p id="modal-motivo-linha" style="display: none">
             <strong>Motivo:</strong> <span id="modal-motivo"></span>
           </p>
@@ -103,21 +109,33 @@
 
         <!-- RN0037 e RN0038: valida a forma de pagamento e aprova ou reprova -->
         <div class="acao-troca" id="acao-validar">
-          <button type="button" class="btn-salvar btn-largura-total" onclick="validarPagamento()">
+          <button
+            type="button"
+            class="btn-salvar btn-largura-total"
+            onclick="validarPagamento()"
+          >
             Validar pagamento
           </button>
         </div>
 
         <!-- RF0039 e RN0039 -->
         <div class="acao-troca" id="acao-despachar">
-          <button type="button" class="btn-salvar btn-largura-total" onclick="despacharPedido()">
+          <button
+            type="button"
+            class="btn-salvar btn-largura-total"
+            onclick="despacharPedido()"
+          >
             Em transporte
           </button>
         </div>
 
         <!-- RF0040 e RN0040 -->
         <div class="acao-troca" id="acao-entregar">
-          <button type="button" class="btn-salvar btn-largura-total" onclick="entregarPedido()">
+          <button
+            type="button"
+            class="btn-salvar btn-largura-total"
+            onclick="entregarPedido()"
+          >
             Confirmar entrega
           </button>
         </div>

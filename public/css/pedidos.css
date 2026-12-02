@@ -1,84 +1,86 @@
-/* ---- Badges de status ---- */
+/* Badges de status */
 .status-badge {
-    display: inline-block;
-    padding: 4px 12px;
-    border-radius: 20px;
-    font-size: 12px;
-    font-weight: 600;
-    text-transform: uppercase;
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
 }
 
 .status-pendente {
-    background-color: #fff3cd;
-    color: #8a6d00;
+  background-color: #fff3cd;
+  color: #8a6d00;
 }
 
 .status-enviado {
-    background-color: #cfe2ff;
-    color: #0a3d91;
+  background-color: #cfe2ff;
+  color: #0a3d91;
 }
 
 .status-entregue {
-    background-color: #d1e7dd;
-    color: #0f5132;
+  background-color: #d1e7dd;
+  color: #0f5132;
 }
 
 .status-cancelado {
-    background-color: #f8d7da;
-    color: #842029;
+  background-color: #f8d7da;
+  color: #842029;
 }
 
-/* ---- Detalhes do pedido no modal ---- */
+/* Detalhes do pedido no modal */
 .detalhe-pedido {
-    margin-bottom: 20px;
-    padding: 16px;
-    background-color: var(--cor-fundo);
-    border-radius: 6px;
+  margin-bottom: 20px;
+  padding: 16px;
+  background-color: var(--cor-fundo);
+  border-radius: 6px;
 }
 
 .detalhe-pedido p {
-    margin-bottom: 6px;
-    font-size: 14px;
+  margin-bottom: 6px;
+  font-size: 14px;
 }
 
 .detalhe-pedido p:last-child {
-    margin-bottom: 0;
+  margin-bottom: 0;
 }
 
 #status-pedido {
-    width: 100%;
-    padding: 10px;
-    border: 1px solid var(--cor-secundaria);
-    border-radius: 4px;
-    font-size: 14px;
-    font-family: var(--fonte-body);
+  width: 100%;
+  padding: 10px;
+  border: 1px solid var(--cor-secundaria);
+  border-radius: 4px;
+  font-size: 14px;
+  font-family: var(--fonte-body);
 }
 
 .barra-filtros {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 12px; margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
 }
-.barra-filtros select, .barra-filtros input {
-    padding: 8px 12px;
-    border: 1px solid var(--cor-secundaria);
-    border-radius: 6px;
-    background-color: var(--cor-fundo);
+.barra-filtros select,
+.barra-filtros input {
+  padding: 8px 12px;
+  border: 1px solid var(--cor-secundaria);
+  border-radius: 6px;
+  background-color: var(--cor-fundo);
 }
-.mensagem-erro { 
-    color: var(--cor-atencao);
-    font-size: 13px;
-    min-height: 18px;
-    margin: 8px 0;
+.mensagem-erro {
+  color: var(--cor-atencao);
+  font-size: 13px;
+  min-height: 18px;
+  margin: 8px 0;
 }
-.mensagem-ok { 
-    color: var(--cor-principal);
-    font-size: 13px;
-    min-height: 18px;
-    margin: 8px 0; 
+.mensagem-ok {
+  color: var(--cor-principal);
+  font-size: 13px;
+  min-height: 18px;
+  margin: 8px 0;
 }
-.sem-resultados { 
-    padding: 16px;
-    color: #666;
+.sem-resultados {
+  padding: 16px;
+  color: #666;
 }

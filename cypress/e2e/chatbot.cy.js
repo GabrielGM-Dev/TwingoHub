@@ -35,11 +35,17 @@ describe("Chatbot de recomendação (RNF0044)", () => {
     cy.criarClienteViaApi().then((cliente) => {
       cy.visit(`/home?id=${cliente.id}`);
       cy.get("#twchat-abrir").click();
-      cy.get("#twchat-entrada").type("Quais peças você recomenda para o meu Twingo?");
+      cy.get("#twchat-entrada").type(
+        "Quais peças você recomenda para o meu Twingo?",
+      );
       cy.get("#twchat-enviar").click();
 
-      cy.get(".twchat-msg-assistente .twchat-btn-util", { timeout: 40000 }).last().click();
-      cy.get(".twchat-feedback-ok").last().should("contain", "Feedback registrado");
+      cy.get(".twchat-msg-assistente .twchat-btn-util", { timeout: 40000 })
+        .last()
+        .click();
+      cy.get(".twchat-feedback-ok")
+        .last()
+        .should("contain", "Feedback registrado");
       cy.get(".twchat-btn-util.ativo").should("have.length", 1);
 
       cy.get(".twchat-msg-assistente .twchat-btn-nao-util").last().click();
@@ -55,7 +61,9 @@ describe("Chatbot de recomendação (RNF0044)", () => {
     cy.criarClienteViaApi().then((cliente) => {
       cy.intercept("POST", "/api/chatbot/mensagem", {
         statusCode: 503,
-        body: { erro: "O assistente está indisponível no momento. Você pode continuar navegando e comprando normalmente." },
+        body: {
+          erro: "O assistente está indisponível no momento. Você pode continuar navegando e comprando normalmente.",
+        },
       });
       cy.visit(`/home?id=${cliente.id}`);
       cy.get("#twchat-abrir").click();
@@ -64,7 +72,9 @@ describe("Chatbot de recomendação (RNF0044)", () => {
       cy.get(".twchat-msg-erro").should("contain", "indisponível");
       cy.get("#twchat-enviar").should("not.be.disabled");
       cy.produtosParaCompra().then(([produto]) => {
-        cy.request(`/api/produtos/${produto.id}`).its("status").should("eq", 200);
+        cy.request(`/api/produtos/${produto.id}`)
+          .its("status")
+          .should("eq", 200);
       });
     });
   });
@@ -72,21 +82,45 @@ describe("Chatbot de recomendação (RNF0044)", () => {
   it("CT05 - A API recusa ano de Twingo fora de 1992-2007, mensagem vazia e avaliação inválida", () => {
     cy.criarClienteViaApi().then((cliente) => {
       const opcoes = { failOnStatusCode: false };
-      cy.request({ method: "PUT", url: "/api/chatbot/preferencias", body: { clienteId: cliente.id, anoTwingo: 2020 }, ...opcoes })
-        .its("status").should("eq", 400);
-      cy.request({ method: "POST", url: "/api/chatbot/mensagem", body: { clienteId: cliente.id, mensagem: "   " }, ...opcoes })
-        .its("status").should("eq", 400);
-      cy.request({ method: "POST", url: "/api/chatbot/feedback", body: { clienteId: cliente.id, mensagemId: 1, avaliacao: "talvez" }, ...opcoes })
-        .its("status").should("eq", 400);
-      cy.request({ url: "/api/chatbot/contexto?clienteId=99999999", ...opcoes }).its("status").should("eq", 404);
+      cy.request({
+        method: "PUT",
+        url: "/api/chatbot/preferencias",
+        body: { clienteId: cliente.id, anoTwingo: 2020 },
+        ...opcoes,
+      })
+        .its("status")
+        .should("eq", 400);
+      cy.request({
+        method: "POST",
+        url: "/api/chatbot/mensagem",
+        body: { clienteId: cliente.id, mensagem: "   " },
+        ...opcoes,
+      })
+        .its("status")
+        .should("eq", 400);
+      cy.request({
+        method: "POST",
+        url: "/api/chatbot/feedback",
+        body: { clienteId: cliente.id, mensagemId: 1, avaliacao: "talvez" },
+        ...opcoes,
+      })
+        .its("status")
+        .should("eq", 400);
+      cy.request({ url: "/api/chatbot/contexto?clienteId=99999999", ...opcoes })
+        .its("status")
+        .should("eq", 404);
     });
   });
 
   it("CT06 - O resumo do modelo treinado só responde ao administrador", () => {
-    cy.request({ url: "/api/admin/chatbot/modelo", failOnStatusCode: false }).its("status").should("eq", 401);
-    cy.request("/api/admin/chatbot/modelo?perfil=administrador").then((resposta) => {
-      expect(resposta.status).to.eq(200);
-      expect(resposta.body).to.have.property("treinado"); 
-    });
+    cy.request({ url: "/api/admin/chatbot/modelo", failOnStatusCode: false })
+      .its("status")
+      .should("eq", 401);
+    cy.request("/api/admin/chatbot/modelo?perfil=administrador").then(
+      (resposta) => {
+        expect(resposta.status).to.eq(200);
+        expect(resposta.body).to.have.property("treinado");
+      },
+    );
   });
 });

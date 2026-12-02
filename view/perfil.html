@@ -1,273 +1,338 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Meu Perfil TwingoHub</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="/css/style.css">
-    <link rel="stylesheet" href="/css/home.css">
-    <link rel="stylesheet" href="/css/meusPedidos.css">
-    <link rel="stylesheet" href="/css/perfil.css">
-</head>
-<body>
-
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/home.css" />
+    <link rel="stylesheet" href="/css/meusPedidos.css" />
+    <link rel="stylesheet" href="/css/perfil.css" />
+  </head>
+  <body>
     <header class="topo">
-        <div class="topo-container">
-            <h1 class="logo">TwingoHub</h1>
-            <nav class="menu">
-                <a href="/home">Início</a>
-            </nav>
-            <div class="topo-acoes">
-                <a href="/carrinho" class="icone-acao" title="Carrinho">
-                    <i class="fa-solid fa-cart-shopping"></i>
-                </a>
+      <div class="topo-container">
+        <h1 class="logo">TwingoHub</h1>
+        <nav class="menu">
+          <a href="/home">Início</a>
+        </nav>
+        <div class="topo-acoes">
+          <a href="/carrinho" class="icone-acao" title="Carrinho">
+            <i class="fa-solid fa-cart-shopping"></i>
+          </a>
 
-                <a href="/notificacoes" class="icone-acao" title="Notificações">
-                    <i class="fa-solid fa-bell"></i>
-                </a>
+          <a href="/notificacoes" class="icone-acao" title="Notificações">
+            <i class="fa-solid fa-bell"></i>
+          </a>
 
-                <a href="/perfil" class="icone-acao" title="Meu perfil">
-                    <i class="fa-solid fa-user"></i>
-                </a>
-            </div>
+          <a href="/perfil" class="icone-acao" title="Meu perfil">
+            <i class="fa-solid fa-user"></i>
+          </a>
         </div>
+      </div>
     </header>
 
     <main class="perfil-container">
-        <h2 class="perfil-titulo">Meu Perfil</h2>
+      <h2 class="perfil-titulo">Meu Perfil</h2>
 
-        <div class="perfil-cabecalho">
-            <div class="perfil-info-topo">
-                <span class="perfil-codigo" id="perfil-codigo">Cliente Nº —</span>
-                <span class="perfil-ranking">
-                    <i class="fa-solid fa-star"></i> Ranking: <span id="perfil-ranking">—</span>
-                </span>
-            </div>
-            <a href="/pedidos-cliente" class="btn-historico">
-                <i class="fa-solid fa-receipt"></i> Ver histórico de transações
-            </a>
+      <div class="perfil-cabecalho">
+        <div class="perfil-info-topo">
+          <span class="perfil-codigo" id="perfil-codigo">Cliente Nº —</span>
+          <span class="perfil-ranking">
+            <i class="fa-solid fa-star"></i> Ranking:
+            <span id="perfil-ranking">—</span>
+          </span>
+        </div>
+        <a href="/pedidos-cliente" class="btn-historico">
+          <i class="fa-solid fa-receipt"></i> Ver histórico de transações
+        </a>
+      </div>
+
+      <!-- dados pessoais -->
+      <section class="perfil-secao">
+        <h3><i class="fa-solid fa-id-card"></i> Dados pessoais</h3>
+        <form class="form-grid-perfil" id="form-dados-pessoais">
+          <div class="campo">
+            <label>Nome completo</label>
+            <input type="text" id="campo-nome" />
+          </div>
+          <div class="campo">
+            <label>Gênero</label>
+            <select id="campo-genero">
+              <option value="feminino">Feminino</option>
+              <option value="masculino">Masculino</option>
+              <option value="outro">Outro</option>
+              <option value="nao-informar">Prefiro não informar</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label>Data de nascimento</label>
+            <input type="date" id="campo-nascimento" />
+          </div>
+          <div class="campo">
+            <label>CPF</label>
+            <input type="text" id="campo-cpf" readonly />
+          </div>
+          <div class="campo">
+            <label>Telefone</label>
+            <input type="text" id="campo-telefone" />
+          </div>
+          <div class="campo">
+            <label>Email</label>
+            <input type="email" id="campo-email" />
+          </div>
+        </form>
+
+        <div class="perfil-acoes-secao">
+          <button
+            type="button"
+            class="btn-salvar-secao"
+            onclick="salvarDadosPessoais()"
+          >
+            Salvar alterações
+          </button>
+          <button
+            type="button"
+            class="btn-link-senha"
+            onclick="abrirModal('modal-senha')"
+          >
+            <i class="fa-solid fa-lock"></i> Alterar senha
+          </button>
+        </div>
+      </section>
+
+      <section class="perfil-secao">
+        <div class="perfil-secao-topo">
+          <h3>
+            <i class="fa-solid fa-location-dot"></i> Endereços de cobrança
+          </h3>
+          <button
+            type="button"
+            class="btn-adicionar"
+            id="btn-adicionar-cobranca"
+            onclick="abrirNovaCobranca()"
+            style="display: none"
+          >
+            + Adicionar endereço
+          </button>
         </div>
 
-        <!-- dados pessoais -->
-        <section class="perfil-secao">
-            <h3><i class="fa-solid fa-id-card"></i> Dados pessoais</h3>
-            <form class="form-grid-perfil" id="form-dados-pessoais">
-                <div class="campo">
-                    <label>Nome completo</label>
-                    <input type="text" id="campo-nome">
-                </div>
-                <div class="campo">
-                    <label>Gênero</label>
-                    <select id="campo-genero">
-                        <option value="feminino">Feminino</option>
-                        <option value="masculino">Masculino</option>
-                        <option value="outro">Outro</option>
-                        <option value="nao-informar">Prefiro não informar</option>
-                    </select>
-                </div>
-                <div class="campo">
-                    <label>Data de nascimento</label>
-                    <input type="date" id="campo-nascimento">
-                </div>
-                <div class="campo">
-                    <label>CPF</label>
-                    <input type="text" id="campo-cpf" readonly>
-                </div>
-                <div class="campo">
-                    <label>Telefone</label>
-                    <input type="text" id="campo-telefone">
-                </div>
-                <div class="campo">
-                    <label>Email</label>
-                    <input type="email" id="campo-email">
-                </div>
-            </form>
+        <div class="lista-cartoes-enderecos" id="lista-endereco-cobranca"></div>
+      </section>
 
-            <div class="perfil-acoes-secao">
-                <button type="button" class="btn-salvar-secao" onclick="salvarDadosPessoais()">Salvar alterações</button>
-                <button type="button" class="btn-link-senha" onclick="abrirModal('modal-senha')">
-                    <i class="fa-solid fa-lock"></i> Alterar senha
-                </button>
-            </div>
-        </section>
+      <section class="perfil-secao">
+        <div class="perfil-secao-topo">
+          <h3><i class="fa-solid fa-location-dot"></i> Endereços de entrega</h3>
+          <button
+            type="button"
+            class="btn-adicionar"
+            onclick="abrirNovoEndereco()"
+          >
+            + Adicionar endereço
+          </button>
+        </div>
 
-        <section class="perfil-secao">
-            <div class="perfil-secao-topo">
-                <h3><i class="fa-solid fa-location-dot"></i> Endereços de cobrança</h3>
-                <button type="button" class="btn-adicionar" id="btn-adicionar-cobranca" onclick="abrirNovaCobranca()" style="display: none;">+ Adicionar endereço</button>
-            </div>
+        <div class="lista-cartoes-enderecos" id="lista-enderecos"></div>
+      </section>
 
-            <div class="lista-cartoes-enderecos" id="lista-endereco-cobranca">
-            </div>
-        </section>
+      <section class="perfil-secao">
+        <div class="perfil-secao-topo">
+          <h3><i class="fa-regular fa-credit-card"></i> Cartões de crédito</h3>
+          <button
+            type="button"
+            class="btn-adicionar"
+            onclick="abrirNovoCartao()"
+          >
+            + Adicionar cartão
+          </button>
+        </div>
 
-        <section class="perfil-secao">
-            <div class="perfil-secao-topo">
-                <h3><i class="fa-solid fa-location-dot"></i> Endereços de entrega</h3>
-                <button type="button" class="btn-adicionar" onclick="abrirNovoEndereco()">+ Adicionar endereço</button>
-            </div>
+        <div class="lista-cartoes-enderecos" id="lista-cartoes"></div>
+      </section>
 
-            <div class="lista-cartoes-enderecos" id="lista-enderecos">
-            </div>
-        </section>
+      <section class="perfil-secao">
+        <div class="perfil-secao-topo">
+          <h3><i class="fa-solid fa-tag"></i> Cupons de troca</h3>
+        </div>
 
-        <section class="perfil-secao">
-            <div class="perfil-secao-topo">
-                <h3><i class="fa-regular fa-credit-card"></i> Cartões de crédito</h3>
-                <button type="button" class="btn-adicionar" onclick="abrirNovoCartao()">+ Adicionar cartão</button>
-            </div>
-
-            <div class="lista-cartoes-enderecos" id="lista-cartoes">
-            </div>
-        </section>
-
-        <section class="perfil-secao">
-            <div class="perfil-secao-topo">
-                <h3><i class="fa-solid fa-tag"></i> Cupons de troca</h3>
-            </div>
-
-            <div class="lista-cartoes-enderecos" id="lista-cupons">
-            </div>
-        </section>
-
+        <div class="lista-cartoes-enderecos" id="lista-cupons"></div>
+      </section>
     </main>
 
     <div class="modal-overlay" id="modal-senha">
-        <div class="modal-caixa">
-            <h2>Alterar senha</h2>
-            <form>
-                <div class="campo">
-                    <label>Senha atual</label>
-                    <input type="password" id="senha-atual">
-                </div>
-                <div class="campo">
-                    <label>Nova senha</label>
-                    <input type="password" id="nova-senha">
-                </div>
-                <div class="campo">
-                    <label>Confirmar nova senha</label>
-                    <input type="password" id="confirmar-senha">
-                </div>
-                <p class="aviso-regra"><i class="fa-solid fa-circle-info"></i> A senha deve ter no mínimo 8 caracteres, incluindo maiúsculas, minúsculas e caracteres especiais.</p>
+      <div class="modal-caixa">
+        <h2>Alterar senha</h2>
+        <form>
+          <div class="campo">
+            <label>Senha atual</label>
+            <input type="password" id="senha-atual" />
+          </div>
+          <div class="campo">
+            <label>Nova senha</label>
+            <input type="password" id="nova-senha" />
+          </div>
+          <div class="campo">
+            <label>Confirmar nova senha</label>
+            <input type="password" id="confirmar-senha" />
+          </div>
+          <p class="aviso-regra">
+            <i class="fa-solid fa-circle-info"></i> A senha deve ter no mínimo 8
+            caracteres, incluindo maiúsculas, minúsculas e caracteres especiais.
+          </p>
 
-                <div class="modal-botoes">
-                    <button type="button" class="btn-cancelar" onclick="fecharModal('modal-senha')">Cancelar</button>
-                    <button type="button" class="btn-salvar" onclick="salvarSenha()">Salvar senha</button>
-                </div>
-            </form>
-        </div>
+          <div class="modal-botoes">
+            <button
+              type="button"
+              class="btn-cancelar"
+              onclick="fecharModal('modal-senha')"
+            >
+              Cancelar
+            </button>
+            <button type="button" class="btn-salvar" onclick="salvarSenha()">
+              Salvar senha
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
 
     <div class="modal-overlay" id="modal-endereco">
-        <div class="modal-caixa">
-            <h2 id="modal-endereco-titulo">Novo endereço de entrega</h2>
-            <form>
-                <div class="campo">
-                    <label>Apelido do endereço</label>
-                    <input type="text" id="novo-apelido" placeholder="Ex: Casa, Trabalho, Casa dos pais">
-                </div>
-                <div class="campo">
-                    <label>Tipo de residência</label>
-                    <select id="novo-tipo-residencia">
-                        <option value="casa">Casa</option>
-                        <option value="apartamento">Apartamento</option>
-                        <option value="outro">Outro</option>
-                    </select>
-                </div>
-                <div class="campo">
-                    <label>Tipo de logradouro</label>
-                    <select id="novo-tipo-logradouro">
-                        <option value="rua">Rua</option>
-                        <option value="avenida">Avenida</option>
-                        <option value="alameda">Alameda</option>
-                        <option value="travessa">Travessa</option>
-                    </select>
-                </div>
-                <div class="campo">
-                    <label>Logradouro</label>
-                    <input type="text" id="novo-logradouro">
-                </div>
-                <div class="campo">
-                    <label>Número</label>
-                    <input type="text" id="novo-numero">
-                </div>
-                <div class="campo">
-                    <label>Bairro</label>
-                    <input type="text" id="novo-bairro">
-                </div>
-                <div class="campo">
-                    <label>CEP</label>
-                    <input type="text" id="novo-cep">
-                </div>
-                <div class="campo">
-                    <label>Cidade</label>
-                    <input type="text" id="novo-cidade">
-                </div>
-                <div class="campo">
-                    <label>Estado</label>
-                    <input type="text" id="novo-estado">
-                </div>
-                <div class="campo">
-                    <label>País</label>
-                    <input type="text" id="novo-pais" value="Brasil">
-                </div>
-                <div class="campo">
-                    <label>Observações (opcional)</label>
-                    <textarea id="novo-observacoes" rows="2"></textarea>
-                </div>
+      <div class="modal-caixa">
+        <h2 id="modal-endereco-titulo">Novo endereço de entrega</h2>
+        <form>
+          <div class="campo">
+            <label>Apelido do endereço</label>
+            <input
+              type="text"
+              id="novo-apelido"
+              placeholder="Ex: Casa, Trabalho, Casa dos pais"
+            />
+          </div>
+          <div class="campo">
+            <label>Tipo de residência</label>
+            <select id="novo-tipo-residencia">
+              <option value="casa">Casa</option>
+              <option value="apartamento">Apartamento</option>
+              <option value="outro">Outro</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label>Tipo de logradouro</label>
+            <select id="novo-tipo-logradouro">
+              <option value="rua">Rua</option>
+              <option value="avenida">Avenida</option>
+              <option value="alameda">Alameda</option>
+              <option value="travessa">Travessa</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label>Logradouro</label>
+            <input type="text" id="novo-logradouro" />
+          </div>
+          <div class="campo">
+            <label>Número</label>
+            <input type="text" id="novo-numero" />
+          </div>
+          <div class="campo">
+            <label>Bairro</label>
+            <input type="text" id="novo-bairro" />
+          </div>
+          <div class="campo">
+            <label>CEP</label>
+            <input type="text" id="novo-cep" />
+          </div>
+          <div class="campo">
+            <label>Cidade</label>
+            <input type="text" id="novo-cidade" />
+          </div>
+          <div class="campo">
+            <label>Estado</label>
+            <input type="text" id="novo-estado" />
+          </div>
+          <div class="campo">
+            <label>País</label>
+            <input type="text" id="novo-pais" value="Brasil" />
+          </div>
+          <div class="campo">
+            <label>Observações (opcional)</label>
+            <textarea id="novo-observacoes" rows="2"></textarea>
+          </div>
 
-                <div class="modal-botoes">
-                    <button type="button" class="btn-cancelar" onclick="fecharModal('modal-endereco')">Cancelar</button>
-                    <button type="button" class="btn-salvar" onclick="salvarEndereco()">Salvar endereço</button>
-                </div>
-            </form>
-        </div>
+          <div class="modal-botoes">
+            <button
+              type="button"
+              class="btn-cancelar"
+              onclick="fecharModal('modal-endereco')"
+            >
+              Cancelar
+            </button>
+            <button type="button" class="btn-salvar" onclick="salvarEndereco()">
+              Salvar endereço
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
 
     <div class="modal-overlay" id="modal-cartao">
-        <div class="modal-caixa">
-            <h2 id="modal-cartao-titulo">Novo cartão de crédito</h2>
-            <form>
-                <div class="campo">
-                    <label id="label-numero-cartao">Número do cartão</label>
-                    <input type="text" id="novo-numero-cartao" placeholder="0000 0000 0000 0000">
-                </div>
-                <div class="campo">
-                    <label>Nome impresso no cartão</label>
-                    <input type="text" id="novo-nome-cartao">
-                </div>
-                <div class="campo">
-                    <label>Bandeira</label>
-                    <select id="novo-bandeira">
-                        <option value="">Selecione</option>
-                        <option>Visa</option>
-                        <option>Mastercard</option>
-                        <option>Elo</option>
-                        <option>American Express</option>
-                    </select>
-                </div>
-                <div class="campo">
-                    <label>Código de segurança</label>
-                    <input type="text" id="novo-cvv" maxlength="4" placeholder="000">
-                </div>
-                <label class="checkbox-preferencial">
-                    <input type="checkbox" id="novo-cartao-preferencial">
-                    Definir como cartão preferencial
-                </label>
+      <div class="modal-caixa">
+        <h2 id="modal-cartao-titulo">Novo cartão de crédito</h2>
+        <form>
+          <div class="campo">
+            <label id="label-numero-cartao">Número do cartão</label>
+            <input
+              type="text"
+              id="novo-numero-cartao"
+              placeholder="0000 0000 0000 0000"
+            />
+          </div>
+          <div class="campo">
+            <label>Nome impresso no cartão</label>
+            <input type="text" id="novo-nome-cartao" />
+          </div>
+          <div class="campo">
+            <label>Bandeira</label>
+            <select id="novo-bandeira">
+              <option value="">Selecione</option>
+              <option>Visa</option>
+              <option>Mastercard</option>
+              <option>Elo</option>
+              <option>American Express</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label>Código de segurança</label>
+            <input type="text" id="novo-cvv" maxlength="4" placeholder="000" />
+          </div>
+          <label class="checkbox-preferencial">
+            <input type="checkbox" id="novo-cartao-preferencial" />
+            Definir como cartão preferencial
+          </label>
 
-                <div class="modal-botoes">
-                    <button type="button" class="btn-cancelar" onclick="fecharModal('modal-cartao')">Cancelar</button>
-                    <button type="button" class="btn-salvar" onclick="salvarCartao()">Salvar cartão</button>
-                </div>
-            </form>
-        </div>
+          <div class="modal-botoes">
+            <button
+              type="button"
+              class="btn-cancelar"
+              onclick="fecharModal('modal-cartao')"
+            >
+              Cancelar
+            </button>
+            <button type="button" class="btn-salvar" onclick="salvarCartao()">
+              Salvar cartão
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
 
     <footer class="rodape">
-        <p>2026 TwingoHub.</p>
+      <p>2026 TwingoHub.</p>
     </footer>
 
     <script src="/js/perfil.js"></script>
-</body>
+  </body>
 </html>

@@ -1,202 +1,203 @@
 .form-container {
-    background-color: #ffffff;
-    border-radius: 8px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-    padding: 32px;
+  background-color: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  padding: 32px;
 }
 
 .form-secao {
-    margin-bottom: 32px;
+  margin-bottom: 32px;
 }
 
 .form-secao:last-child {
-    margin-bottom: 0;
+  margin-bottom: 0;
 }
 
 .form-secao h3 {
-    color: var(--cor-principal);
-    font-size: 16px;
-    margin-bottom: 16px;
-    padding-bottom: 8px;
-    border-bottom: 2px solid var(--cor-secundaria);
+  color: var(--cor-principal);
+  font-size: 16px;
+  margin-bottom: 16px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--cor-secundaria);
 }
 
 .form-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 16px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
 }
 
 .form-grid .campo-largo {
-    grid-column: 1 / -1;
+  grid-column: 1 / -1;
 }
 
 .campo label {
-    font-size: 13px;
-    margin-bottom: 4px;
-    color: var(--cor-texto);
-    display: block;
+  font-size: 13px;
+  margin-bottom: 4px;
+  color: var(--cor-texto);
+  display: block;
 }
 
 .campo input,
 .campo select,
 .campo textarea {
-    width: 100%;
-    padding: 10px;
-    border: 1px solid var(--cor-secundaria);
-    border-radius: 4px;
-    font-size: 14px;
-    font-family: var(--fonte-body);
+  width: 100%;
+  padding: 10px;
+  border: 1px solid var(--cor-secundaria);
+  border-radius: 4px;
+  font-size: 14px;
+  font-family: var(--fonte-body);
 }
 
 .campo input:focus,
 .campo select:focus,
 .campo textarea:focus {
-    outline: none;
-    border-color: var(--cor-principal);
+  outline: none;
+  border-color: var(--cor-principal);
 }
 
 .campo input[readonly] {
-    background-color: var(--cor-fundo);
-    color: #777;
+  background-color: var(--cor-fundo);
+  color: #777;
 }
 
 .form-botoes {
-    display: flex;
-    justify-content: flex-end;
-    gap: 12px;
-    margin-top: 32px;
-    padding-top: 20px;
-    border-top: 1px solid #eee;
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 32px;
+  padding-top: 20px;
+  border-top: 1px solid #eee;
 }
 
 .btn-cancelar-link {
-    background-color: #eee;
-    color: var(--cor-texto);
-    border: none;
-    padding: 10px 24px;
-    border-radius: 6px;
-    font-weight: 600;
-    text-decoration: none;
-    display: inline-block;
+  background-color: #eee;
+  color: var(--cor-texto);
+  border: none;
+  padding: 10px 24px;
+  border-radius: 6px;
+  font-weight: 600;
+  text-decoration: none;
+  display: inline-block;
 }
 
 .btn-salvar-link {
-    background-color: var(--cor-principal);
-    color: #ffffff;
-    border: none;
-    padding: 10px 24px;
-    border-radius: 6px;
-    font-weight: 600;
-    text-decoration: none;
-    display: inline-block;
+  background-color: var(--cor-principal);
+  color: #ffffff;
+  border: none;
+  padding: 10px 24px;
+  border-radius: 6px;
+  font-weight: 600;
+  text-decoration: none;
+  display: inline-block;
 }
 
 .btn-salvar-link:hover,
 .btn-cancelar-link:hover {
-    opacity: 0.9;
+  opacity: 0.9;
 }
 
 .aviso-obrigatorio {
-    font-size: 12px;
-    color: #777;
-    margin-top: -12px;
-    margin-bottom: 20px;
+  font-size: 12px;
+  color: #777;
+  margin-top: -12px;
+  margin-bottom: 20px;
 }
 
 .aviso-secao {
-    font-size: 13px;
-    color: #777;
-    margin-top: -8px;
-    margin-bottom: 16px;
+  font-size: 13px;
+  color: #777;
+  margin-top: -8px;
+  margin-bottom: 16px;
 }
 
 .mensagem-erro {
-    color: var(--cor-atencao);
-    font-size: 13px;
-    min-height: 16px;
-    margin-top: 8px;
+  color: var(--cor-atencao);
+  font-size: 13px;
+  min-height: 16px;
+  margin-top: 8px;
 }
 
-/* --- Blocos repetíveis (RF0026 / RF0027) ---- */
+/* Blocos repetíveis (RF0026/RF0027) */
+
 .bloco-repetivel {
-    border: 1px solid var(--cor-secundaria);
-    border-radius: 6px;
-    padding: 20px;
-    margin-bottom: 16px;
-    background-color: var(--cor-fundo);
+  border: 1px solid var(--cor-secundaria);
+  border-radius: 6px;
+  padding: 20px;
+  margin-bottom: 16px;
+  background-color: var(--cor-fundo);
 }
 
 .bloco-repetivel:last-child {
-    margin-bottom: 0;
+  margin-bottom: 0;
 }
 
 .bloco-repetivel-topo {
-    display: flex;
-    align-items: flex-end;
-    gap: 16px;
-    margin-bottom: 16px;
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 16px;
 }
 
 .bloco-repetivel-topo .campo {
-    flex: 1;
-    margin-bottom: 0;
+  flex: 1;
+  margin-bottom: 0;
 }
 
 .opcao-preferencial {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--cor-principal);
-    white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--cor-principal);
+  white-space: nowrap;
 }
 
 .opcao-preferencial input[type="radio"] {
-    width: auto;
-    cursor: pointer;
+  width: auto;
+  cursor: pointer;
 }
 
 .btn-remover-bloco {
-    background-color: transparent;
-    color: var(--cor-atencao);
-    border: 1px solid var(--cor-atencao);
-    padding: 8px 14px;
-    border-radius: 6px;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    white-space: nowrap;
+  background-color: transparent;
+  color: var(--cor-atencao);
+  border: 1px solid var(--cor-atencao);
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
 }
 
 .btn-remover-bloco:hover {
-    opacity: 0.8;
+  opacity: 0.8;
 }
 
 .btn-remover-bloco:disabled {
-    opacity: 0.35;
-    cursor: not-allowed;
+  opacity: 0.35;
+  cursor: not-allowed;
 }
 
 .btn-adicionar-bloco {
-    background-color: transparent;
-    color: var(--cor-principal);
-    border: 1px dashed var(--cor-principal);
-    padding: 10px 16px;
-    border-radius: 6px;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    width: 100%;
+  background-color: transparent;
+  color: var(--cor-principal);
+  border: 1px dashed var(--cor-principal);
+  padding: 10px 16px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  width: 100%;
 }
 
 .btn-adicionar-bloco:hover {
-    background-color: var(--cor-secundaria);
+  background-color: var(--cor-secundaria);
 }
 
 .mensagem-sucesso {
-    color: var(--cor-principal);
-    font-weight: 600;
-    margin-top: 12px;
+  color: var(--cor-principal);
+  font-weight: 600;
+  margin-top: 12px;
 }
