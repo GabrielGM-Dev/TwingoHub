@@ -8,7 +8,7 @@ Projeto acadêmico da disciplina **Laboratório de Engenharia de Software**, bas
 ![MySQL](https://img.shields.io/badge/MySQL-8-4479A1?logo=mysql&logoColor=white)
 ![Cypress](https://img.shields.io/badge/Testes-Cypress-17202C?logo=cypress&logoColor=white)
 
-# 📑 Sumário
+# Sumário
 
 - [Funcionalidades](#-funcionalidades)
 - [Tecnologias](#-tecnologias)
