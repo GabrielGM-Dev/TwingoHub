@@ -1,5 +1,4 @@
-<<<<<<< HEAD
-# TwingoHub
+# 🚗 TwingoHub
 
 E-commerce de **peças de reposição para o Renault Twingo da década de 90**.
 Projeto acadêmico da disciplina **Laboratório de Engenharia de Software**, baseado nas regras de um e-commerce de livros (documento DRS_LES_2_2026) adaptadas para peças automotivas.
@@ -9,7 +8,7 @@ Projeto acadêmico da disciplina **Laboratório de Engenharia de Software**, bas
 ![MySQL](https://img.shields.io/badge/MySQL-8-4479A1?logo=mysql&logoColor=white)
 ![Cypress](https://img.shields.io/badge/Testes-Cypress-17202C?logo=cypress&logoColor=white)
 
-# Sumário
+## 📑 Sumário
 
 - [Funcionalidades](#-funcionalidades)
 - [Tecnologias](#-tecnologias)
@@ -24,7 +23,7 @@ Projeto acadêmico da disciplina **Laboratório de Engenharia de Software**, bas
 - [Limitações conhecidas](#-limitações-conhecidas)
 - [Autores](#-autores)
 
-# Funcionalidades
+## ✨ Funcionalidades
 
 **Cliente**
 - Cadastro e perfil, com endereço de cobrança, endereços de entrega e cartões
@@ -43,7 +42,7 @@ Projeto acadêmico da disciplina **Laboratório de Engenharia de Software**, bas
 - **Dashboard** de vendas por categoria, com seleção de período por dia (1 a 24 meses) e exportação para Excel
 - Registro (log) de todas as operações de escrita
 
-# Tecnologias
+## 🛠 Tecnologias
 
 | Camada | Tecnologia |
 |---|---|
@@ -56,7 +55,7 @@ Projeto acadêmico da disciplina **Laboratório de Engenharia de Software**, bas
 | Testes | Cypress (E2E) |
 | Desenvolvimento | nodemon |
 
-# Arquitetura
+## 🏗 Arquitetura
 
 MVC em camadas:
 
@@ -65,7 +64,7 @@ navegador → routes/ → controller/ → model/ (SQL) → MySQL
                           └→ service/ (chatbot: Gemini + recomendador)
 ```
 
-## Como rodar
+## 🚀 Como rodar
 
 ### Pré-requisitos
 
@@ -96,7 +95,7 @@ Acesse **http://localhost:3500/home**.
 
 > Inicie sempre a partir da pasta raiz do projeto: o arquivo `modelo_recomendacao.json` é procurado na pasta de onde o servidor é executado.
 
-# Variáveis de ambiente
+## ⚙️ Variáveis de ambiente
 
 Crie um arquivo `.env` na raiz (ele já está no `.gitignore`; **nunca** envie para o GitHub):
 
@@ -139,7 +138,7 @@ VALIDACAO_PAGAMENTO_MS=8000
 | `CARRINHO_PRAZO_MINUTOS` | Prazo do carrinho | `30` |
 | `VALIDACAO_PAGAMENTO_MS` | Atraso da validação automática do pagamento (negativo desliga) | `8000` |
 
-# Banco de dados
+## 🗄 Banco de dados
 
 Banco `twingohub` (utf8mb4) com 18 tabelas:
 
@@ -164,7 +163,7 @@ Execute os scripts da pasta `sql/` **inteiros e nesta ordem**:
 
 Os scripts podem ser executados mais de uma vez sem duplicar dados. No MySQL Workbench, use o raio **sem selecionar nada** (ou `Ctrl+Shift+Enter`).
 
-# Telas e login de teste
+## 🔑 Telas e login de teste
 
 O login é **simulado** (não consulta o banco):
 
@@ -187,7 +186,7 @@ Os demais clientes da carga (ids 3 a 8) usam a senha `Teste@123` no banco.
 
 O chatbot é um widget presente em todas as páginas. A API REST fica sob `/api/...` e há uma coleção de requisições na pasta `postman/`.
 
-# Chatbot
+## 🤖 Chatbot
 
 O assistente combina duas partes:
 
@@ -205,7 +204,7 @@ node scripts/exportarDataset.js   # exporta as avaliações (dataset .jsonl)
 
 > O plano gratuito do Gemini pode ter instabilidade (erros de tempo ou "alta demanda"). Isso não indica falha do sistema; ajuste `GEMINI_TIMEOUT_MS` e `GEMINI_MODEL_RESERVA` se necessário.
 
-# Testes
+## 🧪 Testes
 
 Testes E2E com Cypress em `cypress/e2e/` (clientes, loja, pedidos, dashboard e chatbot).
 
@@ -217,7 +216,7 @@ npx cypress run              # ou modo terminal
 
 Requisitos: servidor rodando, scripts SQL 01 a 05 executados e um banco **de desenvolvimento** (os testes criam clientes e pedidos). Os testes do chatbot dependem do Gemini.
 
-# Estrutura de pastas
+## 📁 Estrutura de pastas
 
 ```
 app.js            ponto de entrada (Express)
@@ -235,7 +234,7 @@ cypress/          testes E2E
 postman/          coleção de requisições da API
 ```
 
-# Limitações conhecidas
+## ⚠️ Limitações conhecidas
 
 Projeto acadêmico, **não pronto para produção**:
 
@@ -252,5 +251,3 @@ Para publicar de verdade, seria necessário implementar autenticação real e tr
 - **Gabriel Gonçalves Maria**
 
 Projeto desenvolvido para a disciplina Laboratório de Engenharia de Software.
-=======
->>>>>>> d48e30bd9f35640e9bb2f5663d8e04f918def2fa
