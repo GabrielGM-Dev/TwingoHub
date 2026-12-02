@@ -72,15 +72,15 @@
           <h2>Vendas por categoria</h2>
         </div>
 
-        <!-- RF0055 e RN0072: período com data de início e de fim (mês/ano) -->
+        <!-- RF0055, RF0056 e RN0072: período com data de início e de fim (dia/mês/ano) -->
         <div class="filtro-analise">
           <div class="campo-data">
             <label for="data-inicio">De</label>
-            <input type="month" id="data-inicio" />
+            <input type="date" id="data-inicio" />
           </div>
           <div class="campo-data">
             <label for="data-fim">Até</label>
-            <input type="month" id="data-fim" />
+            <input type="date" id="data-fim" />
           </div>
         </div>
 
@@ -101,6 +101,7 @@
         </div>
 
         <p id="erro-periodo" class="erro-periodo"></p>
+        <p id="periodo-consulta" class="tempo-consulta"></p>
         <p id="tempo-consulta" class="tempo-consulta"></p>
 
         <canvas id="grafico-pedidos"></canvas>

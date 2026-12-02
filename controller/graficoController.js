@@ -1,5 +1,5 @@
 const graficoModel = require("../model/graficoModel");
-const { indiceDoMes, mesDoIndice, listarMeses } = require("../utils/meses");
+const { indiceDoMes, listarMeses, lerData, somarMeses, somarDias } = require("../utils/meses");
 const { inteiroPositivo, responderErro } = require("../utils/respostas");
 
 async function listarCategorias(req, res) {
@@ -12,32 +12,37 @@ async function listarCategorias(req, res) {
 
 async function historico(req, res) {
   try {
-    const indiceInicio = indiceDoMes(req.query.inicio);
-    const indiceFim = indiceDoMes(req.query.fim);
+    const inicio = lerData(req.query.inicio);
+    const fim = lerData(req.query.fim);
 
-    if (indiceInicio === null || indiceFim === null) {
+    if (!inicio || !fim) {
       return res
         .status(400)
-        .json({ erro: "Informe as duas datas no formato AAAA-MM." });
+        .json({ erro: "Informe as duas datas no formato AAAA-MM-DD." });
     }
 
-    if (indiceFim < indiceInicio) {
+    const inicioData = req.query.inicio;
+    const fimData = req.query.fim;
+
+    if (fimData < inicioData) {
       return res
         .status(400)
         .json({ erro: "A data final não pode ser anterior à data inicial." });
     }
 
-    const intervalo = indiceFim - indiceInicio;
-    if (intervalo < 1) {
+    if (fimData < somarMeses(inicioData, 1)) {
       return res
         .status(400)
         .json({ erro: "O período deve ter no mínimo 1 mês de intervalo." });
     }
-    if (intervalo > 24) {
+    if (fimData > somarMeses(inicioData, 24)) {
       return res
         .status(400)
         .json({ erro: "O período deve ter no máximo 24 meses de intervalo." });
     }
+
+    const indiceInicio = indiceDoMes(inicioData.slice(0, 7));
+    const indiceFim = indiceDoMes(fimData.slice(0, 7));
 
     const ids = [
       ...new Set(
@@ -62,8 +67,8 @@ async function historico(req, res) {
     }
 
     const linhas = await graficoModel.totaisPorMesECategoria({
-      inicioData: `${mesDoIndice(indiceInicio)}-01`,
-      fimExclusivo: `${mesDoIndice(indiceFim + 1)}-01`,
+      inicioData,
+      fimExclusivo: somarDias(fimData, 1), 
       categoriaIds: categorias.map((categoria) => categoria.id),
     });
 
@@ -76,6 +81,8 @@ async function historico(req, res) {
     const meses = listarMeses(indiceInicio, indiceFim);
 
     res.json({
+      inicio: inicioData,
+      fim: fimData,
       meses,
       categorias: categorias.map((categoria) => ({
         id: categoria.id,

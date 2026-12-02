@@ -24,16 +24,14 @@ let perfil = null;
 document.addEventListener("DOMContentLoaded", async function () {
   perfil = obterPerfil();
 
-  // padrão inicial: o mês atual e os 2 anteriores
   const hoje = new Date();
   const atual = hoje.getFullYear() * 12 + hoje.getMonth();
 
-  document.getElementById("data-inicio").value = mesDoIndice(atual - 2);
-  document.getElementById("data-fim").value = mesDoIndice(atual);
+  document.getElementById("data-inicio").value = mesDoIndice(atual - 2) + "-01";
+  document.getElementById("data-fim").value = dataLocalParaTexto(hoje);
 
   criarGrafico();
 
-  // Só consulta o histórico se a pessoa tiver acesso (perfil administrador)
   const liberado = await carregarCategorias();
   if (liberado) gerarGrafico();
 });
@@ -121,7 +119,6 @@ async function carregarCategorias() {
   }
 }
 
-// Chamado pelo botão "Gerar gráfico"
 async function gerarGrafico() {
   const inicioTexto = document.getElementById("data-inicio").value;
   const fimTexto = document.getElementById("data-fim").value;
@@ -130,33 +127,27 @@ async function gerarGrafico() {
 
   erroEl.textContent = "";
   tempoEl.textContent = "";
+  document.getElementById("periodo-consulta").textContent = "";
 
   if (!inicioTexto || !fimTexto) {
     erroEl.textContent = "Selecione as duas datas.";
     return;
   }
 
-  const indiceInicio = indiceDoMes(inicioTexto);
-  const indiceFim = indiceDoMes(fimTexto);
-
-  // RF0056: a data final não pode ser anterior à inicial
-  if (indiceFim < indiceInicio) {
+  if (fimTexto < inicioTexto) {
     erroEl.textContent = "A data final não pode ser anterior à data inicial.";
     return;
   }
 
-  // RN0072: intervalo mínimo de 1 mês e máximo de 24 meses
-  const intervalo = indiceFim - indiceInicio;
-  if (intervalo < 1) {
+  if (fimTexto < somarMeses(inicioTexto, 1)) {
     erroEl.textContent = "O período deve ter no mínimo 1 mês de intervalo.";
     return;
   }
-  if (intervalo > 24) {
+  if (fimTexto > somarMeses(inicioTexto, 24)) {
     erroEl.textContent = "O período deve ter no máximo 24 meses de intervalo.";
     return;
   }
 
-  // RF0055: só as categorias marcadas
   const categoriasMarcadas = Array.from(
     document.querySelectorAll(".cat-checkbox:checked"),
   ).map(function (caixa) {
@@ -195,7 +186,9 @@ async function gerarGrafico() {
 
     desenharGrafico(dados);
 
-    // RNF0011: mostra quanto a consulta levou
+    document.getElementById("periodo-consulta").textContent =
+      "Período consultado: " + formatarDataBr(dados.inicio) + " a " + formatarDataBr(dados.fim);
+
     tempoEl.textContent = "Consulta concluída em " + duracao + " ms";
   } catch (erro) {
     console.error(erro);
@@ -203,7 +196,6 @@ async function gerarGrafico() {
   }
 }
 
-// RN0071: um ponto por mês. RN0073: mês sem venda chega como 0 e a linha continua.
 function desenharGrafico(dados) {
   ultimosDados = dados;
   grafico.data.labels = dados.meses.map(formatarMesAno);
@@ -227,8 +219,6 @@ function desenharGrafico(dados) {
 
   grafico.update();
 }
-
-// Exportação para planilha
 
 function montarLinhasDaPlanilha(dados) {
   const linhas = [["Período", "Categoria", "Valor de vendas (R$)"]];
@@ -271,15 +261,11 @@ function exportarDados() {
   const pasta = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(pasta, planilha, "Vendas por categoria");
 
-  const primeiro = ultimosDados.meses[0];
-  const ultimo = ultimosDados.meses[ultimosDados.meses.length - 1];
   XLSX.writeFile(
     pasta,
-    "vendas-por-categoria_" + primeiro + "_a_" + ultimo + ".xlsx",
+    "vendas-por-categoria_" + ultimosDados.inicio + "_a_" + ultimosDados.fim + ".xlsx",
   );
 }
-
-// Perfil de acesso (sem login)
 
 function obterPerfil() {
   const daUrl = new URLSearchParams(window.location.search).get("perfil");
@@ -304,8 +290,6 @@ function mostrarAcessoNegado() {
   document.getElementById("acesso-negado").style.display = "block";
 }
 
-// Funções auxiliares
-
 function formatarMoeda(valor) {
   return Number(valor).toLocaleString("pt-BR", {
     style: "currency",
@@ -313,7 +297,6 @@ function formatarMoeda(valor) {
   });
 }
 
-// "2026-06" -> "Jun/26"
 function formatarMesAno(mesTexto) {
   const meses = [
     "Jan",
@@ -334,10 +317,34 @@ function formatarMesAno(mesTexto) {
   return meses[Number(partes[1]) - 1] + "/" + partes[0].slice(-2);
 }
 
-// "2026-06" vira um número de meses (ano * 12 + mês)
-function indiceDoMes(mesTexto) {
-  const partes = mesTexto.split("-");
-  return Number(partes[0]) * 12 + (Number(partes[1]) - 1);
+function dataLocalParaTexto(data) {
+  return (
+    data.getFullYear() +
+    "-" +
+    String(data.getMonth() + 1).padStart(2, "0") +
+    "-" +
+    String(data.getDate()).padStart(2, "0")
+  );
+}
+
+function somarMeses(texto, quantidade) {
+  const partes = texto.split("-").map(Number);
+  const total = partes[0] * 12 + (partes[1] - 1) + quantidade;
+  const ano = Math.floor(total / 12);
+  const mes = total % 12;
+  const ultimoDia = new Date(Date.UTC(ano, mes + 1, 0)).getUTCDate();
+  return (
+    ano +
+    "-" +
+    String(mes + 1).padStart(2, "0") +
+    "-" +
+    String(Math.min(partes[2], ultimoDia)).padStart(2, "0")
+  );
+}
+
+function formatarDataBr(texto) {
+  const partes = texto.split("-");
+  return partes[2] + "/" + partes[1] + "/" + partes[0];
 }
 
 function mesDoIndice(indice) {
