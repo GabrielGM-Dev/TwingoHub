@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # TwingoHub
 
 E-commerce de **peças de reposição para o Renault Twingo da década de 90**.
@@ -251,3 +252,5 @@ Para publicar de verdade, seria necessário implementar autenticação real e tr
 - **Gabriel Gonçalves Maria**
 
 Projeto desenvolvido para a disciplina Laboratório de Engenharia de Software.
+=======
+>>>>>>> d48e30bd9f35640e9bb2f5663d8e04f918def2fa
